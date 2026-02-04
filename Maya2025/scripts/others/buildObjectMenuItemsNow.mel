@@ -1,0 +1,199 @@
+// ===========================================================================
+// Copyright 2024 Autodesk, Inc. All rights reserved.
+//
+// Use of this software is subject to the terms of the Autodesk license
+// agreement provided at the time of installation or download, or which
+// otherwise accompanies this software in either electronic or hard copy form.
+// ===========================================================================
+//
+//
+// Creation Date:  28 June 1996
+//
+//
+//  Procedure Name:
+//      buildObjectMenuItemsNow
+//
+//  Description:
+//      This procedure is called from ModelEdMenu as a postMenuCommand.
+//
+//  Input Arguments:
+//      The parent item to parent the popup menu to.
+//
+//  Return Value:
+//      None.
+//
+
+
+global proc buildObjectMenuItemsNow( string $parentName)
+{
+	if (`exists DRUseModelingToolkitMM` && DRUseModelingToolkitMM($parentName)) {
+		return;
+	}
+
+	global int $gIsMarkingMenuOn;
+
+	if (`popupMenu -e -exists $parentName`) {
+		popupMenu -e -deleteAllItems $parentName;	
+		if (`popupMenu -q -mm $parentName` != $gIsMarkingMenuOn) {
+			popupMenu -e -mm $gIsMarkingMenuOn $parentName;
+		}
+
+		int $editMode = 0;
+		string $currentContext = `currentCtx`; 
+		if (`contextInfo -exists $currentContext`) {
+            string $ctx = `contextInfo -c $currentContext`; 
+           	if ($ctx == "manipMove") { 
+		   	    $editMode = `manipMoveContext -q -editPivotMode Move`;
+		  	} else if ($ctx == "manipScale") { 
+				$editMode = `manipScaleContext -q -editPivotMode Scale`;
+			} else if ($ctx == "manipRotate") { 
+				$editMode = `manipRotateContext -q -editPivotMode Rotate`;
+			} else if ($ctx == "sculptMeshCache") {
+				setParent -menu $parentName;
+				sculptMeshCacheOptionsPopup();
+				return;
+			} else if ($ctx == "polyCutUV") {
+			    setParent -menu $parentName;
+				polyCutUVOptionsPopup();
+				return;
+			}
+			else if(contextXGenToolsMM($parentName))
+			{
+				return;
+			}
+			else if ($ctx == "bpDraw" && `pluginInfo -q -l bluePencil`) {
+				setParent -menu $parentName;
+				bpDrawOptionsPopup();
+				return;
+			}
+		}
+
+		if ($editMode) {
+			setParent -menu $parentName;
+
+			menuItem
+				-label (uiRes("m_buildObjectMenuItemsNow.kPinComponentPivot"))
+				-checkBox `manipPivot -q -pin`
+				-radialPosition "N"
+				-command ("setTRSPinPivot #1");
+
+            menuItem
+				-label (uiRes("m_buildObjectMenuItemsNow.kResetPivot"))
+				-radialPosition "S"
+				-command ("manipPivotReset true true");
+
+            menuItem
+				-label (uiRes("m_buildObjectMenuItemsNow.kSnapPivotOrientation"))
+				-checkBox `manipPivot -q -snapOri`
+				-radialPosition "NW"
+				-command ("setTRSSnapPivotOri #1");
+
+            menuItem
+				-label (uiRes("m_buildObjectMenuItemsNow.kSnapPivotPosition"))
+				-checkBox `manipPivot -q -snapPos`
+				-radialPosition "NE"
+				-command ("setTRSSnapPivotPos #1");
+
+            menuItem
+				-label (uiRes("m_buildObjectMenuItemsNow.kResetPivotOrientation"))
+				-radialPosition "SW"
+				-command ("manipPivotReset false true");
+
+            menuItem
+				-label (uiRes("m_buildObjectMenuItemsNow.kResetPivotPosition"))
+				-radialPosition "SE"
+				-command ("manipPivotReset true false");
+
+            menuItem
+				-label (uiRes("m_buildObjectMenuItemsNow.kShowPivotOrientationHandle"))
+				-checkBox `optionVar -q manipShowPivotRotateHandle`
+				-radialPosition "W"
+				-command ("setTRSPivotOriHandle #1");
+
+            menuItem
+				-label (uiRes("m_buildObjectMenuItemsNow.kExitPivotMode"))
+				-radialPosition "E"
+				-command ("ctxEditMode");
+
+			// Lower non-gestural menu items
+
+            menuItem
+				-label (uiRes("m_buildObjectMenuItemsNow.kBakePivotOri"))
+				-checkBox `manipPivot -q -bakeOri`
+				-command ("setTRSBakePivotOri #1");
+
+			menuItem -divider true;
+
+			radioMenuItemCollection;
+			int $center = (`manipPivot -q -resetMode` == /*center pivot*/0);
+			menuItem
+				-label (uiRes("m_buildObjectMenuItemsNow.kResetCenter"))
+				-radioButton $center
+				-command "setTRSResetPivotMode 0";
+				
+			menuItem
+				-label (uiRes("m_buildObjectMenuItemsNow.kResetZerp"))
+				-radioButton (!$center)
+				-command "setTRSResetPivotMode 1";
+			setParent -m ..;
+
+            setParent ..;
+		} else {
+			if (!`dagObjectHit -mn $parentName`) {
+				// Nothing was hit - check selection/hilight list.
+				// Include UFE objects, and ask for long names so we can properly check
+				// the type.
+				string $leadObject[] = `ls -sl -tail 1 -typ transform -typ shape`;
+
+				if (size($leadObject) == 0) {
+					$leadObject = `ls -hl -tail 1 -typ transform -typ shape`;
+				}
+				if (size($leadObject) > 0) {
+					// MAYA-67156: Something is selected/hilighted so pass
+					// an empty object to dagMenuProc to indicate nothing was
+					// under the cursor and let it decide what object(s) to use
+					dagMenuProc($parentName, "");
+				} else {
+					// No native Maya objects selected, but could be a UFE runtime object
+					$leadObject = `ls -sl -ufe -long -tail 1 -typ transform -typ shape`;
+
+					string $ufeRuntime = "Maya-DG";
+					if (size($leadObject) > 0) {
+						$ufeRuntime = `nodeType -ufeRuntimeName $leadObject[0]`;
+					}
+
+					if ( "Maya-DG" != $ufeRuntime) {
+						// Empty string for the object name is an indication that the user did not
+						// click on an object, we looked at what was selected to decide what 
+						// script to call.  Also including the ufe runtime name which the proc
+						// uses to look up a runtime-specific proc.
+						ufeMenuProc($parentName, "", $ufeRuntime);
+						return;
+					}
+
+					if (`modelingTookitActive` && (`nexCtx -rmbComplete -q`) ) {
+						ctxCompletion;
+						return;
+					}
+
+					setParent -menu $parentName;
+
+					menuItem
+						-version "2014"
+						-label (uiRes("m_buildObjectMenuItemsNow.kSelectAll"))
+						-radialPosition "S"
+						-command ("SelectAll");
+
+            		menuItem
+						-label (uiRes("m_buildObjectMenuItemsNow.kCompleteTool"))
+						-radialPosition "N"
+						-command ("CompleteCurrentTool");
+
+            		setParent ..;
+				}
+			}
+		}
+	} else {
+		warning (uiRes("m_buildObjectMenuItemsNow.kParentWarn"));
+	}
+}

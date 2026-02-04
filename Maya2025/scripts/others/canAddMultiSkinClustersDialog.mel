@@ -1,0 +1,63 @@
+// ===========================================================================
+// Copyright 2024 Autodesk, Inc. All rights reserved.
+//
+// Use of this software is subject to the terms of the Autodesk license
+// agreement provided at the time of installation or download, or which
+// otherwise accompanies this software in either electronic or hard copy form.
+// ===========================================================================
+// If any of the currently selected objects have a single skin cluster on them
+// then we need to confirm whether the user wants to add a second one or not.
+//
+// Returns an array where the first value specifies whether multi skin clusters
+// are allowed and the second value indicates whether the user was prompted.
+global proc int[] canAddMultiSkinClustersDialog()
+{
+	string $allowMultiSkinClusters = getenv("MAYA_MULTI_SKIN_CLUSTER");
+	if ($allowMultiSkinClusters != "" && $allowMultiSkinClusters != "0") {
+		return {true, false}; // Env variable set to allow multiple skin cluster
+	}
+
+	if (`about -batch`) {
+		return {false, false}; // Do not allow in batch mode (for backwards compatibility)
+	}
+
+	string $selection[] = `ls -sl -objectsOnly`;
+	if (size($selection) == 0) {
+		return {false, false}; // Nothing selected
+	}
+
+	string $singleClusterObjects[];
+	int $multiSkinClusterObjectsFound = false;
+
+	string $selected;
+	for ($selected in $selection) {
+		string $skinClusters[] = `skinClusterChain $selected`;
+
+		int $skinClusterCount = size($skinClusters);
+		if ($skinClusterCount > 1) {
+			$multiSkinClusterObjectsFound = true;
+		} else if ($skinClusterCount == 1) {
+			$singleClusterObjects[size($singleClusterObjects)] = $selected;
+		}
+	}
+
+	if (size($singleClusterObjects) == 0) {
+		return {$multiSkinClusterObjectsFound, false}; // Allow if we already have multiple skin clusters
+	}
+
+	// Confirm whether user wants to add a second skin cluster to selected objects
+	string $format = (uiRes("m_canAddMultiSkinClustersDialog.kMessage"));
+	string $objects = stringArrayToString($singleClusterObjects, ", ");
+	string $message = `format -stringArg $objects $format`;
+	int $result = `confirmDialog
+		-message $message
+		-title (uiRes("m_canAddMultiSkinClustersDialog.kTitle"))
+		-icon "warning"
+		-button (uiRes("m_canAddMultiSkinClustersDialog.kYes"))
+		-button (uiRes("m_canAddMultiSkinClustersDialog.kNo"))
+		-defaultButton (uiRes("m_canAddMultiSkinClustersDialog.kYes"))
+		-cancelButton (uiRes("m_canAddMultiSkinClustersDialog.kNo"))
+		-dismissString (uiRes("m_canAddMultiSkinClustersDialog.kNo"))` == uiRes("m_canAddMultiSkinClustersDialog.kYes");
+
+	return {$result, true};
+}

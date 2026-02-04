@@ -1,0 +1,46 @@
+// ===========================================================================
+// Copyright 2024 Autodesk, Inc. All rights reserved.
+//
+// Use of this software is subject to the terms of the Autodesk license
+// agreement provided at the time of installation or download, or which
+// otherwise accompanies this software in either electronic or hard copy form.
+// ===========================================================================
+// FILE: AEnurbsSurfaceRelated.mel
+// INPUT: string (node name)
+// RETURN:	string[] (list of related nodes, with the node whose
+//			tab you want to be opened duplicated at the
+//			end of the array)
+//
+
+global proc string[] AEnurbsSurfaceRelated( string $node )
+{
+	string $retval[];
+	string $shadingNode;
+
+	// Make sure that the shape is first in the list so that
+
+	$retval[0] = $node;
+
+	// Get the default tabs for this node
+
+	string $relNodes[] = `defaultNavigation -ren -d $node`;
+	string $preferredNode = `defaultNavigation -dwn -d $node`;
+
+	for ($relNode in $relNodes) {
+		$retval[size($retval)] = $relNode;
+	}
+
+	// Get the shader connections to the nurbsSurface node
+	string $mayaShaders[] = `python("import maya.internal.common.utils.material as mtl_utils; mtl_utils.findRelatedShadingNodesForShape('" + $node + "')")`;
+	int $mayaSize = size($mayaShaders);
+	appendStringArray($retval, $mayaShaders, $mayaSize);
+
+	if ( $preferredNode != "" ) {
+		$retval[size($retval)] = $preferredNode;
+	}
+	if( size( $retval ) == 0 ) {
+		$retval[0] = $node;
+	} 
+	return $retval;
+}
+

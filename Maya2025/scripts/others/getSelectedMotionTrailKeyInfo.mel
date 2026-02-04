@@ -1,0 +1,44 @@
+// ===========================================================================
+// Copyright 2024 Autodesk, Inc. All rights reserved.
+//
+// Use of this software is subject to the terms of the Autodesk license
+// agreement provided at the time of installation or download, or which
+// otherwise accompanies this software in either electronic or hard copy form.
+// ===========================================================================
+// Description: Returns true if a motion trail key is selected, false otherwise.
+//				Only works on one key at a time.
+//				the following data is added to $info:
+// 				$info[0] = the name of object the keys are on
+// 				$info[1] = the time of the selected key (if there is one)
+// 				$info[2] = true if the key is a breakdown
+// 				$info[3] = true if the key tangents are locked
+//
+//
+global proc int getSelectedMotionTrailKeyInfo(string $transform,
+											  string $shape,
+											  string $info[])
+{
+	string $matchStr = ($transform + ".point\\[[0-9]*\\]");
+	string $sel[] = `ls -sl -flatten`;
+	if (size($sel) == 1) {
+		string $s = $sel[0];
+		if (size(`match $matchStr $s`) > 0) {
+			string $indexStr= `match "\\[[0-9]*\\]" $s`;
+			int $index = int(`substring $indexStr 2 (size($indexStr)-1)`);
+			float $times[] = `getAttr ($transform + ".keyframeTimes")`;
+			float $time = $times[$index];
+			string $objects[] = `listConnections -source true -destination false ($transform + ".transformToMove")`;
+			string $object = $objects[0];
+			$info[size($info)] = $object;
+			$info[size($info)] = $time;
+
+			float $breakdown[] = `keyframe -at tx -at ty -at tz -t $time -q -breakdown $object`;
+			$info[size($info)] = (size($breakdown) > 0 ? true : false);
+
+			int $locked[] = `keyTangent -at tx -at ty -at tz -t $time -q -lock $object`;
+			$info[size($info)] = (size($locked) > 0 && $locked[0] ? true : false);
+			return true;
+		}
+	}
+	return false;
+}

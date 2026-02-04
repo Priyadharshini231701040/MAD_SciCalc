@@ -1,0 +1,222 @@
+
+<?xml version='1.0' encoding='UTF-8'?>
+<templates>
+	<using package='maya'/>
+	<template name='AEopenPBRSurface'>
+		<attribute name='baseWeight' type='maya.float'>
+			<label>Weight</label>
+			<description>Multiplier on the intensity of the reflection from the diffuse and metallic base.</description>
+		</attribute>
+		<attribute name='baseColor' type='maya.float3'>
+			<label>Color</label>
+			<description>Color of the reflection from the diffuse and metallic base.</description>
+		</attribute>
+		<attribute name='baseDiffuseRoughness' type='maya.float'>
+			<label>Diffuse Roughness</label>
+			<description>Roughness of the diffuse reflection. Higher values cause the surface to appear flatter.</description>
+		</attribute>
+		<attribute name='baseMetalness' type='maya.float'>
+			<label>Metalness</label>
+			<description>Specifies how metallic the base material appears (dials the base from pure dielectric to pure metal).</description>
+		</attribute>
+		<attribute name='specularWeight' type='maya.float'>
+			<label>Weight</label>
+			<description>Multiplies the specular reflectivity.</description>
+		</attribute>
+		<attribute name='specularColor' type='maya.float3'>
+			<label>Color</label>
+			<description>Color of the specular reflection (controls the physical edge-tint for metals, and a non-physical overall tint for dielectrics).</description>
+		</attribute>
+		<attribute name='specularRoughness' type='maya.float'>
+			<label>Roughness</label>
+			<description>The roughness of the specular reflection. Lower numbers produce sharper reflections, higher numbers produce blurrier reflections.</description>
+		</attribute>
+		<attribute name='specularIOR' type='maya.float'>
+			<label>IOR</label>
+			<description>Index of refraction of the dielectric base.</description>
+		</attribute>
+		<attribute name='specularRoughnessAnisotropy' type='maya.float'>
+			<label>Anisotropy</label>
+			<description>The directional bias of the roughness of the metal/dielectric base, resulting in increasingly stretched highlights along the tangent direction.</description>
+		</attribute>
+		<attribute name='transmissionWeight' type='maya.float'>
+			<label>Weight</label>
+			<description>Mixture weight between the transparent and opaque dielectric base. The greater the value the more transparent the material.</description>
+		</attribute>
+		<attribute name='transmissionColor' type='maya.float3'>
+			<label>Color</label>
+			<description>Controls color of the transparent base due to Beer's law volumetric absorption under the surface (reverts to a non-physical tint when transmission_depth is zero).</description>
+		</attribute>
+		<attribute name='transmissionDepth' type='maya.float'>
+			<label>Depth</label>
+			<description>Specifies the distance light travels inside the transparent base before it becomes exactly the transmission_color according to Beer's law.</description>
+		</attribute>
+		<attribute name='transmissionScatter' type='maya.float3'>
+			<label>Scatter</label>
+			<description>Controls the color of light volumetrically scattered inside the transparent base. Suitable for materials with visually significant scattering such as honey, fruit juice, murky water, opalescent glass, or milky glass.</description>
+		</attribute>
+		<attribute name='transmissionScatterAnisotropy' type='maya.float'>
+			<label>Anisotropy</label>
+			<description>The amount of directional bias, or anisotropy, of the volumetric scattering in the transparent base.</description>
+		</attribute>
+		<attribute name='transmissionDispersionScale' type='maya.float'>
+			<label>Dispersion Scale</label>
+			<description>Linearly scales the amount of dispersion.</description>
+		</attribute>
+		<attribute name='transmissionDispersionAbbeNumber' type='maya.float'>
+			<label>Abbe Number</label>
+			<description>Physical Abbe number of the dielectric medium, describing how much the dielectric index of refraction varies across wavelengths.</description>
+		</attribute>
+		<attribute name='subsurfaceWeight' type='maya.float'>
+			<label>Weight</label>
+			<description>Mixture weight which dials the opaque dielectric base between diffuse reflection and subsurface scattering. A value of 1.0 indicates full subsurface scattering and a value 0 for diffuse reflection only.</description>
+		</attribute>
+		<attribute name='subsurfaceColor' type='maya.float3'>
+			<label>Color</label>
+			<description>The observed reflection color of the subsurface scattering medium.</description>
+		</attribute>
+		<attribute name='subsurfaceRadius' type='maya.float'>
+			<label>Radius</label>
+			<description>Length scale of the subsurface scattering mean free path.</description>
+		</attribute>
+		<attribute name='subsurfaceRadiusScale' type='maya.float3'>
+			<label>Radius Scale</label>
+			<description>RGB multiplier to subsurface_radius, giving the per-channel scattering mean-free-paths.</description>
+		</attribute>
+		<attribute name='subsurfaceScatterAnisotropy' type='maya.float'>
+			<label>Anisotropy</label>
+			<description>Controls the phase-function of subsurface scattering, where zero scatters light evenly, positive values scatter forwards, and negative values scatter backwards.</description>
+		</attribute>
+		<attribute name='fuzzWeight' type='maya.float'>
+			<label>Weight</label>
+			<description>The presence weight of a fuzz layer that can be used to approximate microfibers, for fabrics such as velvet and satin as well as dust grains.</description>
+		</attribute>
+		<attribute name='fuzzColor' type='maya.float3'>
+			<label>Color</label>
+			<description>The color of the fuzz layer.</description>
+		</attribute>
+		<attribute name='fuzzRoughness' type='maya.float'>
+			<label>Roughness</label>
+			<description>The roughness of the fuzz layer.</description>
+		</attribute>
+		<attribute name='coatWeight' type='maya.float'>
+			<label>Weight</label>
+			<description>The presence weight of a reflective clear-coat layer on top of the material. Use for materials such as car paint or an oily layer.</description>
+		</attribute>
+		<attribute name='coatColor' type='maya.float3'>
+			<label>Color</label>
+			<description>The color of the clear-coat layer's transparency, due to absorption in the coat.</description>
+		</attribute>
+		<attribute name='coatRoughness' type='maya.float'>
+			<label>Roughness</label>
+			<description>The roughness of the clear-coat reflections. The lower the value, the sharper the reflection.</description>
+		</attribute>
+		<attribute name='coatRoughnessAnisotropy' type='maya.float'>
+			<label>Anisotropy</label>
+			<description>The directional bias of the roughness of the clear-coat layer, resulting in increasingly stretched highlights along the coat tangent direction.</description>
+		</attribute>
+		<attribute name='coatIOR' type='maya.float'>
+			<label>IOR</label>
+			<description>The index of refraction of the clear-coat layer.</description>
+		</attribute>
+		<attribute name='coatDarkening' type='maya.float'>
+			<label>Darkening</label>
+			<description>Modulates the physical coat darkening effect.</description>
+		</attribute>
+		<attribute name='thinFilmWeight' type='maya.float'>
+			<label>Weight</label>
+			<description>Coverage weight of the thin-film. Use for materials such as multi-tone car paint or soap bubbles.</description>
+		</attribute>
+		<attribute name='thinFilmThickness' type='maya.float'>
+			<label>Thickness</label>
+			<description>The thickness of the thin-film layer on the base (in micrometers).</description>
+		</attribute>
+		<attribute name='thinFilmIOR' type='maya.float'>
+			<label>IOR</label>
+			<description>The index of refraction of the thin-film.</description>
+		</attribute>
+		<attribute name='emissionLuminance' type='maya.float'>
+			<label>Luminance</label>
+			<description>The amount of emitted light, as a luminance in nits.</description>
+		</attribute>
+		<attribute name='emissionColor' type='maya.float3'>
+			<label>Color</label>
+			<description>The color of the emitted light.</description>
+		</attribute>
+		<attribute name='geometryOpacity' type='maya.float'>
+			<label>Opacity</label>
+			<description>The opacity of the entire material.</description>
+		</attribute>
+		<attribute name='geometryThinWalled' type='maya.bool'>
+			<label>Thin Walled</label>
+			<description>If true the surface is double-sided and represents an infinitesimally thin shell. Suitable for extremely geometrically thin objects such as leaves or paper.</description>
+		</attribute>
+	</template>
+	<view name='Lookdev' template='AEopenPBRSurface'>
+		<description>View optimized for lookdev workflows</description>
+		<group name='base_properties'>
+			<label>Base</label>
+			<property name='baseWeight'/>
+			<property name='baseColor'/>
+			<property name='baseDiffuseRoughness'/>
+			<property name='baseMetalness'/>
+		</group>
+		<group name='specular_properties'>
+			<label>Specular</label>
+			<property name='specularWeight'/>
+			<property name='specularColor'/>
+			<property name='specularRoughness'/>
+			<property name='specularIOR'/>
+			<property name='specularRoughnessAnisotropy'/>
+		</group>
+		<group name='transmission_properties'>
+			<label>Transmission</label>
+			<property name='transmissionWeight'/>
+			<property name='transmissionColor'/>
+			<property name='transmissionDepth'/>
+			<property name='transmissionScatter'/>
+			<property name='transmissionScatterAnisotropy'/>
+			<property name='transmissionDispersionScale'/>
+			<property name='transmissionDispersionAbbeNumber'/>
+		</group>
+		<group name='subsurface_properties'>
+			<label>Subsurface</label>
+			<property name='subsurfaceWeight'/>
+			<property name='subsurfaceColor'/>
+			<property name='subsurfaceRadius'/>
+			<property name='subsurfaceRadiusScale'/>
+			<property name='subsurfaceScatterAnisotropy'/>
+		</group>
+		<group name='fuzz_properties'>
+			<label>Fuzz</label>
+			<property name='fuzzWeight'/>
+			<property name='fuzzColor'/>
+			<property name='fuzzRoughness'/>
+		</group>
+		<group name='coat_properties'>
+			<label>Coat</label>
+			<property name='coatWeight'/>
+			<property name='coatColor'/>
+			<property name='coatRoughness'/>
+			<property name='coatRoughnessAnisotropy'/>
+			<property name='coatIOR'/>
+			<property name='coatDarkening'/>
+		</group>
+		<group name='thin_film_properties'>
+			<label>Thin Film</label>
+			<property name='thinFilmWeight'/>
+			<property name='thinFilmThickness'/>
+			<property name='thinFilmIOR'/>
+		</group>
+		<group name='emission_properties'>
+			<label>Emission</label>
+			<property name='emissionLuminance'/>
+			<property name='emissionColor'/>
+		</group>
+		<group name='geometry_properties'>
+			<label>Geometry</label>
+			<property name='geometryOpacity'/>
+			<property name='geometryThinWalled'/>
+		</group>
+	</view>
+</templates>

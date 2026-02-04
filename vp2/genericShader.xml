@@ -1,0 +1,18 @@
+<fragment_graph name="genericShader" ref="genericShader" class="FragmentGraph" version="1.0" feature_level="0">
+    <fragments>
+        <fragment_ref name="mayaSurfaceShaderOutput" ref="mayaSurfaceShaderOutput" />
+        <fragment_ref name="genericShaderCombiner" ref="genericShaderCombiner" />
+    </fragments>
+    <connections>
+        <connect from="genericShaderCombiner.genericShaderCombiner" to="mayaSurfaceShaderOutput.mayaSurfaceShaderOutput" />
+    </connections>
+    <properties>
+        <float3 name="hardwareColor" ref="genericShaderCombiner.hardwareColor" />
+        <undefined name="GPUStage" ref="genericShaderCombiner.GPUStage" />
+    </properties>
+    <values>
+    </values>
+    <outputs>
+        <struct name="mayaSurfaceShaderOutput" ref="mayaSurfaceShaderOutput.mayaSurfaceShaderOutput" />
+    </outputs>
+</fragment_graph>

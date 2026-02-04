@@ -1,0 +1,223 @@
+// ===========================================================================
+// Copyright 2024 Autodesk, Inc. All rights reserved.
+//
+// Use of this software is subject to the terms of the Autodesk license
+// agreement provided at the time of installation or download, or which
+// otherwise accompanies this software in either electronic or hard copy form.
+// ===========================================================================
+//////////////////////////////////////////////////////////////////////////////
+//	This file contains the MEL script to create the Blend shape targets Menu
+//////////////////////////////////////////////////////////////////////////////
+
+
+///////////////////////////////////////////////////////////////////
+// Main procedure - creates a listing of all targets for the blend shape.
+///////////////////////////////////////////////////////////////////
+
+global proc artAttrBlendShapeTargetMenu(
+	string 	$parent,
+	string 	$artCommand
+)
+//
+//	Description:
+// 		Creates a menu that shows all the BlendShape Targets.
+// 
+{
+	global string $artBlendShapeCurrentTarget;
+	// Find the base object
+	string $sel[]=`ls -sl`;
+	int $cnt = size($sel);
+	if ($cnt == 0)
+	{
+		// Clean up the existing list
+		textScrollList -e -ra blendShapeTargetList;
+		warning((uiRes("m_artAttrBlendShapeTargetMenu.kSelectPaintable")));
+		return;
+	}
+	string $bsn=$sel[$cnt-1];
+
+	
+	if ( !`textScrollList -q -ex blendShapeTargetList`)
+		return ;
+
+	// Clean up the existing list
+	textScrollList -e -ra blendShapeTargetList;
+	// select all the target for the blendshape node
+	string $tgts[] ;
+
+	// get the blend shape name
+	// the attrSelected value is in the form "nodeType.nodeName.attributeName"
+	string $cmd = "artAttrCtx -q -attrSelected " + `currentCtx` ;
+	string $attrSelected = eval($cmd);
+	
+	string $tokens[] ;
+	if( tokenize( $attrSelected, ".",  $tokens) == 3)
+	{
+		string $nodeType = $tokens[0];
+		string $nodeName = $tokens[1];
+		string $parallelBenderInConnections[] = {};
+		string $parallelBenderOutConnections[] = {};
+
+		// if nodeName is parallelBlender then we need to traverse backward
+		// to find blendShape nodes into the parallel blender
+		int $par = 0 ;
+		catchQuiet($par = `getAttr ($nodeName+".pb")`);
+		if ($par){
+
+			// If this is a parallel blender then only show the base and target
+			// weights for this node. Do not show the input blend shapes.
+			// There is now a navigation button that allows user to traverse to
+			// the input blend shapes.
+			//
+			// See MAYA-122644 for more information.
+			//
+			string $parallelBlender = $tokens[1];
+
+			$tgts[size($tgts)] = ($parallelBlender + "-weights");
+			$tgts[size($tgts)] = ($parallelBlender + "-paintTargetWeights");
+			$parallelBenderInConnections = `listConnections
+				-source true
+				-destination false
+				-type blendShape
+				$parallelBlender`;
+
+		} else if ($nodeType == "blendShape") {
+
+			string $blendShape = $nodeName;
+			string $bsNodes[] = { $blendShape };
+
+			string $connections[] = `listConnections
+				-source false
+				-destination true
+				-type blendShape
+				$blendShape`;
+
+			// Determine if this blend shape is connected to a parallel blender.
+			//
+			for ($connection in $connections) {
+
+				if (`getAttr ($connection + ".parallelBlender")`) {
+
+					$parallelBenderOutConnections[size($parallelBenderInConnections)] = $connection;
+				}
+			}
+
+			for($count =0 ;$count < size($bsNodes) ; $count++)
+			{
+				// add a 'target' for the base weights
+				$tgts[size($tgts)] = $bsNodes[$count];
+
+				// add normalization group targets
+				int $normGroups[] = `blendShape -q -ng $blendShape`;
+				for ( $ng in $normGroups ) {
+					$tgts[size($tgts)] = ( "norm" + $ng );
+				}
+
+				// Use the weight alias names to display as the target names
+				string $aliasNames[] = `listAttr -m ($bsNodes[$count]+".w")` ;
+				for( $alias in $aliasNames) {
+					$tgts[size($tgts)] = stringRemovePrefix($alias, ".");
+				}
+			}
+		}
+
+		// Set the visiblity and enable state of the traversing buttons
+		// for parallel blenders.
+		//
+		iconTextStaticLabel -edit
+			-enable (size($parallelBenderInConnections) > 0)
+			blendShapeParallelBlenderInButton;
+
+		iconTextStaticLabel -edit
+			-enable (size($parallelBenderOutConnections) > 0)
+			blendShapeParallelBlenderOutButton;
+
+		// Only show the connection buttons if a parallel blender is involved.
+		//
+		int $buttonsVisible 
+			=  size($parallelBenderInConnections) > 0
+			|| size($parallelBenderOutConnections) > 0;
+
+		iconTextStaticLabel -edit -visible $buttonsVisible blendShapeParallelBlenderInButton;
+		iconTextStaticLabel -edit -visible $buttonsVisible blendShapeParallelBlenderOutButton;
+
+		// Build the popup menus for the input and output parallel blender
+		// connections.
+		//
+		string $inPopupMenu  = "blendShapeParallelBlenderInPopupMenu";
+		string $outPopupMenu = "blendShapeParallelBlenderOutPopupMenu";
+
+		if (`popupMenu -exists $inPopupMenu`)  { deleteUI $inPopupMenu; }
+		if (`popupMenu -exists $outPopupMenu`) { deleteUI $outPopupMenu; }
+
+		if ($par) {
+
+			popupMenu -button 1
+				-parent blendShapeParallelBlenderInButton
+				$inPopupMenu;
+
+			for ($connection in $parallelBenderInConnections) {
+
+				string $attribute = "blendShape." + $connection + ".weights";
+				string $cmd = "artSetToolAndSelectAttr \"" + $artCommand + "\" \"" + $attribute + "\"";
+
+				menuItem -label $connection -command $cmd;
+			}
+
+		} else {
+
+			popupMenu -button 1
+				-parent blendShapeParallelBlenderOutButton
+				$outPopupMenu;
+
+			for ($connection in $parallelBenderOutConnections) {
+
+				string $attribute = "blendShape." + $connection + ".weights";
+				string $cmd = "artSetToolAndSelectAttr \"" + $artCommand + "\" \"" + $attribute + "\"";
+
+				menuItem -label $connection -command $cmd;
+			}
+		}
+	}
+
+	int $numTgts = size($tgts);
+	int $ii;
+	for ($ii = 0; $ii < $numTgts; $ii++) {
+		string $tgtName = $tgts[$ii];
+		textScrollList -e -append $tgtName blendShapeTargetList;
+	}
+	textScrollList -e -sc ("artBlendShapeSelectTarget "+$artCommand+" \"\" ") blendShapeTargetList;	
+	
+	// =================================
+	// Set the selection 
+	// =================================
+
+	// check if the previously selected target 
+	// object is valid for the selected surfaces and 
+	// if that's the case, select it again. 
+	if ($numTgts > 0) {
+		string $target = "";
+
+		if ($artBlendShapeCurrentTarget != "") {
+			for ($ii = 0; $ii < $numTgts; $ii++) {
+				string $tgt = $tgts[$ii];
+				if ($tgt == $artBlendShapeCurrentTarget) {
+					$target = $tgt;
+					break;
+				}
+			}
+		}
+
+		if ($target == "") {
+			$target = $tgts[0]; // default to weights
+			string $blendShapeAttr = eval($artCommand + " -q -attrSelected `currentCtx`");
+			if (tokenize($blendShapeAttr, ".", $tokens) == 3 && $tokens[2] != "weights") {
+				$target = $tgts[1]; // paintTargetWeights
+			}
+		}
+
+		// Make the connection between the target 
+		// object and the corresponding Blend Shape.
+		artBlendShapeSelectTarget($artCommand, $target);
+	}
+}

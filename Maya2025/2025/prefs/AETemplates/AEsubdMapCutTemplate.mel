@@ -1,0 +1,40 @@
+// ===========================================================================
+// Copyright 2024 Autodesk, Inc. All rights reserved.
+//
+// Use of this software is subject to the terms of the Autodesk license
+// agreement provided at the time of installation or download, or which
+// otherwise accompanies this software in either electronic or hard copy form.
+// ===========================================================================
+//
+//
+//  Creation Date:	June 5, 1997
+//
+//  Procedure Name:
+//	AEsubdMapCutTemplate
+//
+//  Description Name;
+//	Creates the attribute editor controls for the subdMapCut Node
+//
+//  Input Value:
+//	nodeName 
+//
+//  Output Value:
+//	None
+// 
+
+
+global proc AEsubdMapCutTemplate ( string $nodeName )
+{
+	editorTemplate -beginScrollLayout;
+
+		editorTemplate -beginLayout (uiRes("m_AEsubdMapCutTemplate.kSubdivMapCutHistory")) -collapse 0;
+		editorTemplate -endLayout;
+
+		editorTemplate -suppress "worldSpace";
+
+		// include/call base class/node attributes		
+		AEsubdModifierWorldInclude $nodeName;
+
+	editorTemplate -addExtraControls;
+	editorTemplate -endScrollLayout;
+}

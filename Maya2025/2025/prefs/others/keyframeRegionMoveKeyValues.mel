@@ -1,0 +1,32 @@
+// ===========================================================================
+// Copyright 2024 Autodesk, Inc. All rights reserved.
+//
+// Use of this software is subject to the terms of the Autodesk license
+// agreement provided at the time of installation or download, or which
+// otherwise accompanies this software in either electronic or hard copy form.
+// ===========================================================================
+//
+//
+//  Creation Date:  March 17, 1997
+//
+//  Description:
+//      This script sets the values for the specified keyframeRegionMoveKey
+//	context within the tool property sheet.
+//
+//  Input Arguments:
+//		string $context			The name of the actual context being edited
+//
+//  Return Value:
+//      None.
+//
+global proc keyframeRegionMoveKeyValues (string $context)
+{
+	string $parent = `toolPropertyWindow -query -location`;
+	setParent $parent;
+
+	updateMoveKeysRadioOptions("keyframeRegionMoveKeyCtx", $context);
+
+	string $helpTag = "MoveKeyTool";
+	toolPropertySetCommon $context "move_M.png" $helpTag;
+	toolPropertySelect "keyframeRegionMoveKey";
+}

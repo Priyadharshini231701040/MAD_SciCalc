@@ -1,0 +1,142 @@
+<fragment_graph name="arnoldOpenPBRSurface" ref="arnoldOpenPBRSurface" class="FragmentGraph" version="1.0" feature_level="0">
+    <fragments>
+        <fragment_ref name="mayaSurfaceShaderOutput" ref="mayaSurfaceShaderOutput" />
+        <fragment_ref name="mayaComputeSurfaceFinal" ref="mayaComputeSurfaceFinal" />
+        <fragment_ref name="maya_FogDepthSurface" ref="maya_FogDepthSurface" />
+
+        <fragment_ref name="arnoldOpenPBRSurfaceParams" ref="arnoldOpenPBRSurfaceParams" />
+        <fragment_ref name="arnoldOpenPBRSurfaceParamsBuilder" ref="arnoldOpenPBRSurfaceParamsBuilder" />
+        <fragment_ref name="arnoldMxLibrary" ref="arnoldMxLibrary" />
+        <fragment_ref name="arnoldMayaUtils" ref="arnoldMayaUtils" />
+        <fragment_ref name="arnoldMxOpenPBRSurface" ref="arnoldMxOpenPBRSurface" />
+    </fragments>
+    <connections>
+      <connect from="mayaComputeSurfaceFinal.mayaComputeSurfaceFinal" to="mayaSurfaceShaderOutput.mayaSurfaceShaderOutput" name="mayaSurfaceShaderOutput" />
+      <connect from="arnoldMxOpenPBRSurface.open_pbr_surface_output" to="mayaComputeSurfaceFinal.input" name="input" />
+      <connect from="maya_FogDepthSurface.maya_FogDepthSurface" to="mayaComputeSurfaceFinal.maya_FogDepthSurface" name="maya_FogDepthSurface" />
+
+      <connect from="arnoldOpenPBRSurfaceParamsBuilder.outParams" to="arnoldOpenPBRSurfaceParams.arnoldOpenPBRSurfaceParams" />
+      <connect from="arnoldOpenPBRSurfaceParams.arnoldOpenPBRSurfaceParams" to="arnoldMxOpenPBRSurface.params" />
+      <connect from="arnoldMxLibrary.mx_library_out" to="arnoldMxOpenPBRSurface.open_pbr_surface_in" />
+      <connect from="arnoldMayaUtils.maya_utils_out" to="arnoldMxOpenPBRSurface.maya_utils_in" />
+
+    </connections>
+    <properties>
+        <float name="baseWeight" ref="arnoldOpenPBRSurfaceParamsBuilder.baseWeight" />
+        <float3 name="baseColor" ref="arnoldOpenPBRSurfaceParamsBuilder.baseColor" />
+        <float name="baseDiffuseRoughness" ref="arnoldOpenPBRSurfaceParamsBuilder.baseDiffuseRoughness" />
+        <float name="baseMetalness" ref="arnoldOpenPBRSurfaceParamsBuilder.baseMetalness" />
+        <float name="specularWeight" ref="arnoldOpenPBRSurfaceParamsBuilder.specularWeight" />
+        <float3 name="specularColor" ref="arnoldOpenPBRSurfaceParamsBuilder.specularColor" />
+        <float name="specularRoughness" ref="arnoldOpenPBRSurfaceParamsBuilder.specularRoughness" />
+        <float name="specularIOR" ref="arnoldOpenPBRSurfaceParamsBuilder.specularIOR" />
+        <float name="specularRoughnessAnisotropy" ref="arnoldOpenPBRSurfaceParamsBuilder.specularRoughnessAnisotropy" />
+        <float name="transmissionWeight" ref="arnoldOpenPBRSurfaceParamsBuilder.transmissionWeight" />
+        <float3 name="transmissionColor" ref="arnoldOpenPBRSurfaceParamsBuilder.transmissionColor" />
+        <float name="transmissionDepth" ref="arnoldOpenPBRSurfaceParamsBuilder.transmissionDepth" />
+        <float3 name="transmissionScatter" ref="arnoldOpenPBRSurfaceParamsBuilder.transmissionScatter" />
+        <float name="transmissionScatterAnisotropy" ref="arnoldOpenPBRSurfaceParamsBuilder.transmissionScatterAnisotropy" />
+        <float name="transmissionDispersionScale" ref="arnoldOpenPBRSurfaceParamsBuilder.transmissionDispersionScale" />
+        <float name="transmissionDispersionAbbeNumber" ref="arnoldOpenPBRSurfaceParamsBuilder.transmissionDispersionAbbeNumber" />
+        <float name="subsurfaceWeight" ref="arnoldOpenPBRSurfaceParamsBuilder.subsurfaceWeight" />
+        <float3 name="subsurfaceColor" ref="arnoldOpenPBRSurfaceParamsBuilder.subsurfaceColor" />
+        <float name="subsurfaceRadius" ref="arnoldOpenPBRSurfaceParamsBuilder.subsurfaceRadius" />
+        <float3 name="subsurfaceRadiusScale" ref="arnoldOpenPBRSurfaceParamsBuilder.subsurfaceRadiusScale" />
+        <float name="subsurfaceScatterAnisotropy" ref="arnoldOpenPBRSurfaceParamsBuilder.subsurfaceScatterAnisotropy" />
+        <float name="fuzzWeight" ref="arnoldOpenPBRSurfaceParamsBuilder.fuzzWeight" />
+        <float3 name="fuzzColor" ref="arnoldOpenPBRSurfaceParamsBuilder.fuzzColor" />
+        <float name="fuzzRoughness" ref="arnoldOpenPBRSurfaceParamsBuilder.fuzzRoughness" />
+        <float name="coatWeight" ref="arnoldOpenPBRSurfaceParamsBuilder.coatWeight" />
+        <float3 name="coatColor" ref="arnoldOpenPBRSurfaceParamsBuilder.coatColor" />
+        <float name="coatRoughness" ref="arnoldOpenPBRSurfaceParamsBuilder.coatRoughness" />
+        <float name="coatRoughnessAnisotropy" ref="arnoldOpenPBRSurfaceParamsBuilder.coatRoughnessAnisotropy" />
+        <float name="coatIOR" ref="arnoldOpenPBRSurfaceParamsBuilder.coatIOR" />
+        <float name="coatDarkening" ref="arnoldOpenPBRSurfaceParamsBuilder.coatDarkening" />
+        <float name="thinFilmWeight" ref="arnoldOpenPBRSurfaceParamsBuilder.thinFilmWeight" />
+        <float name="thinFilmThickness" ref="arnoldOpenPBRSurfaceParamsBuilder.thinFilmThickness" />
+        <float name="thinFilmIOR" ref="arnoldOpenPBRSurfaceParamsBuilder.thinFilmIOR" />
+        <float name="emissionLuminance" ref="arnoldOpenPBRSurfaceParamsBuilder.emissionLuminance" />
+        <float3 name="emissionColor" ref="arnoldOpenPBRSurfaceParamsBuilder.emissionColor" />
+        <float name="geometryOpacity" ref="arnoldOpenPBRSurfaceParamsBuilder.geometryOpacity" />
+        <bool name="geometryThinWalled" ref="arnoldOpenPBRSurfaceParamsBuilder.geometryThinWalled" />
+        <float3 name="Nw" ref="arnoldOpenPBRSurfaceParamsBuilder.N" flags="varyingInputParam" />
+        <float3 name="geometryCoatNormal" ref="arnoldOpenPBRSurfaceParamsBuilder.geometryCoatNormal" />
+        <float3  name="mayaTangentIn" ref="arnoldOpenPBRSurfaceParamsBuilder.T" semantic="tangent" flags="varyingInputParam" />
+        <float3 name="geometryCoatTangent" ref="arnoldOpenPBRSurfaceParamsBuilder.geometryCoatTangent" />
+        <float3 name="transparency" ref="arnoldOpenPBRSurfaceParamsBuilder.transparency" />
+
+        <int name="mayaExternalLightFunctions"  ref="arnoldMxLibrary.mayaExternalLightFunctions" flags="isRequirementOnly" />
+
+        <float3 name="Vw" ref="arnoldMxOpenPBRSurface.Vw" flags="varyingInputParam" />
+        <float3 name="Pw" ref="arnoldMxOpenPBRSurface.Pw" flags="varyingInputParam" />
+
+        <float  name="extraOpacity" ref="mayaComputeSurfaceFinal.extraOpacity" />
+        <bool  name="fogEnabled" ref="mayaComputeSurfaceFinal.fogEnabled" />
+        <float3  name="Pw" ref="maya_FogDepthSurface.Pw" semantic="Pw" />
+        <float4x4  name="ViewProj" ref="maya_FogDepthSurface.ViewProj" semantic="viewprojection" />
+        <float  name="fogStart" ref="maya_FogDepthSurface.fogStart" />
+        <float  name="fogEnd" ref="maya_FogDepthSurface.fogEnd" />
+        <int  name="fogMode" ref="maya_FogDepthSurface.fogMode" />
+        <float  name="fogDensity" ref="maya_FogDepthSurface.fogDensity" />
+        <float4  name="fogColor" ref="mayaComputeSurfaceFinal.fogColor" />
+        <float  name="fogMultiplier" ref="mayaComputeSurfaceFinal.fogMultiplier" />
+
+        <undefined name="GPUStage" ref="arnoldMxOpenPBRSurface.GPUStage" />
+    </properties>
+  <values>
+    <float name="baseWeight" value="1.0" />
+    <float3 name="baseColor" value="0.8,0.8,0.8" />
+    <float name="baseDiffuseRoughness" value="0.0" />
+    <float name="baseMetalness" value="0.0" />
+    <float name="specularWeight" value="1.0" />
+    <float3 name="specularColor" value="1.0,1.0,1.0" />
+    <float name="specularRoughness" value="0.3" />
+    <float name="specularIOR" value="1.5" />
+    <float name="specularRoughnessAnisotropy" value="0.0" />
+    <float name="transmissionWeight" value="0.0" />
+    <float3 name="transmissionColor" value="1.0,1.0,1.0" />
+    <float name="transmissionDepth" value="0.0" />
+    <float3 name="transmissionScatter" value="0.0,0.0,0.0" />
+    <float name="transmissionScatterAnisotropy" value="0.0" />
+    <float name="transmissionDispersionScale" value="0.0" />
+    <float name="transmissionDispersionAbbeNumber" value="20.0" />
+    <float name="subsurfaceWeight" value="0.0" />
+    <float3 name="subsurfaceColor" value="0.8,0.8,0.8" />
+    <float name="subsurfaceRadius" value="1.0" />
+    <float3 name="subsurfaceRadiusScale" value="1.0,0.5,0.25" />
+    <float name="subsurfaceScatterAnisotropy" value="0.0" />
+    <float name="fuzzWeight" value="0.0" />
+    <float3 name="fuzzColor" value="1.0,1.0,1.0" />
+    <float name="fuzzRoughness" value="0.5" />
+    <float name="coatWeight" value="0.0" />
+    <float3 name="coatColor" value="1.0,1.0,1.0" />
+    <float name="coatRoughness" value="0.0" />
+    <float name="coatRoughnessAnisotropy" value="0.0" />
+    <float name="coatIOR" value="1.6" />
+    <float name="coatDarkening" value="1.0" />
+    <float name="thinFilmWeight" value="0.0" />
+    <float name="thinFilmThickness" value="0.5" />
+    <float name="thinFilmIOR" value="1.4" />
+    <float name="emissionLuminance" value="0.0" />
+    <float3 name="emissionColor" value="1.0,1.0,1.0" />
+    <float name="geometryOpacity" value="1.0" />
+    <bool name="geometryThinWalled" value="false" />
+    <float3 name="geometryCoatNormal" value="0.0,0.0,0.0" />
+    <float3 name="geometryCoatTangent" value="0.0,0.0,0.0" />
+
+    <float3 name="transparency" value="0.0,0.0,0.0" />
+
+    <float name="extraOpacity" value="1.000000"  />
+    <bool name="fogEnabled" value="false"  />
+    <float name="fogStart" value="0.000000"  />
+    <float name="fogEnd" value="92.000000"  />
+    <int name="fogMode" value="0"  />
+    <float name="fogDensity" value="0.100000"  />
+    <float4 name="fogColor" value="0.500000,0.500000,0.500000,1.000000"  />
+    <float name="fogMultiplier" value="1.000000"  />
+  </values>
+    <outputs>
+      <struct  name="mayaSurfaceShaderOutput" ref="mayaSurfaceShaderOutput.mayaSurfaceShaderOutput" />
+      <float3  name="outTransparency" ref="mayaSurfaceShaderOutput.outTransparency" />
+    </outputs>
+</fragment_graph>

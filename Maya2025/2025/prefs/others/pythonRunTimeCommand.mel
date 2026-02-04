@@ -1,0 +1,39 @@
+// ===========================================================================
+// Copyright 2024 Autodesk, Inc. All rights reserved.
+//
+// Use of this software is subject to the terms of the Autodesk license
+// agreement provided at the time of installation or download, or which
+// otherwise accompanies this software in either electronic or hard copy form.
+// ===========================================================================
+global string $gOpenCommandDialogPrelude = "import maya.internal.common.cmd.base; maya.internal.common.cmd.base.openCommandDialog";
+global string $gExecuteCommandPrelude = "import maya.internal.common.cmd.base; maya.internal.common.cmd.base.executeCommand";
+
+global proc int pythonRunTimeCommand( string $nodeType, int $openDialog )
+{
+    global string $gOpenCommandDialogPrelude;
+    global string $gExecuteCommandPrelude;
+
+    int $success = 0;
+
+    if ($openDialog) {
+        $success = python($gOpenCommandDialogPrelude + "('" + $nodeType + "')");
+    } else {
+        $success = python($gExecuteCommandPrelude + "('" + $nodeType + "')");
+    }
+    return $success;
+}
+
+global proc int pythonRunTimeCommandWithArgs( string $nodeType, int $openDialog, string $commandArgs )
+{
+    global string $gOpenCommandDialogPrelude;
+    global string $gExecuteCommandPrelude;
+
+    int $success = 0;
+
+    if ($openDialog) {
+        $success = python($gOpenCommandDialogPrelude + "('" + $nodeType + "', " + $commandArgs + ")");
+    } else {
+        $success = python($gExecuteCommandPrelude + "('" + $nodeType + "', " + $commandArgs + ")");
+    }
+    return $success;
+}

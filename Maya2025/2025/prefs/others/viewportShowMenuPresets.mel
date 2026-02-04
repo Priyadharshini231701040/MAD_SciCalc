@@ -1,0 +1,221 @@
+// ===========================================================================
+// Copyright 2024 Autodesk, Inc. All rights reserved.
+//
+// Use of this software is subject to the terms of the Autodesk license
+// agreement provided at the time of installation or download, or which
+// otherwise accompanies this software in either electronic or hard copy form.
+// ===========================================================================
+proc deselectAllPresetMenus( string $allPresetMenus[], int $startDivider, int $endDivider )
+{
+    int $i;
+    for ($i = $startDivider + 1; $i < $endDivider; $i++) {
+        if (`menuItem -exists $allPresetMenus[$i]`) {
+            menuItem -edit -radioButton false $allPresetMenus[$i];
+        }
+    }
+}
+
+
+global proc updateViewportFilterMenuStates( string $menu, string $editor )
+//
+// Go over all preset menu items and make sure the active preset label
+// has a * at the end if the settings have change since it was created,
+// and none of the other menu items have a *.
+//
+{
+    if ("" == $menu || !(`menu -exists $menu`)) {
+        return;
+    }
+    if ("" == $editor || !(`modelEditor -exists $editor`)) {
+        return;
+    }
+
+    setParent -m $menu;
+
+    string $menuItems[] = `menu -q -ia $menu`;
+    int $startDivider = stringArrayFind( "viewportPresetsStartDivider", 0, $menuItems );
+    int $endDivider = stringArrayFind( "viewportPresetsEndDivider", $startDivider, $menuItems );
+
+    string $currentPreset = `modelEditor -q -excludeObjectPreset $editor`;
+    if ( "" == $currentPreset ) {
+        // If the modelEditor doesn't think we are on a preset then make sure none
+        // of the radio buttons are selected.
+        deselectAllPresetMenus($menuItems, $startDivider, $endDivider);
+
+        // No active preset.
+        // Reset and Delete should be disabled, Save is active.
+        menuItem -edit -enable false ResetPresetMenuItem;
+        menuItem -edit -enable false DeletePresetMenuItem;
+        menuItem -edit -enable true SavePresetMenuItem;
+    } else {
+        string $allPresets[] = `excludeObjectDisplayPreset -listPresets`;
+        int $presetChanged = `modelEditor -q -queryPresetDirty $editor`;
+
+        int $presetIndex = stringArrayFind( $currentPreset, 0, $allPresets );
+        int $menuChoice = $startDivider + $presetIndex + 1, $i;
+
+        for ($i=$startDivider+1; $i<$endDivider; $i++) {
+            string $label = `menuItem -q -label $menuItems[$i]`;
+            if ($i != $menuChoice || !$presetChanged) {
+                if ( endsWith($label, " *") ) {
+                    $label = substring($label, 1, size($label) - 2);
+                    menuItem -e -label $label $menuItems[$i];
+                }
+            } else if ($presetChanged) {
+                if ( !endsWith($label, " *") ) {
+                    menuItem -edit -label ($label + " *") $menuItems[$i];
+                }
+            }
+        }
+
+        int $isDefaultPreset = ($currentPreset == uiRes("m_viewportShowMenuPresets.kAll")) ||
+                                ($currentPreset == uiRes("m_viewportShowMenuPresets.kNone"));
+
+        // Reset is enabled if the current preset has changed.
+        // Delete is enabled if we are not on a default preset.
+        menuItem -edit -enable $presetChanged ResetPresetMenuItem;
+        menuItem -edit -enable (!$isDefaultPreset) DeletePresetMenuItem;
+    }
+}
+
+global proc resetCurrentViewportFilter( string $menu, string $editor, string $panel, string $playBlastMenu )
+{
+    if ("" == $editor || !(`modelEditor -exists $editor`)) {
+        return;
+    }
+    
+    string $currentPreset = `modelEditor -q -excludeObjectPreset $editor`;
+    if ("" != $currentPreset) {
+        modelEditor -e -excludeObjectPreset $currentPreset $editor;
+        updateShowMenu( $menu, $editor, $panel, $playBlastMenu );
+    }
+}
+
+global proc rebuildViewportFilterMenu( string $menu, string $editor, string $panel, string $playBlastMenu )
+{
+    if ("" == $menu || !(`menu -exists $menu`)) {
+        return;
+    }
+    if ("" == $editor || !(`modelEditor -exists $editor`)) {
+        return;
+    }
+
+    setParent -m $menu;
+    if( `menu -q -ni $menu` == 0 ){
+        // If it's empty for some reason, then just return.  The update
+        // proc will get called on post and everything will be created
+        // at that point.
+        return;
+    } else {
+        // Delete all of the created preset menu's if they exist and 
+        // recreate them from scratch.
+        string $menuItems[] = `menu -q -ia $menu`;
+        int $startDivider = stringArrayFind( "viewportPresetsStartDivider", 0, $menuItems );
+        int $endDivider = stringArrayFind( "viewportPresetsEndDivider", $startDivider, $menuItems );
+
+        int $i;
+        for ($i = $startDivider + 1; $i < $endDivider; $i++) {
+            deleteUI $menuItems[$i];
+        }            
+
+        string $currentPreset = `modelEditor -q -excludeObjectPreset $editor`;
+        string $updateMenuCmd = ("updateShowMenu( \""+$menu+"\", \""+$editor+"\", \""+$panel+"\", \""+$playBlastMenu+"\" );");
+        string $cmdTemplate = ("modelEditor -e -excludeObjectPreset ^1s " + $editor + "; " + $updateMenuCmd);
+		string $presets[] = `excludeObjectDisplayPreset -q -lp`;
+        string $afterMenu = "viewportPresetsStartDivider";
+		for ($p in $presets) {
+			string $presetCmd = `format -stringArg ("\""+$p+"\"") $cmdTemplate`;
+			$afterMenu = `menuItem -insertAfter $afterMenu -collection "showPresetsRadioCollection" -radioButton ($currentPreset == $p) -label $p -command $presetCmd`;
+		}        
+    }
+}
+
+global proc deleteCurrentViewportFilter( string $menu, string $editor, string $panel, string $playBlastMenu )
+{
+    if (!`modelEditor -exists $editor`)
+        return;
+
+    string $currentPreset = `modelEditor -q -excludeObjectPreset $editor`;
+    if ("" != $currentPreset) {
+        excludeObjectDisplayPreset -preset $currentPreset -delete;
+        modelEditor -e -excludeObjectPreset "" $editor;
+        rebuildShowMenu;
+        updateShowMenu( $menu, $editor, $panel, $playBlastMenu );
+    }
+}
+
+global proc saveCurrentViewportFilter( string $menu, string $editor, string $panel, string $playBlastMenu )
+{
+    if (!`modelEditor -exists $editor`)
+        return;
+
+    int $filter = `modelEditor -q -excludeObjectMask $editor`;
+    string $pluginList[] = `modelEditor -q -excludePluginList $editor`;
+
+	string $label = (uiRes("m_viewportShowMenuPresets.kSaveShowPreset"));
+	string $cancel = (uiRes("m_viewportShowMenuPresets.kClose"));
+
+	string $result = `promptDialog
+		-title $label
+		-message (uiRes("m_viewportShowMenuPresets.kPresetName"))
+		-button $label
+		-button $cancel
+		-defaultButton $label
+		-cancelButton $cancel
+		-dismissString $cancel`;
+
+
+	if ( $result == $label ) {
+        string $redoCmd = ("saveCurrentViewportFilter(\""+$menu+"\", \""+$editor+"\", \""+$panel+"\", \""+$playBlastMenu+"\");");
+
+		string $presetName = `promptDialog -q`;
+        $presetName = match("[a-zA-Z].*", $presetName);
+        if ("" == $presetName) {
+            warning ((uiRes("m_viewportShowMenuPresets.kInvalidNameWarning")));
+            evalDeferred $redoCmd;
+            return;
+        }
+
+        int $existingMasks[] = `excludeObjectDisplayPreset -q -preset $presetName`;
+        if (0 < size($existingMasks)) {
+            warning ((uiRes("m_viewportShowMenuPresets.kPresetNameExistsWarning")));
+            // evalDeferred $redoCmd;
+            return;
+        }
+
+        string $existingPresetQuery = ("excludeObjectDisplayPreset -q -objectMask " + $filter);
+        for ($po in $pluginList)
+        {
+            $existingPresetQuery += (" -pluginObject \"" + $po + "\" 1");
+        }
+        $existingPresetQuery += ";";
+
+        string $existingPresets[] = `eval $existingPresetQuery`;
+        if (0 < size($existingPresets)) {
+            string $maskWarning = (uiRes("m_viewportShowMenuPresets.kMaskExistsWarning"));
+            $maskWarning += $existingPresets[0];
+            warning ($maskWarning);
+            // evalDeferred $redoCmd;
+            return;
+        }
+
+		string $createCmd = ("excludeObjectDisplayPreset -preset \""+$presetName+"\" -objectMask "+$filter);
+        for ($pobj in $pluginList) {
+            $createCmd += (" -pluginObject \""+$pobj+"\" 1");
+        }
+        $createCmd += ";";
+        eval $createCmd;
+		modelEditor -e -excludeObjectPreset $presetName $editor;
+        rebuildShowMenu;
+        updateShowMenu( $menu, $editor, $panel, $playBlastMenu );
+	}
+}
+
+
+{
+    string $allStr = (uiRes("m_viewportShowMenuPresets.kAll"));
+    string $noneStr = (uiRes("m_viewportShowMenuPresets.kNone"));
+    excludeObjectDisplayPreset -initAllObjectPresets $allStr $noneStr;
+
+    optionVar -init true -intValue "checkBoxStateSetInGroupParent" -1;
+}

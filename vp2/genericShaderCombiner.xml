@@ -1,0 +1,72 @@
+<fragment uiName="genericShaderCombiner" name="genericShaderCombiner" type="plumbing" class="ShadeFragment" version="1.0" feature_level="0">
+    <description><![CDATA[Combines inputs for the skin shader.]]></description>
+    <properties>
+        <float3 name="hardwareColor" />
+        <undefined name="GPUStage" semantic="GPUStage" />
+    </properties>
+    <values>
+        <float3 name="hardwareColor" value="0.5 0.5 0.5" />
+    </values>
+    <outputs>
+        <struct name="genericShaderCombiner" struct_name="mayaSurfaceShaderOutput" />
+    </outputs>
+    <implementation>
+        <implementation render="OGSRenderer" language="Cg" lang_version="2.1">
+            <function_name val="genericShaderCombiner" />
+            <source>
+                <![CDATA[
+mayaSurfaceShaderOutput genericShaderCombiner(
+                float3 hardwareColor)
+{
+    mayaSurfaceShaderOutput result;
+
+    result.outColor = hardwareColor;
+    result.outTransparency = float3(0.0f, 0.0f, 0.0f);
+    result.outGlowColor = float3(0.0f, 0.0f, 0.0f);
+    result.outMatteOpacity = float3(-1.0e+06f, -1.0e+06f, -1.0e+06f);
+    result.outSurfaceFinal = float4(result.outColor, 1.0f);
+    return result;
+}
+                ]]>
+            </source>
+        </implementation>
+        <implementation render="OGSRenderer" language="HLSL" lang_version="11.0">
+            <function_name val="genericShaderCombiner" />
+            <source>
+                 <![CDATA[
+mayaSurfaceShaderOutput genericShaderCombiner(
+                float3 hardwareColor)
+{
+    mayaSurfaceShaderOutput result;
+
+    result.outColor = hardwareColor;
+    result.outTransparency = float3(0.0f, 0.0f, 0.0f);
+    result.outGlowColor = float3(0.0f, 0.0f, 0.0f);
+    result.outMatteOpacity = float3(-1.0e+06f, -1.0e+06f, -1.0e+06f);
+    result.outSurfaceFinal = float4(result.outColor, 1.0f);
+    return result;
+}
+                ]]>
+            </source>
+        </implementation>
+        <implementation render="OGSRenderer" language="GLSL" lang_version="3.0">
+            <function_name val="genericShaderCombiner" />
+            <source>
+                 <![CDATA[
+mayaSurfaceShaderOutput genericShaderCombiner(
+                vec3 hardwareColor)
+{
+    mayaSurfaceShaderOutput result;
+
+    result.outColor = hardwareColor;
+    result.outTransparency = vec3(0.0f, 0.0f, 0.0f);
+    result.outGlowColor = vec3(0.0f, 0.0f, 0.0f);
+    result.outMatteOpacity = vec3(-1.0e+06f, -1.0e+06f, -1.0e+06f);
+    result.outSurfaceFinal = vec4(result.outColor, 1.0f);
+    return result;
+}
+                ]]>
+            </source>
+        </implementation>
+    </implementation>
+</fragment>

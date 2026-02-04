@@ -1,0 +1,30 @@
+// ===========================================================================
+// Copyright 2024 Autodesk, Inc. All rights reserved.
+//
+// Use of this software is subject to the terms of the Autodesk license
+// agreement provided at the time of installation or download, or which
+// otherwise accompanies this software in either electronic or hard copy form.
+// ===========================================================================
+//
+//	Description:
+//		Get skin clusters to operate on
+//
+//	Input Arguments:
+//		$obj				: Skin object
+//		$filter				: Selection filter. Can be empty (for no filtering)
+//		$errorMsg			: error message to display if no skin clusters found
+//
+global proc string[] findRelatedSkinClusters(string $obj, string $filter, string $errorMsg)
+{
+	string $clusters[] = `skinClusterChain $obj`;
+	if (size($clusters) == 0 && $errorMsg != "") {
+		error -n $errorMsg;
+	}
+
+	$clusters = `skinClusterFilterList $clusters $filter`;
+	if (size($clusters) == 0 && $errorMsg != "") {
+		warning -n `format -s $obj (uiRes("m_findRelatedSkinClusters.kNoSkinClustersSelected"))`;
+	}
+
+	return $clusters;
+}

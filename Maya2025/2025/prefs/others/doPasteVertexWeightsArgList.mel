@@ -1,0 +1,59 @@
+// ===========================================================================
+// Copyright 2024 Autodesk, Inc. All rights reserved.
+//
+// Use of this software is subject to the terms of the Autodesk license
+// agreement provided at the time of installation or download, or which
+// otherwise accompanies this software in either electronic or hard copy form.
+// ===========================================================================
+//
+//  Description:
+//      paste vertex skin weights
+//
+//  Input Arguments:
+//  $version: The version of this option box.  Used to know how to interpret the $args array.
+//      "1" : first version
+//
+//  $args
+//  Version 1
+//  [0]     $filter: use selected/unselected clusters in option box to filter the selection
+//
+//  Return Value:
+//      $string: The command string
+//
+global proc
+doPasteVertexWeightsArgList(int $version, string $args[])
+{
+	global float $gSkinWeightCopyWeights[];
+	global string $gSkinWeightCopyInfluences[];
+
+	int $filterSelected = $args[0];
+
+	if ((size($gSkinWeightCopyWeights) != size($gSkinWeightCopyInfluences)) || size($gSkinWeightCopyWeights) < 1) {
+		error -n (uiRes("m_doPasteVertexWeightsArgList.kArtAttrSkinPasteWeightFailed"));
+		return;
+	}
+
+	string $selected[] = `ls -sl`;
+	if (size($selected) == 0) {
+		error -n (uiRes("m_doPasteVertexWeightsArgList.kArtAttrSkinPasteWeightNoVertsSelected"));
+		return;
+	}
+
+	string $filter = ($filterSelected ? "source" : "");
+	string $skinClusters[] = findSkinClustersFromSelectedComponent($selected[0], $filter);
+	if (size($skinClusters) > 0) {
+		string $skinCluster = $skinClusters[0];
+		string $cmd = "skinPercent -normalize false -zeroRemainingInfluences true";
+		int $i, $len = size($gSkinWeightCopyInfluences);
+		for($i = 0; $i < $len; ++$i) {
+			$cmd += " -transformValue ";
+			$cmd += $gSkinWeightCopyInfluences[$i];
+			$cmd += " ";
+			$cmd += $gSkinWeightCopyWeights[$i];
+		}
+		$cmd += " ";
+		$cmd += $skinCluster;
+		evalEcho($cmd);
+		print (uiRes("m_doPasteVertexWeightsArgList.kInfoMsg"));
+	}
+}

@@ -1,0 +1,37 @@
+// ===========================================================================
+// Copyright 2024 Autodesk, Inc. All rights reserved.
+//
+// Use of this software is subject to the terms of the Autodesk license
+// agreement provided at the time of installation or download, or which
+// otherwise accompanies this software in either electronic or hard copy form.
+// ===========================================================================
+//
+//
+//  Creation Date:	October 27, 2006
+//
+//  Procedure Name:
+//	AEimplicitBoxTemplate
+//
+//  Description Name;
+//	Creates the attribute editor controls for the implicitBox Node
+//
+//  Input Value:
+//	nodeName 
+//
+//  Output Value:
+//	None
+// 
+
+
+global proc AEimplicitBoxTemplate ( string $nodeName )
+{
+	editorTemplate -beginScrollLayout;
+	editorTemplate -beginLayout (uiRes("m_AEimplicitBoxTemplate.kImplicitBoxAttributes"))  -collapse 0;
+		AEimplicitBoxCommon $nodeName;
+	editorTemplate -endLayout;
+
+	AEimplicitBoxInclude $nodeName;
+
+	editorTemplate -addExtraControls;
+	editorTemplate -endScrollLayout;
+}

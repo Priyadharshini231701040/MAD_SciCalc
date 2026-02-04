@@ -1,0 +1,56 @@
+// ===========================================================================
+// Copyright 2024 Autodesk, Inc. All rights reserved.
+//
+// Use of this software is subject to the terms of the Autodesk license
+// agreement provided at the time of installation or download, or which
+// otherwise accompanies this software in either electronic or hard copy form.
+// ===========================================================================
+//
+//	Input Arguments:
+//	$version: The version of this option box.  Used to know how to 
+//	interpret the $args array.
+//
+//	$args
+//	Version 1
+//		[0]		filterSelected	: use selected/unselected clusters in option box to filter the selection
+//
+//	Return Value:
+//		$string: The command string
+//
+global proc int
+doRemoveUnusedInfluencesArgList(int $version, string $args[])
+{
+	// Filter based on option box cluster selection
+	int  $filterSelected = $args[0];
+
+	string $sel[] = `ls -sl -objectsOnly`;
+	int $counter = 0;
+	int $totalRemoveCount = 0;
+	string $filter = ($filterSelected ? "source" : "");
+	for ($selobj in $sel) {
+		string $skinCluster;
+		string $skinClusters[] = findRelatedSkinClusters($selobj, $filter, "");
+		for ($skinCluster in $skinClusters) {
+			$counter++;
+			int $removeCount = removeUnusedForSkin($skinCluster,1);
+
+			if (0 == $removeCount) {
+				string $infoFormat = (uiRes("m_doRemoveUnusedInfluencesArgList.kAllUnusedAlreadyRemoved"));
+				string $infoStr = `format -stringArg $selobj $infoFormat`;
+				print $infoStr;
+			} else {
+				string $infoFormat = (uiRes("m_doRemoveUnusedInfluencesArgList.kRemoveUnused"));
+				string $infoStr = `format -stringArg $removeCount -stringArg $selobj $infoFormat`;
+				print $infoStr;
+			}
+			$totalRemoveCount += $removeCount;
+		}
+	}
+	if (0 == $counter) {
+		error -n (uiRes("m_doRemoveUnusedInfluencesArgList.kNoSkinsSelected"));
+	} else if ($totalRemoveCount > 0) {
+		select -r `ls -sl`; // Trigger component editor update (MAYA-125883)
+	}
+
+	return $totalRemoveCount;
+}

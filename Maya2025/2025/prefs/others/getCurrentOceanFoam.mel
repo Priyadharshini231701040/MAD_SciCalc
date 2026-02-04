@@ -1,0 +1,23 @@
+// ===========================================================================
+// Copyright 2024 Autodesk, Inc. All rights reserved.
+//
+// Use of this software is subject to the terms of the Autodesk license
+// agreement provided at the time of installation or download, or which
+// otherwise accompanies this software in either electronic or hard copy form.
+// ===========================================================================
+//
+//
+//  Creation Date:  2002
+//
+// Description: Get selected or sole ocean foam fluid node
+//	
+
+global proc string getCurrentOceanFoam()
+{
+	string $oceanShader = getCurrentOcean();	
+	if( size ($oceanShader) < 1 ){
+		return "";
+	}
+	string $offsetConnections[] = `listConnections -sh 1 ($oceanShader + ".foamOffset")`;
+	return( $offsetConnections[0] ); 
+}

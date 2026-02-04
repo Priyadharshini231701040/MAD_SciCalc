@@ -1,0 +1,19 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<templates>
+	<using package='maya'/>
+	<template name='NEaiCache'>
+		<attribute name='outColor' type='maya.float3'>
+			<label>Out Color</label>
+		</attribute>
+		<attribute name='input' type='maya.float3'>
+			<label>Input</label>
+		</attribute>
+	</template>
+	<view name='NEDefault' template='NEaiCache'>
+		<property name='outColor'/>
+		<property name='input'/>
+	</view>
+	<view name='NEDefaultSoloOutput' template='NEaiCache'>
+		<property name='outColor'/>
+	</view>
+</templates>

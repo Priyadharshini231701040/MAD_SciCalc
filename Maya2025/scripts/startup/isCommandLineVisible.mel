@@ -1,0 +1,27 @@
+// ===========================================================================
+// Copyright 2024 Autodesk, Inc. All rights reserved.
+//
+// Use of this software is subject to the terms of the Autodesk license
+// agreement provided at the time of installation or download, or which
+// otherwise accompanies this software in either electronic or hard copy form.
+// ===========================================================================
+//
+//
+//  Creation Date:  23 June 1997
+//
+//  Procedure Name:
+//      isCommandLineVisible
+//
+//  Description:
+//      Return the visibility of the Command line.
+//
+//  Input Arguments:
+//      None.
+//
+//  Return Value:
+//      True if the Command line is visible, false otherwise.
+//
+global proc int isCommandLineVisible() {
+
+	return isUIComponentVisible("Command Line");
+}

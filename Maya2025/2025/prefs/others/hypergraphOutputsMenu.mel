@@ -1,0 +1,17 @@
+// ===========================================================================
+// Copyright 2024 Autodesk, Inc. All rights reserved.
+//
+// Use of this software is subject to the terms of the Autodesk license
+// agreement provided at the time of installation or download, or which
+// otherwise accompanies this software in either electronic or hard copy form.
+// ===========================================================================
+global proc hypergraphOutputsMenu(string $editor, string $menu, string $node)
+//
+//	Description:
+//		Create context sensitive Hypergraph menu for output connections 
+//		for the specified node for popup connection editing in Hypergraph
+//		and Hypershade
+//
+{
+	attributeMenu -inputs 0 -beginMenu -editor $editor $node;
+}

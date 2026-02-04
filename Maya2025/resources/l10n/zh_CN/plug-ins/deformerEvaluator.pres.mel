@@ -1,0 +1,61 @@
+// ===========================================================================
+// Copyright 2024 Autodesk, Inc. All rights reserved.
+//
+// Use of this software is subject to the terms of the Autodesk license
+// agreement provided at the time of installation or download, or which
+// otherwise accompanies this software in either electronic or hard copy form.
+// ===========================================================================
+// Resources for Plug-in: deformerEvaluator
+// 
+// ----------------------------
+// Registered string resources:
+// ----------------------------
+setPluginResource( "deformerEvaluator", "rGPUStatusActive", "GPU 处于活动状态");
+setPluginResource( "deformerEvaluator", "rGPUStatusAnimatedConditional", "已设置动画条件");
+setPluginResource( "deformerEvaluator", "rGPUStatusBlockDownstream", "已阻塞下游");
+setPluginResource( "deformerEvaluator", "rGPUStatusBlockGroup", "已被组阻塞");
+setPluginResource( "deformerEvaluator", "rGPUStatusBlockMesh", "已被网格阻塞");
+setPluginResource( "deformerEvaluator", "rGPUStatusBlockOn", "已阻塞");
+setPluginResource( "deformerEvaluator", "rGPUStatusBlockUpstream", "已阻塞上游");
+setPluginResource( "deformerEvaluator", "rGPUStatusDownloadRejected", "GPU 下载被拒绝");
+setPluginResource( "deformerEvaluator", "rGPUStatusDownloadsDisabled", "GPU 下载已禁用");
+setPluginResource( "deformerEvaluator", "rGPUStatusEvaluationFailure", "GPU 解算失败");
+setPluginResource( "deformerEvaluator", "rGPUStatusInitialFailure", "GPU 初始故障");
+setPluginResource( "deformerEvaluator", "rGPUStatusInvalidNodeValues", "节点值无效");
+setPluginResource( "deformerEvaluator", "rGPUStatusManipulateConditional", "操纵条件");
+setPluginResource( "deformerEvaluator", "rGPUStatusMeshFalseColor", "网格已启用伪上色");
+setPluginResource( "deformerEvaluator", "rGPUStatusMeshTooSmall", "网格太小");
+setPluginResource( "deformerEvaluator", "rGPUStatusPassthrough", "通过已禁用");
+setPluginResource( "deformerEvaluator", "rGPUStatusSiblingDisabled", "同级已禁用");
+setPluginResource( "deformerEvaluator", "rMessageAllViewportsVP2", "GPU 覆盖无法初始化。所有视口都必须使用 Viewport 2.0。");
+setPluginResource( "deformerEvaluator", "rMessageAnimatedTopologyFailed", "不支持网格 %s，因为拓扑被视为已设置动画。");
+setPluginResource( "deformerEvaluator", "rMessageDebugPartitioningFailed", "收集调试消息时无法创建有效的解算图划分。");
+setPluginResource( "deformerEvaluator", "rMessageDeformNormals", "GPU 覆盖发现 MAYA_OPENCL_DEFORMER_DEFORM_NORMALS=1，将尽可能进行网格法线变形。");
+setPluginResource( "deformerEvaluator", "rMessageEMDisabled", "不支持 GPU 覆盖，因为解算管理器已禁用。");
+setPluginResource( "deformerEvaluator", "rMessageGPUOverrideNotActive", "GPU 覆盖未处于活动状态。");
+setPluginResource( "deformerEvaluator", "rMessageGenerateNormals", "GPU 覆盖发现 MAYA_OPENCL_DEFORMER_DEFORM_NORMALS=0，将始终生成新法线。");
+setPluginResource( "deformerEvaluator", "rMessageMeshNotAnimated", "未对网格 %s 设置动画。");
+setPluginResource( "deformerEvaluator", "rMessageMultiParentOutputConnection", "GPU 覆盖不支持节点 %s，因为多父节点 %s 上存在连接。");
+setPluginResource( "deformerEvaluator", "rMessageNoSupportedMeshes", "GPU 覆盖不支持当前场景中的任何链。有关不受支持网格的信息，请使用“deformerEvaluator -meshes”。");
+setPluginResource( "deformerEvaluator", "rMessageNodeNotAnimated", "GPU 覆盖不支持节点 %s，因为它未设置动画。");
+setPluginResource( "deformerEvaluator", "rMessageUnsupportedDeformedDataType", "GPU 覆盖不支持节点 %s，因为几何体类型不是网格。");
+setPluginResource( "deformerEvaluator", "rStatusActive", "活动");
+setPluginResource( "deformerEvaluator", "rStatusAlreadyClaimed", "节点已由其他解算器声明");
+setPluginResource( "deformerEvaluator", "rStatusAnimatedTopology", "已设置动画拓扑");
+setPluginResource( "deformerEvaluator", "rStatusFrozenNotSupported", "不支持冻结的节点");
+setPluginResource( "deformerEvaluator", "rStatusGPUOverrideNotActive", "GPU 覆盖未处于活动状态。");
+setPluginResource( "deformerEvaluator", "rStatusInputsNotSupported", "不支持输入");
+setPluginResource( "deformerEvaluator", "rStatusInvalidNode", "节点无效");
+setPluginResource( "deformerEvaluator", "rStatusNoOutputPlugs", "无输出栓");
+setPluginResource( "deformerEvaluator", "rStatusNodeInCycle", "循环中的节点");
+setPluginResource( "deformerEvaluator", "rStatusNodeTypeNotRegistered", "未注册的节点类型");
+setPluginResource( "deformerEvaluator", "rStatusNotSupported", "不支持。");
+setPluginResource( "deformerEvaluator", "rStatusTransformNotSupported", "不支持的变换");
+setPluginResource( "deformerEvaluator", "rStatusUnsupportedDeformedDataType", "不支持的几何体类型");
+// 
+// --------------------------
+// Registered node resources:
+// --------------------------
+// 
+//  (Plugin has no registered nodes)
+// 

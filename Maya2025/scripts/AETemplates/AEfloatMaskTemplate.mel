@@ -1,0 +1,28 @@
+// ===========================================================================
+// Copyright 2024 Autodesk, Inc. All rights reserved.
+//
+// Use of this software is subject to the terms of the Autodesk license
+// agreement provided at the time of installation or download, or which
+// otherwise accompanies this software in either electronic or hard copy form.
+// ===========================================================================
+global proc AEfloatMaskTemplate(string $node)
+{
+    AEswatchDisplay $node;
+    editorTemplate -beginScrollLayout;
+    editorTemplate -beginNoOptimize;
+
+    editorTemplate -beginLayout (uiRes("m_AEfloatMaskTemplate.kInputLayers")) -collapse 0;
+    editorTemplate -label (uiRes("m_AEfloatMaskTemplate.kFloat")) -addControl "inFloat";
+    editorTemplate -addSeparator;
+    editorTemplate -label (uiRes("m_AEfloatMaskTemplate.kMask")) -addControl "mask";
+    editorTemplate -endLayout;
+
+    editorTemplate -addExtraControls;
+
+    editorTemplate -suppress "operation";
+    editorTemplate -suppress "caching";
+    editorTemplate -suppress "nodeState";
+
+    editorTemplate -endNoOptimize;
+    editorTemplate -endScrollLayout;
+}

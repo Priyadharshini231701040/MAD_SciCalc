@@ -1,0 +1,531 @@
+// ===========================================================================
+// Copyright 2024 Autodesk, Inc. All rights reserved.
+//
+// Use of this software is subject to the terms of the Autodesk license
+// agreement provided at the time of installation or download, or which
+// otherwise accompanies this software in either electronic or hard copy form.
+// ===========================================================================
+
+//  Description:
+//      This is a helper script to setup the UI option box for removing 
+//  items to animation layers
+//
+//  Input Arguments:
+//		int action		0 - just execute the command
+//						1 - show the option box dialog
+//						2 - return the drag command
+//
+//  Return Value:
+//      None.
+//
+
+proc setOptionVars (int $forceFactorySettings)
+{
+	optionVar -init $forceFactorySettings -category "Layer Editor.Animation.Remove Selected Objects"
+		-iv animLayerRemoveObjectsAttributesToUse 0
+		-iv animLayerRemoveObjectsExcTranslate 0		// exclude translate
+		-iv animLayerRemoveObjectsExcRotate 0			// exclude rotate
+		-iv animLayerRemoveObjectsExcScale 1			// exclude scale
+		-iv animLayerRemoveObjectsExcDyn 0				// exclude dynamic
+		-iv animLayerRemoveObjectsExcBool 0				// exclude booleans
+		-iv animLayerRemoveObjectsExcEnum 0				// exclude enums
+		-iv animLayerRemoveObjectsExcProxy 0			// exclude proxy attributes
+		;
+}
+
+//
+//  Procedure Name:
+//     animLayerRemoveObjectsSetup
+//
+//  Description:
+//		Update the state of the option box UI to reflect the option values.
+//
+//  Input Arguments:
+//      parent               - Top level parent layout of the option box UI.
+//                             Required so that UI object names can be 
+//                             successfully resolved.
+//
+//	forceFactorySettings     - Whether the option values should be set to
+//                             default values.
+//
+//  Return Value:
+//      None.
+//
+global proc animLayerRemoveObjectsSetup (string $parent, int $forceFactorySettings)
+{
+	// Retrieve the option settings
+	//
+	setOptionVars( $forceFactorySettings );
+
+	setParent $parent;
+	
+
+	int $exc_t = `optionVar -query animLayerRemoveObjectsExcTranslate`;
+	checkBoxGrp -edit -value1 $exc_t animLayerRemoveObjectsExcludeTranslateWidget;
+	int $exc_r = `optionVar -query animLayerRemoveObjectsExcRotate`;
+	checkBoxGrp -edit -value1 $exc_r animLayerRemoveObjectsExcludeRotateWidget;
+	int $exc_s = `optionVar -query animLayerRemoveObjectsExcScale`;
+	checkBoxGrp -edit -value1 $exc_s animLayerRemoveObjectsExcludeScaleWidget;	
+	int $exc_d = `optionVar -query animLayerRemoveObjectsExcDyn`;
+	checkBoxGrp -edit -value1 $exc_d animLayerRemoveObjectsExcludeDynWidget;
+	int $exc_b = `optionVar -query animLayerRemoveObjectsExcBool`;
+	checkBoxGrp -edit -value1 $exc_b animLayerRemoveObjectsExcludeBoolWidget;
+	int $exc_e = `optionVar -query animLayerRemoveObjectsExcEnum`;
+	checkBoxGrp -edit -value1 $exc_e animLayerRemoveObjectsExcludeEnumWidget;
+	int $exc_p = `optionVar -query animLayerRemoveObjectsExcProxy`;
+	checkBoxGrp -edit -value1 $exc_e animLayerRemoveObjectsExcludeProxyWidget;
+
+	int $exc_total = $exc_t + $exc_r + $exc_s + $exc_d + $exc_b + $exc_e + $exc_p;
+    
+	int $attrsToUse = `optionVar -q animLayerRemoveObjectsAttributesToUse`;
+	if ($attrsToUse == 0) 
+		radioButtonGrp -edit -select 1 animLayerRemoveObjectsAllKeyableRB;
+	else if ($attrsToUse == 1) 
+		radioButtonGrp -edit -select 1 animLayerRemoveObjectsChannelBoxRB;
+	else
+		radioButtonGrp -edit -select 1 animLayerRemoveObjectsAllKeyableExceptRB;
+
+	if (0 == $exc_total) {
+		radioButtonGrp -e -sl 1 animLayerRemoveObjectsAllKeyableRB;
+		optionVar -intValue animLayerRemoveObjectsAttributesToUse 0;
+	}
+		
+	if (`optionVar -q animLayerRemoveObjectsAttributesToUse` != 2) {
+		checkBoxGrp -edit -enable 0 animLayerRemoveObjectsExcludeTranslateWidget;
+		checkBoxGrp -edit -enable 0 animLayerRemoveObjectsExcludeRotateWidget;
+		checkBoxGrp -edit -enable 0 animLayerRemoveObjectsExcludeScaleWidget;
+		checkBoxGrp -edit -enable 0 animLayerRemoveObjectsExcludeDynWidget;		
+		checkBoxGrp -edit -enable 0 animLayerRemoveObjectsExcludeBoolWidget;		
+		checkBoxGrp -edit -enable 0 animLayerRemoveObjectsExcludeEnumWidget;
+		checkBoxGrp -edit -enable 0 animLayerRemoveObjectsExcludeProxyWidget;
+	} else {
+		checkBoxGrp -edit -enable 1 animLayerRemoveObjectsExcludeTranslateWidget;
+		checkBoxGrp -edit -enable 1 animLayerRemoveObjectsExcludeRotateWidget;
+		checkBoxGrp -edit -enable 1 animLayerRemoveObjectsExcludeScaleWidget;
+		checkBoxGrp -edit -enable 1 animLayerRemoveObjectsExcludeDynWidget;		
+		checkBoxGrp -edit -enable 1 animLayerRemoveObjectsExcludeBoolWidget;		
+		checkBoxGrp -edit -enable 1 animLayerRemoveObjectsExcludeEnumWidget;
+		checkBoxGrp -edit -enable 1 animLayerRemoveObjectsExcludeProxyWidget;
+	}
+		
+}
+
+proc updateOptionVarsFromUI()
+{
+    int $allKeyable = `radioButtonGrp -q -sl animLayerRemoveObjectsAllKeyableRB`;
+	int $channel = `radioButtonGrp -q -sl animLayerRemoveObjectsChannelBoxRB`;
+	if ($allKeyable) {
+		optionVar -intValue animLayerRemoveObjectsAttributesToUse 0;
+	} else if ($channel) {
+		optionVar -intValue animLayerRemoveObjectsAttributesToUse 1;		
+	} else {
+		optionVar -intValue animLayerRemoveObjectsAttributesToUse 2;
+	}
+
+	// which attrs to exclude in the character
+	//
+	optionVar -intValue animLayerRemoveObjectsExcTranslate
+		`checkBoxGrp -q -value1 animLayerRemoveObjectsExcludeTranslateWidget`;
+	optionVar -intValue animLayerRemoveObjectsExcRotate
+		`checkBoxGrp -q -value1 animLayerRemoveObjectsExcludeRotateWidget`;
+	optionVar -intValue animLayerRemoveObjectsExcScale
+		`checkBoxGrp -q -value1 animLayerRemoveObjectsExcludeScaleWidget`;	
+	optionVar -intValue animLayerRemoveObjectsExcDyn
+		`checkBoxGrp -q -value1 animLayerRemoveObjectsExcludeDynWidget`;
+	optionVar -intValue animLayerRemoveObjectsExcBool
+		`checkBoxGrp -q -value1 animLayerRemoveObjectsExcludeBoolWidget`;
+	optionVar -intValue animLayerRemoveObjectsExcEnum
+		`checkBoxGrp -q -value1 animLayerRemoveObjectsExcludeEnumWidget`;
+	optionVar -intValue animLayerRemoveObjectsExcProxy
+		`checkBoxGrp -q -value1 animLayerRemoveObjectsExcludeProxyWidget`;
+	
+}
+
+//
+//  Procedure Name:
+//      animLayerRemoveObjectsCallback
+//
+//  Description:
+//		Update the option values with the current state of the option box UI.
+//
+//  Input Arguments:
+//      parent - Top level parent layout of the option box UI.  Required so
+//               that UI object names can be successfully resolved.
+//
+//	doIt       - Whether the command should execute.
+//
+//  Return Value:
+//      None.
+//
+global proc animLayerRemoveObjectsCallback (string $parent, int $doIt)
+{
+    setParent $parent;	
+
+	updateOptionVarsFromUI();
+	
+
+	if ($doIt)
+	{	
+		performAnimLayerRemoveObjects 0; 
+		//FIXME: addToRecentCommandQueue "performAnimLayerRemoveObjects false" "CreateCharacter";
+	}
+}
+
+global proc animLayerRemoveObjectsAllKeyableOnCB()
+{
+	checkBoxGrp -edit -enable 0 animLayerRemoveObjectsExcludeTranslateWidget;
+	checkBoxGrp -edit -enable 0 animLayerRemoveObjectsExcludeRotateWidget;
+	checkBoxGrp -edit -enable 0 animLayerRemoveObjectsExcludeScaleWidget;	
+	checkBoxGrp -edit -enable 0 animLayerRemoveObjectsExcludeDynWidget;	
+	checkBoxGrp -edit -enable 0 animLayerRemoveObjectsExcludeBoolWidget;
+	checkBoxGrp -edit -enable 0 animLayerRemoveObjectsExcludeEnumWidget;
+	checkBoxGrp -edit -enable 0 animLayerRemoveObjectsExcludeProxyWidget;
+	
+	updateOptionVarsFromUI();
+}
+
+global proc animLayerRemoveObjectsFromChannelBoxCB()
+{
+    checkBoxGrp -edit -enable 0 animLayerRemoveObjectsExcludeTranslateWidget;
+	checkBoxGrp -edit -enable 0 animLayerRemoveObjectsExcludeRotateWidget;
+	checkBoxGrp -edit -enable 0 animLayerRemoveObjectsExcludeScaleWidget;	
+	checkBoxGrp -edit -enable 0 animLayerRemoveObjectsExcludeDynWidget;	
+	checkBoxGrp -edit -enable 0 animLayerRemoveObjectsExcludeBoolWidget;
+	checkBoxGrp -edit -enable 0 animLayerRemoveObjectsExcludeEnumWidget;
+	checkBoxGrp -edit -enable 0 animLayerRemoveObjectsExcludeProxyWidget;
+	
+	updateOptionVarsFromUI();
+}
+
+global proc animLayerRemoveObjectsAllKeyableOffCB()
+{
+	checkBoxGrp -edit -enable 1 animLayerRemoveObjectsExcludeTranslateWidget;
+	checkBoxGrp -edit -enable 1 animLayerRemoveObjectsExcludeRotateWidget;
+	checkBoxGrp -edit -enable 1 animLayerRemoveObjectsExcludeScaleWidget;		
+	checkBoxGrp -edit -enable 1 animLayerRemoveObjectsExcludeDynWidget;
+	checkBoxGrp -edit -enable 1 animLayerRemoveObjectsExcludeBoolWidget;
+	checkBoxGrp -edit -enable 1 animLayerRemoveObjectsExcludeEnumWidget;
+	checkBoxGrp -edit -enable 1 animLayerRemoveObjectsExcludeProxyWidget;
+	
+	updateOptionVarsFromUI();
+	
+}
+
+global proc updateAnimLayerRemoveObjectsWidgetsCB()
+{
+	updateOptionVarsFromUI();
+}
+
+
+proc string createAnimLayerRemoveObjectsWidgets( string $parent )
+{
+	setParent $parent;
+	
+	string $tabForm = `columnLayout -adjustableColumn true`;	
+
+	$layout = `frameLayout -label (uiRes("m_performAnimLayerRemoveObjects.kAnimLayerRemoveObjectsAttributes")) -collapsable 0`;
+
+	columnLayout;
+
+	radioButtonGrp -numberOfRadioButtons 1
+		-label (uiRes("m_performAnimLayerRemoveObjects.kAnimLayerRemoveObjectsIncludeOptions")) 
+		-label1 (uiRes("m_performAnimLayerRemoveObjects.kAnimLayerRemoveObjectsAllKeyable")) 
+		-onc animLayerRemoveObjectsAllKeyableOnCB
+		animLayerRemoveObjectsAllKeyableRB;
+	
+	radioButtonGrp -numberOfRadioButtons 1
+		-label1 (uiRes("m_performAnimLayerRemoveObjects.kAnimLayerRemoveObjectsFromChannelBox")) 
+		-shareCollection animLayerRemoveObjectsAllKeyableRB
+		-onc animLayerRemoveObjectsFromChannelBoxCB		
+		animLayerRemoveObjectsChannelBoxRB;
+
+	radioButtonGrp -numberOfRadioButtons 1
+		-label1 (uiRes("m_performAnimLayerRemoveObjects.kAnimLayerRemoveObjectsAllKeyableExcept")) 
+		-shareCollection animLayerRemoveObjectsAllKeyableRB
+		-onc animLayerRemoveObjectsAllKeyableOffCB		
+	    animLayerRemoveObjectsAllKeyableExceptRB;
+
+	// which attributes to exclude in character
+	string $form = `formLayout -numberOfDivisions 100 -width 450`;
+
+	checkBoxGrp
+		-label ""
+		-label1 (uiRes("m_performAnimLayerRemoveObjects.kAnimLayerRemoveObjectsTranslate")) 
+		-numberOfCheckBoxes 1
+		-ofc updateAnimLayerRemoveObjectsWidgetsCB		
+		-onc updateAnimLayerRemoveObjectsWidgetsCB		
+		animLayerRemoveObjectsExcludeTranslateWidget;
+	checkBoxGrp
+		-label ""
+		-label1 (uiRes("m_performAnimLayerRemoveObjects.kAnimLayerRemoveObjectsRotate")) 
+		-numberOfCheckBoxes 1
+		-ofc updateAnimLayerRemoveObjectsWidgetsCB	
+		-onc updateAnimLayerRemoveObjectsWidgetsCB			
+		animLayerRemoveObjectsExcludeRotateWidget;
+	checkBoxGrp
+		-label ""
+		-label1 (uiRes("m_performAnimLayerRemoveObjects.kAnimLayerRemoveObjectsScale")) 
+		-numberOfCheckBoxes 1
+		-ofc updateAnimLayerRemoveObjectsWidgetsCB		
+		-onc updateAnimLayerRemoveObjectsWidgetsCB		
+		animLayerRemoveObjectsExcludeScaleWidget;
+	
+	checkBoxGrp
+		-label ""
+		-label1 (uiRes("m_performAnimLayerRemoveObjects.kAnimLayerRemoveObjectsDynamic")) 
+		-numberOfCheckBoxes 1
+		-ofc updateAnimLayerRemoveObjectsWidgetsCB	
+		-onc updateAnimLayerRemoveObjectsWidgetsCB			
+		animLayerRemoveObjectsExcludeDynWidget;
+
+	checkBoxGrp
+		-label ""
+		-label1 (uiRes("m_performAnimLayerRemoveObjects.kAnimLayerRemoveObjectsBoolean")) 
+		-numberOfCheckBoxes 1
+		-ofc updateAnimLayerRemoveObjectsWidgetsCB		
+		-onc updateAnimLayerRemoveObjectsWidgetsCB		
+		animLayerRemoveObjectsExcludeBoolWidget;
+
+	checkBoxGrp
+		-label ""
+		-label1 (uiRes("m_performAnimLayerRemoveObjects.kAnimLayerRemoveObjectsEnum")) 
+		-numberOfCheckBoxes 1
+		-ofc updateAnimLayerRemoveObjectsWidgetsCB		
+		-onc updateAnimLayerRemoveObjectsWidgetsCB		
+		animLayerRemoveObjectsExcludeEnumWidget;
+	
+	checkBoxGrp
+		-label ""
+		-label1 (uiRes("m_performAnimLayerRemoveObjects.kAnimLayerRemoveObjectsProxy")) 
+		-numberOfCheckBoxes 1
+		-ofc updateAnimLayerRemoveObjectsWidgetsCB	
+		-onc updateAnimLayerRemoveObjectsWidgetsCB			
+		animLayerRemoveObjectsExcludeProxyWidget;
+
+
+	formLayout -edit -attachForm animLayerRemoveObjectsExcludeTranslateWidget  "left" 20
+					 -attachNone animLayerRemoveObjectsExcludeTranslateWidget  "top" 
+					 $form;
+	formLayout -edit -attachForm animLayerRemoveObjectsExcludeRotateWidget	 "left" 20
+					 -attachControl animLayerRemoveObjectsExcludeRotateWidget	 "top" 2 animLayerRemoveObjectsExcludeTranslateWidget
+					 $form;
+	formLayout -edit -attachForm animLayerRemoveObjectsExcludeScaleWidget	 	 "left" 20
+					 -attachControl animLayerRemoveObjectsExcludeScaleWidget	 	 "top" 2 animLayerRemoveObjectsExcludeRotateWidget
+					 $form;	
+	formLayout -edit -attachForm animLayerRemoveObjectsExcludeDynWidget		 "left" 20
+					 -attachControl animLayerRemoveObjectsExcludeDynWidget		 "top" 2 animLayerRemoveObjectsExcludeScaleWidget
+					 $form;
+	formLayout -edit -attachForm animLayerRemoveObjectsExcludeBoolWidget		 "left" 20
+					 -attachControl animLayerRemoveObjectsExcludeBoolWidget		 "top" 2 animLayerRemoveObjectsExcludeDynWidget
+					 $form;
+	formLayout -edit -attachForm animLayerRemoveObjectsExcludeEnumWidget		 "left" 20
+					 -attachControl animLayerRemoveObjectsExcludeEnumWidget		 "top" 2 animLayerRemoveObjectsExcludeBoolWidget
+					 $form;
+	formLayout -edit -attachForm animLayerRemoveObjectsExcludeProxyWidget		 "left" 20
+					 -attachControl animLayerRemoveObjectsExcludeProxyWidget		 "top" 2 animLayerRemoveObjectsExcludeEnumWidget
+					 $form;
+
+	return $tabForm;
+}
+
+global proc animLayerRemoveObjectsOptions ()
+{
+	string $commandName = "animLayerRemoveObjects";
+		
+	// Build the option box "methods"
+	//
+	string $callback = ($commandName + "Callback");
+	string $setup = ($commandName + "Setup");
+
+	//	Get the option box.
+	//
+	//  The value returned is the name of the layout to be used as
+	//	the parent for the option box UI.
+	//
+	string $layout = getOptionBox();
+	setParent $layout;
+
+	//setOptionBoxCommandName("animLayer");
+
+	setUITemplate -pushTemplate DefaultTemplate;
+	waitCursor -state 1;
+	tabLayout -scr true -tv false;	// To get the scroll bars
+
+	string $parent = `columnLayout -adjustableColumn 1`;
+
+	createAnimLayerRemoveObjectsWidgets $parent;
+
+	waitCursor -state 0;
+	setUITemplate -popTemplate;
+
+	//	'Apply' button.
+	//
+	string $applyBtn = getOptionBoxApplyBtn();
+	button -edit		
+		-command ($callback + " " + $parent + " " + 1)
+		$applyBtn;
+
+	//	'Save' button.
+	//
+	string $saveBtn = getOptionBoxSaveBtn();
+	button -edit 
+		-command ($callback + " " + $parent + " " + 0 + "; hideOptionBox")
+		$saveBtn;
+
+	//	'Reset' button.
+	//
+	string $resetBtn = getOptionBoxResetBtn();
+	button -edit 
+		-command ($setup + " " + $parent + " " + 1)
+		$resetBtn;
+
+	//	Set the option box title.
+	//
+	setOptionBoxTitle (uiRes("m_performAnimLayerRemoveObjects.kAnimLayerRemoveObjectsOptions"));
+
+	setOptionBoxHelpTag("AnimLayerRemoveObjects");
+
+
+	//	Set the current values of the option box.
+	//
+	eval (($setup + " " + $parent + " " + 0));	
+	
+	//	Show the option box.
+	//
+	showOptionBox();
+}
+
+
+//
+//  Procedure Name:
+//      assembleCmd
+//
+//  Description:
+//		Construct the command that will apply the option box values.
+//
+//  Input Arguments:
+//      None.
+//
+//  Return Value:
+//      None.
+//
+proc string assembleCmd()
+{
+	string $cmd;
+
+	setOptionVars(false);	
+
+    int $attrsToUse = 0;
+	int $excludeTranslate = 0;
+	int $excludeRotate = 0;
+	int $excludeScale = 0;
+	int $excludeDynamic = 0;
+	int $excludeBool = 0;
+	int $excludeEnum = 0;
+	int $excludeProxy = 0;
+	int $useChannelBox = 0;
+
+	setOptionVars(false);
+    
+	if (`optionVar -exists animLayerRemoveObjectsAttributesToUse`) {
+		$attrsToUse = `optionVar -q animLayerRemoveObjectsAttributesToUse`;
+		if ($attrsToUse == 1) {
+			$useChannelBox = 1;
+		} else {	
+			if ($attrsToUse == 2) {
+				if (`optionVar -exists animLayerRemoveObjectsExcTranslate`) {
+					$excludeTranslate = (`optionVar -query animLayerRemoveObjectsExcTranslate`);
+				}
+				if (`optionVar -exists animLayerRemoveObjectsExcRotate`) {
+					$excludeRotate = (`optionVar -query animLayerRemoveObjectsExcRotate`);
+				}
+				if (`optionVar -exists animLayerRemoveObjectsExcScale`) {
+					$excludeScale = (`optionVar -query animLayerRemoveObjectsExcScale`);
+				}
+				
+				if (`optionVar -exists animLayerRemoveObjectsExcDyn`) {
+					$excludeDynamic = (`optionVar -query animLayerRemoveObjectsExcDyn`);
+				}
+
+				if (`optionVar -exists animLayerRemoveObjectsExcBool`) {
+					$excludeBool = (`optionVar -query animLayerRemoveObjectsExcBool`);
+				}
+
+				if (`optionVar -exists animLayerRemoveObjectsExcEnum`) {
+					$excludeEnum = (`optionVar -query animLayerRemoveObjectsExcEnum`);
+				}
+
+				if (`optionVar -exists animLayerRemoveObjectsExcProxy`) {
+					$excludeProxy = (`optionVar -query animLayerRemoveObjectsExcProxy`);
+				}
+			}
+ 	     }
+	}
+	
+	// doCreateCharacterArgList takes a string array 
+	//
+	$cmd =	"doAnimLayerRemoveObjectsArgList 2 { " +		
+	    "\"" + $attrsToUse + "\"" +
+		",\"" + $excludeTranslate + "\"" +				
+		",\"" + $excludeRotate + "\"" +				
+		",\"" + $excludeScale + "\"" +						
+		",\"" + $excludeDynamic + "\"" +				
+		",\"" + $excludeBool + "\"" +				
+		",\"" + $excludeEnum + "\"" +				
+		",\"" + $excludeProxy + "\"" +
+		" };";    
+
+	return $cmd;
+}
+
+//
+//  Procedure Name:
+//      performAnimLayerRemoveObjects
+//
+//  Description:
+//		Creates the UI to remove an object from animation layers.
+//
+//  Input Arguments:
+//      0 - Execute the command.
+//      1 - Show the option box dialog.
+//      2 - Return the command.
+//
+//  Return Value:
+//      None.
+//
+global proc string performAnimLayerRemoveObjects (int $action)
+{
+	string $cmd = "";
+
+	switch ($action) {
+
+		//	Execute the command.
+		//
+		case 0:
+			//	Retrieve the option settings
+			//
+			setOptionVars(false);
+
+			//	Get the command.
+			//
+			$cmd = `assembleCmd`;
+
+			//	Execute the command with the option settings.
+			//
+			eval($cmd);
+
+			break;
+
+		//	Show the option box.
+		//
+		case 1:
+			animLayerRemoveObjectsOptions;
+			break;
+		case 2:
+			//	Get the command.
+			//
+			$cmd = `assembleCmd`;
+	}
+	return $cmd;
+}
+

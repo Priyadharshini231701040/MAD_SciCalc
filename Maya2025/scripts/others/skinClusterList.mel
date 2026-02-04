@@ -1,0 +1,438 @@
+// ===========================================================================
+// Copyright 2024 Autodesk, Inc. All rights reserved.
+//
+// Use of this software is subject to the terms of the Autodesk license
+// agreement provided at the time of installation or download, or which
+// otherwise accompanies this software in either electronic or hard copy form.
+// ===========================================================================
+global int $gSkinClusterItemJobs[];
+
+proc int matchesType(string $item, string $type)
+{
+	string $matches[] = `ls -type $type $item`;
+	return (size($matches) != 0);
+}
+
+proc string stripComponents(string $item)
+{
+	string $tokens[];
+	tokenize($item, ".", $tokens);
+	return $tokens[0];
+}
+
+proc string geometryObject(string $item)
+{
+	string $object = stripComponents($item);
+	if (`matchesType $object controlPoint`) {
+		string $xforms[] = `listRelatives -p -path $object`;
+		$object = $xforms[0];
+	}
+	return $object;
+}
+
+proc string itemString(string $object, string $cluster)
+{
+	return ($object + "~" + $cluster);
+}
+
+proc string itemCluster(string $itemString)
+{
+	string $tokens[];
+	tokenize($itemString, "~", $tokens);
+	return $tokens[1];
+}
+
+proc appendItem(string $item, string $cluster, string $listControl)
+{
+	python(
+		"import maya.cmds as cmds; " +
+		"cmds.textScrollList('" + $listControl + "', " +
+			"edit=True, " +
+			"append='" + $item + "'.replace('~', u' \\u2192 '), " +
+			"uniqueTag='" + $cluster + "'" +
+		")"
+	);
+}
+
+proc int canFilterSelection(string $operation)
+{
+	if ($operation == "copy") {
+		if (!`exists canFilterCopySkinWeights`) source "doCopySkinWeightsArgList.mel";
+		if (!canFilterCopySkinWeights()) return false;
+	}
+	return true;
+}
+
+proc getCopySourceTarget(string $source[], string $target[])
+{
+	string $selection[] = `ls -sl`;
+	int $nbSelected = size($selection);
+	if ($nbSelected > 0) {
+		$target[size($target)] = $selection[$nbSelected-1];
+		$source[size($source)] = ($nbSelected == 1 ? $target[0] : $selection[0]);
+	}
+}
+
+proc getMirrorSourceTarget(string $source[], string $target[])
+{
+	string $selection[] = `ls -sl`;
+	int $nbSelected = size($selection);
+	if ($nbSelected > 0) {
+		$source[size($source)] = $selection[0];
+		$target = ($nbSelected == 1 ? $source : stringArrayRemove($source, $selection));
+	}
+}
+
+proc string optionVarPrefix(string $filter)
+{
+	return "skinCluster" + capitalizeString($filter);
+}
+
+proc string scrollList(string $filter)
+{
+	return "skinCluster" + capitalizeString($filter) + "List";
+}
+
+proc selectItems(string $list[], string $exclude, int $all, string $listControl)
+{
+	string $item;
+	int $singleSelection = (!$all || !`textScrollList -q -allowMultiSelection $listControl`);
+	for ($item in $list) {
+		if ($item != $exclude && !catchQuiet(`textScrollList -e -selectUniqueTagItem $item $listControl`) && $singleSelection) {
+			break; // Stop after first successful selection
+		}
+	}
+}
+
+proc int selectedCount(string $listControl)
+{
+	return `textScrollList -q -numberOfSelectedItems $listControl`;
+}
+
+global proc skinClusterListClearScriptJobs()
+{
+	int $job;
+	global int $gSkinClusterItemJobs[];
+	for ($job in $gSkinClusterItemJobs) {
+		catchQuiet(`scriptJob -k $job`);
+	}
+	clear $gSkinClusterItemJobs;
+}
+
+proc registerScriptJobs(string $items[], string $operation)
+{
+	global int $gSkinClusterItemJobs[];
+	string $refreshCmd = "skinClusterListRefresh " + $operation + " 0";
+	for ($item in $items) {
+		$gSkinClusterItemJobs[size($gSkinClusterItemJobs)] = `scriptJob -nodeDeleted $item $refreshCmd`;
+		$gSkinClusterItemJobs[size($gSkinClusterItemJobs)] = `scriptJob -nodeNameChanged $item $refreshCmd`;
+	}
+}
+
+proc updateSkinClusterListOptionVars(string $filter)
+{
+	string $listControl = scrollList($filter);
+	if (!`textScrollList -exists $listControl`) return;
+
+	string $allItems[] = `textScrollList -q -allItemsUniqueTags $listControl`;
+	if (size($allItems) == 0) return;
+
+	string $selected[] = `textScrollList -q -selectUniqueTagItem $listControl`;
+	string $unselected[] = stringArrayRemove($selected, $allItems);
+	string $selectedString = stringArrayToString($selected, " ");
+	string $unselectedString = stringArrayToString($unselected, " ");
+
+	string $optVarPrefix = optionVarPrefix($filter);
+	optionVar
+		-sv ($optVarPrefix + "Selected")   $selectedString
+		-sv ($optVarPrefix + "Unselected") $unselectedString;
+}
+
+proc refreshSkinClusterListArgs(string $selection[], int $reset, string $operation, string $filter, string $exclude, string $cmd)
+{
+	string $listControl = scrollList($filter);
+	if (!`textScrollList -exists $listControl`) return;
+
+	int $paint = ($filter == "paint");
+	int $isSourceList = !endsWith($filter, "Target");
+	string $optVarPrefix = optionVarPrefix($filter);
+	string $items[], $geoms[];
+	string $item, $cluster;
+
+	// Clear scriptJobs when refreshing source list (except for paint tool which has it's own refresh logic)
+	if (!$paint && $isSourceList) {
+		skinClusterListClearScriptJobs();
+	}
+
+	if (size($cmd) == 0) {
+		// Process selected objects
+		for ($item in $selection) {
+			string $object = stripComponents($item);
+			string $clusters[] = `skinClusterChain $object`;
+			if (size($clusters) > 0) {
+				$object = geometryObject($item);
+				$geoms[size($geoms)] = $object;
+				for ($cluster in $clusters) {
+					$items[size($items)] = itemString($object, $cluster);
+				}
+			} else if ($paint) {
+				string $jointClusters[] = `listConnections -s false -d true -type skinCluster $object`;
+				$jointClusters = stringArrayRemoveDuplicates($jointClusters);
+				for ($cluster in $jointClusters) {
+					string $jointGeoms[] = `skinCluster -q -geometry $cluster`;
+					if (size($jointGeoms) > 0) {
+						$object = geometryObject($jointGeoms[0]);
+						$geoms[size($geoms)] = $object;
+						$items[size($items)] = itemString($object, $cluster);
+					}
+				}
+			}
+		}
+	} else {
+		// Use supplied command to get the skin cluster list
+		string $clusters[] = eval($cmd);
+		for ($cluster in $clusters) {
+			string $skinGeoms[] = `skinCluster -q -geometry $cluster`;
+			if (size($skinGeoms) > 0) {
+				$object = geometryObject($skinGeoms[0]);
+				$geoms[size($geoms)] = $object;
+				$items[size($items)] = itemString($object, $cluster);
+			}
+		}
+	}
+
+	// Remove duplicates
+	$items = stringArrayRemoveDuplicates($items);
+	$geoms = stringArrayRemoveDuplicates($geoms);
+
+	// Save current selection
+	string $selected[];
+	if (!$reset) $selected = `textScrollList -q -selectUniqueTagItem $listControl`;
+	int $multi = `textScrollList -q -allowMultiSelection $listControl`;
+
+	// Build new list of clusters
+	textScrollList -e -removeAll $listControl;
+	for ($item in $items) {
+		string $cluster = itemCluster($item);
+		appendItem($paint ? $cluster : $item, $cluster, $listControl);
+	}
+
+	// Disable excluded item
+	if ($exclude != "") {
+		catchQuiet(`textScrollList -e -enableUniqueTagItem $exclude false $listControl`);
+	}
+
+	// Try to restore the current selection
+	selectItems($selected, $exclude, /*all*/true, $listControl);
+
+	// Next, try to restore the last selected clusters
+	if (selectedCount($listControl) == 0) {
+		string $selectionVar = `optionVar -q ($optVarPrefix + "Selected")`;
+		string $lastSelection[] = stringToStringArray($selectionVar, " ");
+		selectItems($lastSelection, $exclude, /*all*/true, $listControl);
+	}
+
+	// Next, try to restore the last connected skin cluster
+	if (selectedCount($listControl) == 0) {
+		for ($item in $geoms) {
+			string $cluster;
+			string $clusters[] = `skinClusterChain $item`;
+			for ($cluster in $clusters) {
+				string $skinClusterPlug = $cluster + ".ptt";
+				string $connections[] = `listConnections $skinClusterPlug`;
+				if (size($connections) > 0 && $connections[0] != "") {
+					selectItems({$cluster}, $exclude, /*all*/false, $listControl);
+					break;
+				}
+			}
+		}
+	}
+
+	// Finally, If nothing selected then select the latest skin cluster
+	if (selectedCount($listControl) == 0) {
+		for ($item in $geoms) {
+			string $clusters[] = `skinClusterChain $item`;
+			selectItems($clusters, $exclude, /*all*/false, $listControl);
+			if (!$multi && selectedCount($listControl) > 0) {
+				break;
+			}
+		}
+	}
+
+	// Register scriptJobs (except for paint tool which has it's own refresh logic)
+	if (!$paint) {
+		string $skinClusters[] = `textScrollList -q -allItemsUniqueTags $listControl`;
+		registerScriptJobs(stringArrayCatenate($geoms, $skinClusters), $operation);
+	}
+}
+
+proc refreshSkinClusterList(string $selection[], int $reset, string $operation, string $filter)
+{
+	refreshSkinClusterListArgs($selection, $reset, $operation, $filter, "", "");
+}
+
+proc string skinClusterOptVarPrefix(string $operation)
+{
+	string $filter;
+	if ($operation == "copy" || $operation == "mirror") {
+		$filter = $operation + "Source";
+	}
+	else if ($operation == "paint") {
+		$filter = $operation;
+	}
+	else {
+		$filter = "source";
+	}
+	return optionVarPrefix($filter);
+}
+
+global proc skinClusterListUpdateOptionVars(string $operation)
+{
+	if ($operation == "copy" || $operation == "mirror") {
+		// Use per command option vars
+		updateSkinClusterListOptionVars($operation + "Source");
+		updateSkinClusterListOptionVars($operation + "Target");
+	}
+	else if ($operation == "paint") {
+		updateSkinClusterListOptionVars($operation);
+	}
+	else {
+		// Use a single shared option var for everything else
+		updateSkinClusterListOptionVars("source");
+	}
+}
+
+global proc skinClusterListCopyOptionVars(string $srcOperation, string $dstOperation)
+{
+	setSkinClusterOptionVars($srcOperation, /*reset*/false);
+	setSkinClusterOptionVars($dstOperation, /*reset*/false);
+	string $srcOptVarPrefix = skinClusterOptVarPrefix($srcOperation);
+	string $dstOptVarPrefix = skinClusterOptVarPrefix($dstOperation);
+	optionVar
+		-sv ($dstOptVarPrefix + "Selected")   `optionVar -q ($srcOptVarPrefix + "Selected")`
+		-sv ($dstOptVarPrefix + "Unselected") `optionVar -q ($srcOptVarPrefix + "Unselected")`;
+}
+
+global proc skinClusterListRefresh(string $operation, int $reset)
+{
+	if ($operation == "copy") {
+		string $sourceSel[], $targetSel[];
+		if (canFilterSelection($operation)) getCopySourceTarget($sourceSel, $targetSel);
+		refreshSkinClusterList($sourceSel, $reset, $operation, $operation + "Source");
+
+		// Copy target must be different from source
+		string $selected[] = `textScrollList -q -selectUniqueTagItem (scrollList($operation + "Source"))`;
+		string $exclude = (size($selected) > 0 ? $selected[0] : "");
+		refreshSkinClusterListArgs($targetSel, $reset, $operation, $operation + "Target", $exclude, "");
+	}
+	else if ($operation == "mirror") {
+		string $sourceSel[], $targetSel[];
+		if (canFilterSelection($operation)) getMirrorSourceTarget($sourceSel, $targetSel);
+		refreshSkinClusterList($sourceSel, $reset, $operation, $operation + "Source");
+		refreshSkinClusterList($targetSel, $reset, $operation, $operation + "Target");
+	}
+	else if ($operation == "paint") {
+		// Get list of skin clusters from the paint skin weights tool
+		if (!`exists artSkinFindSkinClusterNodesFiltered`) source "artAttrSkinJointMenu";
+		refreshSkinClusterListArgs({}, $reset, $operation, $operation, "", "artSkinFindSkinClusterNodesFiltered false");
+	}
+	else {
+		string $selection[];
+		if (canFilterSelection($operation)) $selection = `ls -sl -objectsOnly`;
+		refreshSkinClusterList($selection, $reset, $operation, "source");
+	}
+}
+
+global proc skinClusterListSelectCopySource()
+{
+	// In a multi-skin cluster workflow disable the source cluster if it appears in the target list
+	string $sourceList = scrollList("copySource");
+	string $sourceSel[] = `textScrollList -q -selectUniqueTagItem $sourceList`;
+	if (size($sourceSel) > 0) {
+		string $source = $sourceSel[0];
+		string $targetList = scrollList("copyTarget");
+		string $targetItems[] = `textScrollList -q -allItemsUniqueTags $targetList`;
+		if (stringArrayContains($source, $targetItems)) {
+			string $targetSel[] = `textScrollList -q -selectUniqueTagItem $targetList`;
+
+			// Disable the source item in the target list
+			textScrollList -e -enableAll -enableUniqueTagItem $source false $targetList;
+
+			// Remove the source item from the target selection
+			if (stringArrayContains($source, $targetSel)) {
+				$targetSel = stringArrayRemove({$source}, $targetSel);
+			}
+
+			// Restore selection
+			textScrollList -e -deselectAll $targetList;
+			if (size($targetSel) > 0) {
+				selectItems($targetSel, "", /*all*/true, $targetList);
+			} else {
+				// Select another target from the list
+				string $items[] = `textScrollList -q -allItemsUniqueTags $targetList`;
+				selectItems($items, $source, /*all*/false, $targetList);
+			}
+		}
+	}
+}
+
+global proc skinClusterList(string $operation)
+{
+	int $listHeight = 150;
+	int $buttonWidth = 130;
+	string $emptyMessage = (uiRes("m_skinClusterList.kSelectSkinMsg"));
+
+	// Controls
+	string $parent;
+	string $skinClusterLabel = (uiRes("m_skinClusterList.kSkinCluster"));
+
+	if ($operation == "copy" || $operation == "mirror") {
+		// Setup source and target lists
+		rowLayout -nc 3 -ct3 right left left -adj 2 -adj 3;
+			text -label $skinClusterLabel;
+			text -label (uiRes("m_skinClusterList.kSource"));
+			text -label (uiRes("m_skinClusterList.kTarget"));
+			setParent ..;
+
+		$parent = `rowLayout -nc 3 -adj 2 -adj 3`;
+			text -label "";
+			textScrollList
+					-height $listHeight
+					-allowMultiSelection false
+					-emptyLabel $emptyMessage
+					(scrollList($operation + "Source"));
+			textScrollList
+					-height $listHeight
+					-allowMultiSelection true
+					-emptyLabel $emptyMessage
+					(scrollList($operation + "Target"));
+
+			if ($operation == "copy") {
+				textScrollList -e
+					-selectCommand "skinClusterListSelectCopySource"
+					(scrollList($operation + "Source"));
+			}
+			setParent ..;
+	} else {
+		int $allowMultiSelect = true;
+		if ($operation == "copyVertexWeights" || $operation == "pasteVertexWeights") {
+			$allowMultiSelect = false;
+		} else if ($operation == "detach") {
+			$skinClusterLabel = "";
+		}
+
+		// Single list
+		$parent = `rowLayout -nc 2 -adj 2 -rowAttach 1 "top" 0`;
+			text -label $skinClusterLabel;
+			string $list = `textScrollList
+					-height $listHeight
+					-allowMultiSelection $allowMultiSelect
+					-emptyLabel $emptyMessage
+					(scrollList("source"))`;
+			setParent ..;
+	}
+
+	// Hook up refresh script
+	scriptJob -runOnce true -uiDeleted $parent "skinClusterListClearScriptJobs";
+	scriptJob -p $parent -e "SelectionChanged" ("skinClusterListRefresh " + $operation + " 0");
+}

@@ -1,0 +1,35 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<templates>
+	<using package='maya'/>
+	<template name='NEaiAmbientOcclusion'>
+		<attribute name='outColor' type='maya.float3'>
+			<label>Out Color</label>
+		</attribute>
+		<attribute name='spread' type='maya.float'>
+			<label>Spread</label>
+		</attribute>
+		<attribute name='falloff' type='maya.float'>
+			<label>Falloff</label>
+		</attribute>
+		<attribute name='white' type='maya.float3'>
+			<label>White</label>
+		</attribute>
+		<attribute name='black' type='maya.float3'>
+			<label>Black</label>
+		</attribute>
+		<attribute name='normal' type='maya.float3'>
+			<label>Normal</label>
+		</attribute>		
+	</template>
+	<view name='NEDefault' template='NEaiAmbientOcclusion'>
+		<property name='outColor'/>
+		<property name='spread'/>
+		<property name='falloff'/>
+		<property name='white'/>
+		<property name='black'/>
+		<property name='normal'/>
+	</view>
+	<view name='NEDefaultSoloOutput' template='NEaiAmbientOcclusion'>
+		<property name='outColor'/>
+	</view>
+</templates>

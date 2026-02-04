@@ -1,0 +1,39 @@
+// ===========================================================================
+// Copyright 2024 Autodesk, Inc. All rights reserved.
+//
+// Use of this software is subject to the terms of the Autodesk license
+// agreement provided at the time of installation or download, or which
+// otherwise accompanies this software in either electronic or hard copy form.
+// ===========================================================================
+//
+//
+//  Creation Date:  April 17, 1997
+//
+//  Description:
+//      The attachCrvPreset() procedure executes an attach curve operation
+//      on a pair of curves based on the attach option vars. In general
+//		if you have n curves selected, only the last 2 curves would
+//		be attached.
+//
+//  Input Arguments:
+//      None.
+//
+//  Return Value:
+//      None.
+//
+
+global proc attachCrvPreset( int $history, int $replaceOriginal,
+							 int $keepMultKnots )
+//
+//	attach with the preset options.
+//	Use this proc when operation dragged to Shelf.
+//
+{
+	string $args[3];
+
+	$args[0] = $history;
+	$args[1] = $replaceOriginal;
+	$args[2] = $keepMultKnots;
+
+	doAttachCurveArgList( "1", $args );
+}

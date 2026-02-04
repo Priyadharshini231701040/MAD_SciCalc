@@ -1,0 +1,35 @@
+// ===========================================================================
+// Copyright 2024 Autodesk, Inc. All rights reserved.
+//
+// Use of this software is subject to the terms of the Autodesk license
+// agreement provided at the time of installation or download, or which
+// otherwise accompanies this software in either electronic or hard copy form.
+// ===========================================================================
+//
+// Helper function to create and update common move option radio button
+
+global proc createMoveKeysRadioOptions()
+{
+	radioButtonGrp
+		-numberOfRadioButtons 3
+		-label (uiRes("m_createMoveKeysRadioOptions.kMoveOption"))
+		-label1 (uiRes("m_createMoveKeysRadioOptions.kMoveOnly"))
+		-label2 (uiRes("m_createMoveKeysRadioOptions.kMoveOver"))
+		-label3 (uiRes("m_createMoveKeysRadioOptions.kMoveRipple"))
+		moveKeyOption;
+}
+
+global proc updateMoveKeysRadioOptions(string $ctxCmd, string $context)
+{
+	string $currentOption = eval($ctxCmd + " -query -option " + $context);
+	int $option = 1;
+	if ($currentOption == "over") $option = 2;
+	if ($currentOption == "ripple") $option = 3;
+
+	radioButtonGrp -edit
+		-onCommand1 ($ctxCmd + " -edit -option move " + $context)
+		-onCommand2 ($ctxCmd + " -edit -option over " + $context)
+		-onCommand3 ($ctxCmd + " -edit -option ripple " + $context)
+		-select $option
+		moveKeyOption;
+}

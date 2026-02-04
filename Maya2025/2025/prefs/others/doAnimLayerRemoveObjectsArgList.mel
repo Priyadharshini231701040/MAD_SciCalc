@@ -1,0 +1,138 @@
+// ===========================================================================
+// Copyright 2024 Autodesk, Inc. All rights reserved.
+//
+// Use of this software is subject to the terms of the Autodesk license
+// agreement provided at the time of installation or download, or which
+// otherwise accompanies this software in either electronic or hard copy form.
+// ===========================================================================
+//
+//
+//  Creation Date:  14 Sept 2022
+//
+//  Description:
+//		doAnimLayerRemoveObjectsArgList does the actual work of removing an object
+//  from animation layers.
+//
+//  Input Arguments:
+//	$version: The version of this option box.  Used to know how to 
+//	interpret the $args array.
+//
+//	$args
+//	Version 1
+//  [0]    $whichAttrsToRemove    - can be 0,1,2.  0 == Remove all keyable attributes, 
+//                                  1 == from channel box,
+//                                  2 == Remove all keyable except
+//  [1]    $excludeTranslate - if $whichAttrsToRemove == 2, will exclude removing the translate attr
+//  [2]    $excludeRotate - if $whichAttrsToRemove == 2, will exclude removing the rotate attr  
+//  [3]    $excludeScale -  if $whichAttrsToRemove == 2, will exclude removing the scale attr  
+//  [4]    $excludeDynamic -  if $whichAttrsToRemove == 2, will exclude removing the dynamic attr  
+//  [5]    $excludeBool -  if $whichAttrsToRemove == 2, will exclude removing the Boolean attr  
+//  [6]    $excludeEnum -  if $whichAttrsToRemove == 2, will exclude removing the Enum attr  
+//	Version 2
+//  [7]    $excludeProxy -  if $whichAttrsToRemove == 2, will exclude removing the Proxy attr  
+//
+//
+
+
+global proc int doAnimLayerRemoveObjectsArgList( int $version, string $args[] )
+{
+	int		$versionNum				= $version;
+
+	int		$whichAttrsToRemove			= $args[0];
+	int 	$excludeTranslate			= $args[1];
+	int		$excludeRotate			    = $args[2];
+	int 	$excludeScale			    = $args[3];
+	int 	$excludeDynamic				= $args[4];	
+	int 	$excludeBool				= $args[5];	
+	int 	$excludeEnum				= $args[6];	
+	int 	$excludeProxy				= 0;
+	if($version >= 2)
+		$excludeProxy					= $args[7];
+
+	global string $gSelectedAnimLayers[];
+		
+    if(size($gSelectedAnimLayers) < 1) 
+    {
+        string $errMsg =  (uiRes("m_doAnimLayerRemoveObjectsArgList.kAnimLayerRemoveObjectsNoLayerSelected"));
+        error($errMsg);
+        return 0;
+    }
+        		
+	if($whichAttrsToRemove==0 || $whichAttrsToRemove==2) {
+	    for($layer in $gSelectedAnimLayers)
+        {
+	        if (`objectType $layer` == "animLayer")
+	        {
+	            string $cmd = "animLayer -e -removeSelectedObjects ";	           	            
+	            
+	            if($whichAttrsToRemove==2 && $excludeTranslate) {
+	                $cmd += "-excludeTranslate ";
+	            }
+	            
+	            if($whichAttrsToRemove==2 && $excludeRotate) {
+	                $cmd += "-excludeRotate ";
+	            }
+	            
+	            if($whichAttrsToRemove==2 && $excludeScale) {
+	                $cmd += "-excludeScale ";
+	            }	            	            	            	            
+	            
+	            if($whichAttrsToRemove==2 && $excludeDynamic) {
+	                $cmd += "-excludeDynamic ";
+	            }
+	            
+	            if($whichAttrsToRemove==2 && $excludeBool) {
+	                $cmd += "-excludeBoolean ";
+	            }
+	            
+	            if($whichAttrsToRemove==2 && $excludeEnum) {
+	                $cmd += "-excludeEnum ";
+	            }
+	            
+	            if($whichAttrsToRemove==2 && $excludeProxy) {
+	                $cmd += "-excludeProxy ";
+	            }
+	            
+	            $cmd += $layer;		        
+	            
+	            evalEcho($cmd);
+	        		        
+	        }
+        }
+        return 0;
+	    
+	}
+	else {
+	
+	    string $sel[] = `ls -sl`;
+    	
+	    for($obj in $sel) {
+	        string $attrs[];
+	        
+	        $attrs = `selectedChannelBoxPlugs`;	        	            	    
+	        if(size($attrs) < 1) 
+            {            
+                string $format =  (uiRes("m_doAnimLayerRemoveObjectsArgList.kAnimLayerRemoveObjectsNoAttrsToRemove"));
+                string $errMsg = `format -stringArg $obj $format`;
+                warning($errMsg);            
+                continue;
+            }
+            	        	        
+            for($layer in $gSelectedAnimLayers)
+            {
+	            if (`objectType $layer` == "animLayer")
+	            {
+		            for($attrToRemove in $attrs)
+                    {                        
+                        //selectedChannelBoxPlugs returns plugs not attrs
+                        evalEcho( "animLayer -edit -attribute "+$attrToRemove+" "+$layer );				                        
+		            }				
+	            }
+            }                       
+        }
+                	    
+    }
+	
+	return 0;
+}
+

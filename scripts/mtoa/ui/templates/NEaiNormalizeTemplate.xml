@@ -1,0 +1,19 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<templates>
+	<using package='maya'/>
+	<template name='NEaiNormalize'>
+		<attribute name='outValue' type='maya.float3'>
+			<label>Out Value</label>
+		</attribute>
+		<attribute name='input' type='maya.float3'>
+			<label>Input</label>
+		</attribute>
+	</template>
+	<view name='NEDefault' template='NEaiNormalize'>
+		<property name='outValue'/>
+		<property name='input'/>
+	</view>
+	<view name='NEDefaultSoloOutput' template='NEaiNormalize'>
+		<property name='outValue'/>
+	</view>
+</templates>

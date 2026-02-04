@@ -1,0 +1,153 @@
+// ===========================================================================
+// Copyright 2024 Autodesk, Inc. All rights reserved.
+//
+// Use of this software is subject to the terms of the Autodesk license
+// agreement provided at the time of installation or download, or which
+// otherwise accompanies this software in either electronic or hard copy form.
+// ===========================================================================
+// Resources for Plug-in: mlDeformer
+// 
+// ----------------------------
+// Registered string resources:
+// ----------------------------
+setPluginResource( "mlDeformer", "kActivationLeakyReLU", "LeakyReLU");
+setPluginResource( "mlDeformer", "kActivationLinear", "线性");
+setPluginResource( "mlDeformer", "kActivationReLU", "ReLU");
+setPluginResource( "mlDeformer", "kActivationSigmoid", "Sigmoid");
+setPluginResource( "mlDeformer", "kActivationTanh", "Tanh");
+setPluginResource( "mlDeformer", "kDeltaModeOffset", "偏移");
+setPluginResource( "mlDeformer", "kDeltaModeSurface", "曲面");
+setPluginResource( "mlDeformer", "kDoubleAxis", "双轴");
+setPluginResource( "mlDeformer", "kErrorInvalidMLNode", "[ML 变形器] ^1s 不是有效的 ML 变形器节点");
+setPluginResource( "mlDeformer", "kErrorMLDataInvalidIndex", "[ML 变形器] 无法获取索引 ^1s 的 ML 变形器数据");
+setPluginResource( "mlDeformer", "kErrorMLDataInvalidTime", "[ML 变形器] 提供的时间 ^1s 无效");
+setPluginResource( "mlDeformer", "kErrorMLInputGeomInvalid", "[ML 变形器] 输入几何体不是有效网格");
+setPluginResource( "mlDeformer", "kErrorMLMetaFullCountMismatch", "[ML 变形器“^1s”，多重索引 ^2s] 变形的几何体的顶点计数(^3s)与训练的模型的顶点计数(^4s)不匹配");
+setPluginResource( "mlDeformer", "kErrorMLMetaLoadFailed", "[ML 变形器“^1s”] 无法从 ^2s 加载元数据");
+setPluginResource( "mlDeformer", "kErrorMLModelInit", "[ML 变形器] 没有针对索引 ^1s 初始化任何 ML 模型");
+setPluginResource( "mlDeformer", "kErrorMLModelInvalid", "[ML 变形器] 针对索引 ^1s 训练 ML 模型的操作与连接的几何体不匹配。需要重新训练该模型。");
+setPluginResource( "mlDeformer", "kErrorMLModelNoDeltas", "[ML 变形器] 未从 ML 模型计算增量");
+setPluginResource( "mlDeformer", "kErrorMLModelPath", "[ML 变形器] 找不到模型目录 ^1s");
+setPluginResource( "mlDeformer", "kErrorMLNoTarget", "[ML 变形器] 未指定目标几何体");
+setPluginResource( "mlDeformer", "kErrorMLNodeDeltaCalcFailed", "[ML 变形器] 无法计算索引 ^1s 的增量。请检查节点设置。");
+setPluginResource( "mlDeformer", "kErrorMLNodeJointMismatch", "[ML 变形器] 关节矩阵与关节权重之间的大小不匹配");
+setPluginResource( "mlDeformer", "kErrorMLOriginalGeomInvalid", "[ML 变形器] 原始几何体不是有效网格");
+setPluginResource( "mlDeformer", "kErrorMLTargetBuffer", "[ML 变形器] 无法获取目标几何体的缓冲区");
+setPluginResource( "mlDeformer", "kErrorMLTargetExtractFailed", "[ML 变形器] 无法提取目标几何体。这很可能是由于目标几何体与基础几何体不匹配。");
+setPluginResource( "mlDeformer", "kErrorMLTargetInvalid", "[ML 变形器] 目标几何体不是有效网格");
+setPluginResource( "mlDeformer", "kErrorMLTargetMismatch", "[ML 变形器] 目标几何体(^1s)的大小与变形几何体(^2s)不匹配");
+setPluginResource( "mlDeformer", "kErrorMlModelNotRecognized", "[ML 变形器] 无法识别指定的 ML 模型");
+setPluginResource( "mlDeformer", "kErrorMlNoModelPath", "[ML 变形器] 未指定模型路径");
+setPluginResource( "mlDeformer", "kErrorMlNodeBadModelPath", "[ML 变形器] 无法访问 ^1s 处的 ML 模型文件");
+setPluginResource( "mlDeformer", "kEuler", "Euler");
+setPluginResource( "mlDeformer", "kMlNodeControlCountMismatch", "[ML 变形器] ML 模型输入的大小(^1s)与连接的控制属性计数(^2s)不匹配。");
+setPluginResource( "mlDeformer", "kMlNodeLimitCountMismatch", "[ML 变形器] ML 模型输入的大小(^1s)与连接的控制限制属性计数(^2s)不匹配。");
+setPluginResource( "mlDeformer", "kMlNodeVertexCountMismatch", "[ML 变形器] 预测增量的大小(^1s)与受影响顶点计数(^2s)不匹配");
+setPluginResource( "mlDeformer", "kModelOff", "禁用");
+setPluginResource( "mlDeformer", "kModelOn", "启用");
+setPluginResource( "mlDeformer", "kQuaternion", "四元数");
+setPluginResource( "mlDeformer", "kTripleAxis", "三轴");
+setPluginResource( "mlDeformer", "kWarnMLMetaAffectCountMismatch", "[ML 变形器“^1s”，多重索引 ^2s] 变形器的受影响顶点计数(^3s)与训练的模型的受影响顶点计数(^4s)不匹配");
+setPluginResource( "mlDeformer", "kWarnMLMetaSetup", "[ML 变形器“^1s”，多重索引 ^2s] 多重索引 ^2s 的设置与训练的模型的设置不同。在 ^3s 个(共 ^4s 个)受影响顶点上使用增量。训练的模型子集为“^5s”");
+// 
+// --------------------------
+// Registered node resources:
+// --------------------------
+// 
+// Node: mlDeformer
+// 
+setNodeNiceNameResource( "mlDeformer", "ML 变形器" );
+setAttrNiceNameResource( "mlDeformer", "mlrt", "模型根" );
+setAttrNiceNameResource( "mlDeformer", "tdrt", "训练数据根" );
+setAttrNiceNameResource( "mlDeformer", "exsf", "导出开始帧" );
+setAttrNiceNameResource( "mlDeformer", "exef", "导出结束帧" );
+setAttrNiceNameResource( "mlDeformer", "models", "模型" );
+setAttrNiceNameResource( "mlDeformer", "mlnm", "模型名称" );
+setAttrNiceNameResource( "mlDeformer", "mlac", "模型处于活动状态" );
+setAttrNiceNameResource( "mlDeformer", "exp", "导出" );
+setAttrNiceNameResource( "mlDeformer", "tdnm", "训练数据名称" );
+setAttrNiceNameResource( "mlDeformer", "tddl", "增量模式" );
+setAttrNiceNameResource( "mlDeformer", "tdsi", "平滑迭代次数" );
+setAttrNiceNameResource( "mlDeformer", "trn", "训练" );
+setAttrNiceNameResource( "mlDeformer", "omlnm", "输出模型名称" );
+setAttrNiceNameResource( "mlDeformer", "bs", "批大小" );
+setAttrNiceNameResource( "mlDeformer", "ep", "训练次数" );
+setAttrNiceNameResource( "mlDeformer", "lr", "学习率" );
+setAttrNiceNameResource( "mlDeformer", "val", "验证比率" );
+setAttrNiceNameResource( "mlDeformer", "hlc", "隐藏层计数" );
+setAttrNiceNameResource( "mlDeformer", "npl", "每层的神经元数" );
+setAttrNiceNameResource( "mlDeformer", "af", "激活函数" );
+setAttrNiceNameResource( "mlDeformer", "dor", "修剪比率" );
+setAttrNiceNameResource( "mlDeformer", "psen", "已启用主形状" );
+setAttrNiceNameResource( "mlDeformer", "pslm", "主形状限制" );
+setAttrNiceNameResource( "mlDeformer", "psac", "主形状精确度" );
+setAttrNiceNameResource( "mlDeformer", "preld", "预加载数据" );
+setAttrNiceNameResource( "mlDeformer", "ctlv", "控制值" );
+setAttrNiceNameResource( "mlDeformer", "tg", "目标几何体" );
+setAttrNiceNameResource( "mlDeformer", "tmg", "目标变形几何体" );
+setAttrNiceNameResource( "mlDeformer", "tm", "目标变形已启用" );
+setAttrNiceNameResource( "mlDeformer", "tme", "目标变形封套" );
+setAttrNiceNameResource( "mlDeformer", "pg", "姿势生成器" );
+setAttrNiceNameResource( "mlDeformer", "dfd", "变形器数据" );
+setAttrEnumResource( "mlDeformer", "mlac", 0, "禁用" );
+setAttrEnumResource( "mlDeformer", "mlac", 1, "启用" );
+setAttrEnumResource( "mlDeformer", "tddl", 0, "偏移" );
+setAttrEnumResource( "mlDeformer", "tddl", 1, "曲面" );
+setAttrEnumResource( "mlDeformer", "af", 0, "Sigmoid" );
+setAttrEnumResource( "mlDeformer", "af", 1, "Tanh" );
+setAttrEnumResource( "mlDeformer", "af", 2, "ReLU" );
+setAttrEnumResource( "mlDeformer", "af", 3, "LeakyReLU" );
+setAttrEnumResource( "mlDeformer", "af", 4, "线性" );
+// 
+// Node: controlCollector
+// 
+setNodeNiceNameResource( "controlCollector", "控件收集器" );
+setAttrNiceNameResource( "controlCollector", "fzn", "冻结" );
+setAttrNiceNameResource( "controlCollector", "inl", "输入列表" );
+setAttrNiceNameResource( "controlCollector", "in", "输入" );
+setAttrNiceNameResource( "controlCollector", "liml", "限制列表" );
+setAttrNiceNameResource( "controlCollector", "lim", "限制" );
+setAttrNiceNameResource( "controlCollector", "mnv", "最小值" );
+setAttrNiceNameResource( "controlCollector", "mxv", "最大值" );
+setAttrNiceNameResource( "controlCollector", "dv", "默认值" );
+setAttrNiceNameResource( "controlCollector", "sa", "采样数" );
+setAttrNiceNameResource( "controlCollector", "ar", "激活率" );
+setAttrNiceNameResource( "controlCollector", "ssf", "采样开始帧" );
+setAttrNiceNameResource( "controlCollector", "out", "输出" );
+setAttrNiceNameResource( "controlCollector", "fza", "已冻结受影响对象" );
+// 
+// Node: orthoAxisFromMatrixArray
+// 
+setNodeNiceNameResource( "orthoAxisFromMatrixArray", "矩阵数组中的正交轴" );
+setAttrNiceNameResource( "orthoAxisFromMatrixArray", "fzn", "冻结" );
+setAttrNiceNameResource( "orthoAxisFromMatrixArray", "in", "输入" );
+setAttrNiceNameResource( "orthoAxisFromMatrixArray", "outl", "输出列表" );
+setAttrNiceNameResource( "orthoAxisFromMatrixArray", "out", "输出" );
+setAttrNiceNameResource( "orthoAxisFromMatrixArray", "fza", "已冻结受影响对象" );
+// 
+// Node: matrixConverter
+// 
+setNodeNiceNameResource( "matrixConverter", "矩阵转化器" );
+setAttrNiceNameResource( "matrixConverter", "fzn", "冻结" );
+setAttrNiceNameResource( "matrixConverter", "in", "输入" );
+setAttrNiceNameResource( "matrixConverter", "er", "提取旋转" );
+setAttrNiceNameResource( "matrixConverter", "es", "提取缩放" );
+setAttrNiceNameResource( "matrixConverter", "et", "提取平移" );
+setAttrNiceNameResource( "matrixConverter", "rx", "旋转 X" );
+setAttrNiceNameResource( "matrixConverter", "ry", "旋转 Y" );
+setAttrNiceNameResource( "matrixConverter", "rz", "旋转 Z" );
+setAttrNiceNameResource( "matrixConverter", "sx", "缩放 X" );
+setAttrNiceNameResource( "matrixConverter", "sy", "缩放 Y" );
+setAttrNiceNameResource( "matrixConverter", "sz", "缩放 Z" );
+setAttrNiceNameResource( "matrixConverter", "tx", "平移 X" );
+setAttrNiceNameResource( "matrixConverter", "ty", "平移 Y" );
+setAttrNiceNameResource( "matrixConverter", "tz", "平移 Z" );
+setAttrNiceNameResource( "matrixConverter", "rc", "旋转转化" );
+setAttrNiceNameResource( "matrixConverter", "fout", "平面输出" );
+setAttrNiceNameResource( "matrixConverter", "outl", "输出列表" );
+setAttrNiceNameResource( "matrixConverter", "out", "输出" );
+setAttrNiceNameResource( "matrixConverter", "fza", "已冻结受影响对象" );
+setAttrEnumResource( "matrixConverter", "rc", 0, "Euler" );
+setAttrEnumResource( "matrixConverter", "rc", 1, "四元数" );
+setAttrEnumResource( "matrixConverter", "rc", 2, "双轴" );
+setAttrEnumResource( "matrixConverter", "rc", 3, "三轴" );

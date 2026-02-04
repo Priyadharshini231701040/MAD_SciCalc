@@ -1,0 +1,77 @@
+// ===========================================================================
+// Copyright 2024 Autodesk, Inc. All rights reserved.
+//
+// Use of this software is subject to the terms of the Autodesk license
+// agreement provided at the time of installation or download, or which
+// otherwise accompanies this software in either electronic or hard copy form.
+// ===========================================================================
+//
+//
+//  Creation Date:  Jan, 2000
+//
+//	Procedure Name:
+//		doNormalizeWeightsArgList
+//
+//	Description:
+//		For smooth skinned objects, enable or disable weight normalization,
+//		or normalize the weights.
+//
+//	Input Arguments:
+//	$version: The version of this option box.  Used to know how to 
+//	interpret the $args array.
+//  
+//	$args
+//	Version 1
+//		$args[0] : action: 	1 = disable normalization,
+//							2 = enable normalization, (interactive)
+//							3 = enable post normalization
+//							4 = normalize weights on selected items
+//							
+//
+//  Version 2
+//  	$args[1] : filter:	use selected/unselected clusters in option box to filter the selection
+//
+//	Return Value:
+//		None
+//
+
+global proc int doNormalizeWeightsArgList(int $version, string $args[])
+{
+	int $mode           = $args[0];
+    // Filter based on option box cluster selection
+	int $filterSelected = ($version > 1 ? $args[1] : false);
+
+	// Determine the skin clusters associated with the current selection
+	string $msg = (uiRes("m_doNormalizeWeightsArgList.kSelectSkin"));
+	string $selection[] = `ls -sl -objectsOnly`;
+	if (size($selection) == 0)
+		error -n $msg;
+
+	string $sel;
+	int $updateComponentEditor = false;
+	string $filter = ($filterSelected ? "source" : "");
+	for ($sel in $selection) {
+		string $clusters[] = findRelatedSkinClusters($sel, $filter, $msg);
+
+		string $cluster;
+		for ($cluster in $clusters) {
+			switch ($mode) {
+			case 1: // disable normalization
+			case 2: // enable normalization
+			case 3: // post normalization
+				setAttr($cluster + ".normalizeWeights", $mode-1);
+				break;
+			default: // normalize weights
+				$updateComponentEditor = true;
+				skinPercent -normalize true $cluster;
+				break;
+			}
+		}
+	}
+
+	if ($updateComponentEditor) {
+		select -r `ls -sl`; // MAYA-125883
+	}
+
+	return 1;
+}

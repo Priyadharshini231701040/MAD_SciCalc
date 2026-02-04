@@ -1,0 +1,16 @@
+// ===========================================================================
+// Copyright 2024 Autodesk, Inc. All rights reserved.
+//
+// Use of this software is subject to the terms of the Autodesk license
+// agreement provided at the time of installation or download, or which
+// otherwise accompanies this software in either electronic or hard copy form.
+// ===========================================================================
+//
+// Global Maya compatibility file, version 6.5ff01
+////////////////////////////////////////////////////////////////////////////
+//
+// This version becomes effective as of the April 30, 2004 release.
+//
+////////////////////////////////////////////////////////////////////////////
+
+attrCompatibility -v "6.5ff01";

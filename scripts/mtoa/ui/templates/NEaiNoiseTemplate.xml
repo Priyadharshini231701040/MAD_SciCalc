@@ -1,0 +1,43 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<templates>
+	<using package='maya'/>
+	<template name='NEaiNoise'>
+		<attribute name='outColor' type='maya.float3'>
+			<label>Out Color</label>
+		</attribute>
+		<attribute name='amplitude' type='maya.float'>
+			<label>Amplitude</label>
+		</attribute>
+		<attribute name='scale' type='maya.float3'>
+			<label>Scale</label>
+		</attribute>
+		<attribute name='offset' type='maya.float3'>
+			<label>Offset</label>
+		</attribute>
+		<attribute name='P' type='maya.float3'>
+			<label>P</label>
+		</attribute>
+		<attribute name='time' type='maya.float'>
+			<label>Time</label>
+		</attribute>
+		<attribute name='color1' type='maya.float3'>
+			<label>Color 1</label>
+		</attribute>
+		<attribute name='color2' type='maya.float3'>
+			<label>Color 2</label>
+		</attribute>
+	</template>
+	<view name='NEDefault' template='NEaiNoise'>
+		<property name='outColor'/>
+		<property name='amplitude'/>
+		<property name='scale'/>
+		<property name='offset'/>
+		<property name='P'/>
+		<property name='time'/>
+		<property name='color1'/>
+		<property name='color2'/>
+	</view>
+	<view name='NEDefaultSoloOutput' template='NEaiNoise'>
+		<property name='outColor'/>
+	</view>
+</templates>

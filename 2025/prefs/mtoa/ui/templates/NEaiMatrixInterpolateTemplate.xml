@@ -1,0 +1,31 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<templates>
+	<using package='maya'/>
+	<template name='NEaiMatrixInterpolate'>
+		<attribute name='message' type='maya.message'>
+			<label>Message</label>
+		</attribute>
+		<attribute name='outValue' type='maya.matrix'>
+			<label>Out Value</label>
+		</attribute>
+		<attribute name='placementMatrix' type='maya.matrix'>
+			<label>Placement Matrix</label>
+		</attribute>
+		<attribute name='value' type='maya.float'>
+			<label>Value</label>
+		</attribute>
+		<attribute name='pivot' type='maya.float3'>
+			<label>Pivot</label>
+		</attribute>
+	</template>
+	<view name='NEDefault' template='NEaiMatrixInterpolate'>
+		<property name='message'/>
+		<property name='outValue'/>
+		<property name='placementMatrix'/>
+		<property name='value'/>
+		<property name='pivot'/>
+	</view>
+	<view name='NEDefaultSoloOutput' template='NEaiMatrixInterpolate'>
+		<property name='outValue'/>
+	</view>
+</templates>

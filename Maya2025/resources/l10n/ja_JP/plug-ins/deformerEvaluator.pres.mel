@@ -1,0 +1,61 @@
+// ===========================================================================
+// Copyright 2024 Autodesk, Inc. All rights reserved.
+//
+// Use of this software is subject to the terms of the Autodesk license
+// agreement provided at the time of installation or download, or which
+// otherwise accompanies this software in either electronic or hard copy form.
+// ===========================================================================
+// Resources for Plug-in: deformerEvaluator
+// 
+// ----------------------------
+// Registered string resources:
+// ----------------------------
+setPluginResource( "deformerEvaluator", "rGPUStatusActive", "GPU アクティブ");
+setPluginResource( "deformerEvaluator", "rGPUStatusAnimatedConditional", "条件付きアニメート");
+setPluginResource( "deformerEvaluator", "rGPUStatusBlockDownstream", "ブロックされた下流");
+setPluginResource( "deformerEvaluator", "rGPUStatusBlockGroup", "グループでブロック");
+setPluginResource( "deformerEvaluator", "rGPUStatusBlockMesh", "メッシュでブロック");
+setPluginResource( "deformerEvaluator", "rGPUStatusBlockOn", "ブロック済み");
+setPluginResource( "deformerEvaluator", "rGPUStatusBlockUpstream", "ブロックされた上流");
+setPluginResource( "deformerEvaluator", "rGPUStatusDownloadRejected", "GPU ダウンロードが拒否されました");
+setPluginResource( "deformerEvaluator", "rGPUStatusDownloadsDisabled", "GPU ダウンロードが無効");
+setPluginResource( "deformerEvaluator", "rGPUStatusEvaluationFailure", "GPU 評価エラー");
+setPluginResource( "deformerEvaluator", "rGPUStatusInitialFailure", "GPU 初期エラー");
+setPluginResource( "deformerEvaluator", "rGPUStatusInvalidNodeValues", "無効なノード値");
+setPluginResource( "deformerEvaluator", "rGPUStatusManipulateConditional", "条件付き操作");
+setPluginResource( "deformerEvaluator", "rGPUStatusMeshFalseColor", "メッシュで false のカラーリングが有効です");
+setPluginResource( "deformerEvaluator", "rGPUStatusMeshTooSmall", "メッシュが小さすぎます");
+setPluginResource( "deformerEvaluator", "rGPUStatusPassthrough", "通過が無効");
+setPluginResource( "deformerEvaluator", "rGPUStatusSiblingDisabled", "兄弟が無効");
+setPluginResource( "deformerEvaluator", "rMessageAllViewportsVP2", "GPU のオーバーライドは初期化に失敗しました。すべてのビューポートでビューポート 2.0 を使用する必要があります。");
+setPluginResource( "deformerEvaluator", "rMessageAnimatedTopologyFailed", "トポロジがアニメートされているとみなされるため、メッシュ %s はサポートされません。");
+setPluginResource( "deformerEvaluator", "rMessageDebugPartitioningFailed", "デバッグ メッセージを収集中に、有効な評価グラフのパーティションを作成できませんでした。");
+setPluginResource( "deformerEvaluator", "rMessageDeformNormals", "GPU のオーバーライドが MAYA_OPENCL_DEFORMER_DEFORM_NORMALS=1 を検出しました。メッシュ法線は可能な限り変形されます。");
+setPluginResource( "deformerEvaluator", "rMessageEMDisabled", "評価マネージャが無効になっているため、GPU のオーバーライドはサポートされません。");
+setPluginResource( "deformerEvaluator", "rMessageGPUOverrideNotActive", "GPU のオーバーライドがアクティブではありません。");
+setPluginResource( "deformerEvaluator", "rMessageGenerateNormals", "GPU のオーバーライドが MAYA_OPENCL_DEFORMER_DEFORM_NORMALS=0 を検出しました。常に新しい法線が生成されます。");
+setPluginResource( "deformerEvaluator", "rMessageMeshNotAnimated", "メッシュ %s がアニメートされていません。");
+setPluginResource( "deformerEvaluator", "rMessageMultiParentOutputConnection", "GPU のオーバーライドは、ノード %s をサポートしません。複数の親 %s に接続があるためです。");
+setPluginResource( "deformerEvaluator", "rMessageNoSupportedMeshes", "GPU のオーバーライドは、現在のシーン内のチェーンをサポートしません。サポートされないメッシュの詳細については、\"deformerEvaluator -meshes\" を使用してください。");
+setPluginResource( "deformerEvaluator", "rMessageNodeNotAnimated", "ノード %s がアニメートされていないため、GPU のオーバーライドはノード %s をサポートしません。");
+setPluginResource( "deformerEvaluator", "rMessageUnsupportedDeformedDataType", "ジオメトリ タイプがメッシュではないため、GPU のオーバーライドはノード %s をサポートしません。");
+setPluginResource( "deformerEvaluator", "rStatusActive", "アクティブ");
+setPluginResource( "deformerEvaluator", "rStatusAlreadyClaimed", "ノードは既に他のエバリュエータによって要求されています");
+setPluginResource( "deformerEvaluator", "rStatusAnimatedTopology", "アニメートされたトポロジ");
+setPluginResource( "deformerEvaluator", "rStatusFrozenNotSupported", "フリーズされたノードはサポートされていません");
+setPluginResource( "deformerEvaluator", "rStatusGPUOverrideNotActive", "GPU のオーバーライドがアクティブではありません。");
+setPluginResource( "deformerEvaluator", "rStatusInputsNotSupported", "入力はサポートされていません");
+setPluginResource( "deformerEvaluator", "rStatusInvalidNode", "無効なノード");
+setPluginResource( "deformerEvaluator", "rStatusNoOutputPlugs", "出力プラグがありません");
+setPluginResource( "deformerEvaluator", "rStatusNodeInCycle", "サイクル内のノード");
+setPluginResource( "deformerEvaluator", "rStatusNodeTypeNotRegistered", "ノード タイプが登録されていません");
+setPluginResource( "deformerEvaluator", "rStatusNotSupported", "サポートされていません。");
+setPluginResource( "deformerEvaluator", "rStatusTransformNotSupported", "トランスフォームはサポートされていません");
+setPluginResource( "deformerEvaluator", "rStatusUnsupportedDeformedDataType", "サポートされていないジオメトリ タイプ");
+// 
+// --------------------------
+// Registered node resources:
+// --------------------------
+// 
+//  (Plugin has no registered nodes)
+// 

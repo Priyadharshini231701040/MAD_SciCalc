@@ -1,0 +1,31 @@
+// ===========================================================================
+// Copyright 2024 Autodesk, Inc. All rights reserved.
+//
+// Use of this software is subject to the terms of the Autodesk license
+// agreement provided at the time of installation or download, or which
+// otherwise accompanies this software in either electronic or hard copy form.
+// ===========================================================================
+//
+//
+//	Creation Date:  April, 2001
+//
+//  Procedure Name:
+//      removeUnusedInfluences
+//
+//  Description:
+//    For selected skin objects, check for any joints or influence objects
+//    that have no effect on the skin (i.e. all weights are 0.0). Remove
+//    those joints as influence objects to improve performance.
+//
+//  Input Arguments:
+//      None.
+//
+//  Return Value:
+//      None.
+//
+//
+//
+global proc int removeUnusedInfluences()
+{
+	return doRemoveUnusedInfluencesArgList(1, { /*filterSelected*/"0" });
+}

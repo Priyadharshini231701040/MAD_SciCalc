@@ -1,0 +1,43 @@
+// ===========================================================================
+// Copyright 2024 Autodesk, Inc. All rights reserved.
+//
+// Use of this software is subject to the terms of the Autodesk license
+// agreement provided at the time of installation or download, or which
+// otherwise accompanies this software in either electronic or hard copy form.
+// ===========================================================================
+//
+//<doc>
+//<name nodeAttrJoin>
+//
+//<synopsis>
+//	string nodeAttrJoin(string $node, string $attr )
+//
+//<description>
+//	Return a new string combining the $node name with the $attr name
+//
+//<flags>
+//	string $$node  The node name.
+//
+//	string $attr  The attribute name.
+//
+//<returns>
+//	string : A new string whose contents is equivalent to $node + "." + $attr (but taking care that there are no extra dots in the $attr name).
+//
+//<examples>
+//
+// nodeAttrJoin( "a", "b" );
+// // ,Result:, a.b // 
+//
+// size( stringRemovePrefix( "a", ".b" ) );
+// // ,Result:, a.b // 
+//
+//</doc>
+//
+global proc string nodeAttrJoin(string $node, string $attr) 
+{
+    if (substring($attr, 1, 1) == ".") {
+        return ($node + $attr);
+    } else {
+        return ($node + "." + $attr);
+    }
+}

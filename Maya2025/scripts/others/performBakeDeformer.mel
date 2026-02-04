@@ -1,0 +1,536 @@
+// ===========================================================================
+// Copyright 2024 Autodesk, Inc. All rights reserved.
+//
+// Use of this software is subject to the terms of the Autodesk license
+// agreement provided at the time of installation or download, or which
+// otherwise accompanies this software in either electronic or hard copy form.
+// ===========================================================================
+//
+//  Description:
+//      This script provides an option box dialog for the bakeDeformer command.
+//
+//  Input Arguments:
+//		int action				0 - execute the command
+//								1 - show the option box dialog
+//								2 - return the command string
+//
+//  Return Value:
+//      None.
+//
+
+global int $bakeDeformer_selectionIt;
+global int $bakeDeformer_selectionSize;
+global string $bakeDeformer_selection[];
+
+proc selectionIt(string $selection[])
+{
+	global int $bakeDeformer_selectionIt;
+	global int $bakeDeformer_selectionSize;
+	global string $bakeDeformer_selection[];
+
+	$bakeDeformer_selection = $selection;
+	$bakeDeformer_selectionIt = 0;
+	$bakeDeformer_selectionSize = size($bakeDeformer_selection);
+}
+
+proc string selectionIt_Next()
+{
+	global int $bakeDeformer_selectionIt;
+	global int $bakeDeformer_selectionSize;
+	global string $bakeDeformer_selection[];
+
+	string $object = "";
+
+	if($bakeDeformer_selectionIt < $bakeDeformer_selectionSize)
+	{
+		$object = $bakeDeformer_selection[$bakeDeformer_selectionIt];
+		$bakeDeformer_selectionIt += 1;
+	}
+
+	return $object;
+}
+
+proc int isJoint(string $object)
+{
+	return `objectType -isType "joint" $object`;
+}
+
+proc string getShape(string $object)
+{
+	string $shapes[] = `listRelatives -shapes $object`;
+	return $shapes[0];
+}
+
+proc int isShape(string $object)
+{
+	string $children[] = `listRelatives -path -shapes $object`;
+	if(size($children) <= 0)
+	{
+		return false;
+	}
+	return `objectType -isType "mesh" $children[0]`;
+}
+
+proc string getSelectedMesh(string $selection[])
+{
+	selectionIt($selection);
+
+	string $object = "";
+	while( ($object = selectionIt_Next()) != "" )
+	{
+		if(isShape($object))
+		{
+			string $shape = getShape($object);
+			string $meshParent[] = `listRelatives -parent $shape`;
+			return $meshParent[0];
+		}
+	}
+
+	return "";
+}
+
+proc string getSelectedSkeleton(string $selection[])
+{
+	selectionIt($selection);
+
+	string $object = "";
+	while( ($object = selectionIt_Next()) != "" )
+	{
+		if (isJoint($object)) {
+			return $object;
+		} else {
+			string $child[] = `listRelatives -path -type "joint"`;
+			if (size($child) == 1 && isJoint($child[0])) {
+				return $child[0];
+			}
+		}
+	}
+
+	return "";
+}
+
+proc string[] getSelectedObjects()
+{
+	return `ls -selection -type transform`; //get selected joints & shapes
+}
+
+proc resetOptionVars (int $forceFactorySettings)
+{
+	optionVar -init $forceFactorySettings -category "Rigging.Skin.Bake Deformation to Skin Weights"
+		-iv performBakeDeformerMaxInfluences 3
+		-iv performBakeDeformerColorizeSkeleton 1
+		-iv performBakeDeformerCustomRangeOfMotion 0 // 0:auto, 1:start/end, 2:time slider
+		-fv performBakeDeformerCustomStartTime 1.0
+		-fv performBakeDeformerCustomEndTime 100.0
+		-sv performBakeDeformerSrcMesh ""
+		-sv performBakeDeformerSrcSkeleton ""
+		-sv performBakeDeformerDstMesh ""
+		-sv performBakeDeformerDstSkeleton ""
+		;
+}
+
+proc loadFields (string $parent)
+{
+	setParent $parent;
+
+	int $nameInfluences = `optionVar -q performBakeDeformerMaxInfluences`;
+	intSliderGrp -e -value $nameInfluences bakeDeformerMaxInfluences;
+
+	int $colorize = `optionVar -q performBakeDeformerColorizeSkeleton`;
+	checkBoxGrp -e -v1 $colorize bakeDeformerColorizeSkeleton;
+
+	int $rangeOfMotion = `optionVar -q performBakeDeformerCustomRangeOfMotion`;
+	radioButtonGrp -e -sl ($rangeOfMotion+1) bakeDeformerRangeOfMotion;
+
+	float $startTime = `optionVar -q performBakeDeformerCustomStartTime`;
+	floatFieldGrp -e -v1 $startTime -en1 ($rangeOfMotion == /*start/end*/1) bakeDeformerStartTime;
+
+	float $endTime = `optionVar -q performBakeDeformerCustomEndTime`;
+	floatFieldGrp -e -v1 $endTime -en1 ($rangeOfMotion == /*start/end*/1) bakeDeformerEndTime;
+
+	string $val = `optionVar -q performBakeDeformerSrcMesh`;
+	textFieldGrp -e -text $val bakeDeformerSrcMesh;
+
+	$val = `optionVar -q performBakeDeformerSrcSkeleton`;
+	textFieldGrp -e -text $val bakeDeformerSrcSkeleton;
+
+	$val = `optionVar -q performBakeDeformerDstMesh`;
+	textFieldGrp -e -text $val bakeDeformerDstMesh;
+
+	$val = `optionVar -q performBakeDeformerDstSkeleton`;
+	textFieldGrp -e -text $val bakeDeformerDstSkeleton;
+
+	button -e -en ($rangeOfMotion == /*auto*/0) bakeDeformerBakeRangeOfMotion;
+}
+
+global proc bakeDeformerSetup (string $parent, int $forceFactorySettings)
+{
+	resetOptionVars($forceFactorySettings);
+	loadFields($parent);
+}
+
+global proc bakeDeformerSaveOptionVars(string $parent)
+{
+	setParent $parent;
+
+	int $maxInfluences = `intSliderGrp -q -value bakeDeformerMaxInfluences`;
+	optionVar -intValue performBakeDeformerMaxInfluences $maxInfluences;
+
+	int $colorize = `checkBoxGrp -q -v1 bakeDeformerColorizeSkeleton`;
+	optionVar -iv performBakeDeformerColorizeSkeleton $colorize;
+
+	int $rangeOfMotion = `radioButtonGrp -q -sl bakeDeformerRangeOfMotion`;
+	optionVar -iv performBakeDeformerCustomRangeOfMotion ($rangeOfMotion-1);
+
+	float $startTime = `floatFieldGrp -q -v1 bakeDeformerStartTime`;
+	optionVar -fv performBakeDeformerCustomStartTime $startTime;
+
+	float $endTime = `floatFieldGrp -q -v1 bakeDeformerEndTime`;
+	optionVar -fv performBakeDeformerCustomEndTime $endTime;
+
+	string $val = `textFieldGrp -q -text bakeDeformerSrcMesh`;
+	optionVar -stringValue performBakeDeformerSrcMesh $val;
+
+	$val = `textFieldGrp -q -text bakeDeformerSrcSkeleton`;
+	optionVar -stringValue performBakeDeformerSrcSkeleton $val;
+
+	$val = `textFieldGrp -q -text bakeDeformerDstMesh`;
+	optionVar -stringValue performBakeDeformerDstMesh $val;
+
+	$val = `textFieldGrp -q -text bakeDeformerDstSkeleton`;
+	optionVar -stringValue performBakeDeformerDstSkeleton $val;
+}
+
+global proc bakeDeformerCallback(string $parent, int $doIt)
+{
+	bakeDeformerSaveOptionVars($parent);
+	performBakeDeformer(0);
+}
+
+global proc bakeDeformerCallback_srcButton()
+{
+	string $selection[] = getSelectedObjects();
+	string $srcMeshName = getSelectedMesh($selection);
+	string $srcSkeletonName = getSelectedSkeleton($selection);
+	textFieldGrp -e -text $srcMeshName bakeDeformerSrcMesh;
+	textFieldGrp -e -text $srcSkeletonName bakeDeformerSrcSkeleton;
+}
+
+global proc bakeDeformerCallback_dstButton()
+{
+	string $selection[] = getSelectedObjects();
+	string $dstMeshName = getSelectedMesh($selection);
+	string $dstSkeletonName = getSelectedSkeleton($selection);
+	textFieldGrp -e -text $dstMeshName bakeDeformerDstMesh;
+	textFieldGrp -e -text $dstSkeletonName bakeDeformerDstSkeleton;
+}
+
+global proc bakeDeformerCallback_rangeOfMotionChanged()
+{
+	int $rangeOfMotion = `radioButtonGrp -q -sl bakeDeformerRangeOfMotion`;
+	--$rangeOfMotion; // convert to zero-based index
+	button -e -en ($rangeOfMotion == /*auto*/0) bakeDeformerBakeRangeOfMotion;
+	floatFieldGrp -e -en1 ($rangeOfMotion == /*start/end*/1) bakeDeformerStartTime;
+	floatFieldGrp -e -en1 ($rangeOfMotion == /*start/end*/1) bakeDeformerEndTime;
+}
+
+global proc bakeDeformerCallback_bakeRangeOfMotion(string $parent)
+{
+	int $result = `confirmDialog
+		-message (uiRes("m_performBakeDeformer.kBakeRangeOfMotionMessage"))
+		-title (uiRes("m_performBakeDeformer.kBakeRangeOfMotionTitle"))
+		-icon "warning"
+		-button (uiRes("m_performBakeDeformer.kYes"))
+		-button (uiRes("m_performBakeDeformer.kNo"))
+		-defaultButton (uiRes("m_performBakeDeformer.kYes"))
+		-cancelButton (uiRes("m_performBakeDeformer.kNo"))
+		-dismissString (uiRes("m_performBakeDeformer.kNo"))` == uiRes("m_performBakeDeformer.kYes");
+	if ($result) {
+		bakeDeformerSaveOptionVars($parent);
+		string $cmd = assembleBakeRangeOfMotionCmd();
+		int $numPoses = eval($cmd);
+		if ($numPoses > 2) {
+			// Set the range of motion start/end times to the generated poses
+			float $currTime = `currentTime -q`;
+			optionVar -iv performBakeDeformerCustomRangeOfMotion /*start/end*/1;
+			optionVar -fv performBakeDeformerCustomStartTime ($currTime + 1);
+			optionVar -fv performBakeDeformerCustomEndTime ($currTime + ($numPoses-1));
+			loadFields($parent);
+			print `format -stringArg $numPoses (uiRes("m_performBakeDeformer.kBakePosesSummary"))`;
+		}
+	}
+}
+
+//
+//  Procedure Name:
+//      bakeDeformerOptions
+//
+//  Description:
+//		Construct the option box UI. Involves accessing the standard option
+//		box and customizing the UI accordingly.
+//
+//  Input Arguments:
+//      None.
+//
+//  Return Value:
+//      None.
+//
+proc bakeDeformerOptions()
+{
+	string $commandName = "bakeDeformer";
+	string $callback = ($commandName + "Callback");
+	string $setup = ($commandName + "Setup");
+
+	// Get the option box.
+	//
+	// The value returned is the name of the layout to be used as
+	// the parent for the option box UI.
+	//
+	string $layout = getOptionBox();
+	setParent $layout;
+	setUITemplate -pushTemplate OptionBoxTemplate;
+
+	setOptionBoxCommandName($commandName);
+
+	tabLayout -tabsVisible 0 -scrollable 1 -borderStyle none;
+	string $parent = `columnLayout -adjustableColumn 1`;
+
+	// Define the UI.
+	//
+	string $meshL10N = (uiRes("m_performBakeDeformer.kBakeDeformerMesh"));
+	string $skeletonL10N = (uiRes("m_performBakeDeformer.kBakeDeformerSkeleton"));
+	button 
+		-label (uiRes("m_performBakeDeformer.kBakeDeformerSource"))
+		-command ($callback + "_srcButton") 
+		bakeDeformerSrcButton;
+	separator -h 3;
+
+	textFieldGrp 
+		-label $meshL10N
+		-text ""
+		bakeDeformerSrcMesh;
+	textFieldGrp
+		-label $skeletonL10N
+		-text ""
+		bakeDeformerSrcSkeleton;
+
+	separator -h 6;
+
+	button
+		-label (uiRes("m_performBakeDeformer.kBakeDeformerDestination"))
+		-command ($callback + "_dstButton")
+		bakeDeformerDstButton;
+	separator -h 3;
+
+	textFieldGrp
+		-label $meshL10N
+		-text ""
+		bakeDeformerDstMesh;
+	textFieldGrp
+		-label $skeletonL10N
+		-text ""
+		bakeDeformerDstSkeleton;
+
+	separator -h 6; separator -style single; separator -h 6;
+
+	intSliderGrp
+		-label (uiRes("m_performBakeDeformer.kBakeDeformerMaxInfluences"))
+		-field true
+		-minValue 1 -maxValue 50
+		bakeDeformerMaxInfluences;
+
+	checkBoxGrp
+		-label ""
+		-label1 (uiRes("m_performBakeDeformer.kColorizeSkeleton"))
+		bakeDeformerColorizeSkeleton;
+
+	separator -h 6; separator -style single; separator -h 6;
+
+	radioButtonGrp -nrb 3
+		-label  (uiRes("m_performBakeDeformer.kRangeOfMotion"))
+		-label1 (uiRes("m_performBakeDeformer.kAuto"))
+		-label2 (uiRes("m_performBakeDeformer.kStartEnd"))
+		-label3 (localizedUIComponentLabel("Time Slider"))
+		-cc "bakeDeformerCallback_rangeOfMotionChanged"
+		bakeDeformerRangeOfMotion;
+
+	separator -h 6;
+
+	rowLayout -numberOfColumns 2 -columnAlign 2 "center";
+		text -label "" -align "right";
+		button
+			-label (uiRes("m_performBakeDeformer.kBakeRangeOfMotion"))
+			-ann (uiRes("m_performBakeDeformer.kBakeRangeOfMotionAnn"))
+			-command ("bakeDeformerCallback_bakeRangeOfMotion " + $parent)
+			bakeDeformerBakeRangeOfMotion;
+		setParent ..;
+
+	separator -h 6;
+	floatFieldGrp -label (uiRes("m_performBakeDeformer.kStartTime")) bakeDeformerStartTime;
+	floatFieldGrp -label (uiRes("m_performBakeDeformer.kEndTime")) bakeDeformerEndTime;
+
+	setUITemplate -popTemplate;
+
+	loadFields($parent);
+
+	string $applyBtn = getOptionBoxApplyBtn();
+	button -edit 
+		-command ($callback + " " + $parent + " " + 0)
+		$applyBtn;
+
+	string $saveBtn = getOptionBoxSaveBtn();
+    button -edit 
+		-command ("bakeDeformerSaveOptionVars " + $parent)
+     	$saveBtn;
+
+	string $resetBtn = getOptionBoxResetBtn();
+    button -edit
+     	-command ($setup + " " + $parent + " " + 1)
+     	$resetBtn;
+
+
+	setOptionBoxTitle (uiRes("m_performBakeDeformer.kBakeDeformerTool"));
+	setOptionBoxHelpTag( "bakeDeformerTool" );
+    bakeDeformerSetup($parent, 0);
+
+	// Show the option box.
+	//
+	showOptionBox();
+}
+
+//
+//  Procedure Name:
+//      assembleCmd
+//
+//  Description:
+//		Construct the command that will apply the option box values.
+//
+//  Input Arguments:
+//      None.
+//
+//  Return Value:
+//      None.
+//
+proc string assembleBaseCmd()
+{
+	resetOptionVars(false);
+
+	string $srcMeshName = `optionVar -q performBakeDeformerSrcMesh`;
+	string $dstMeshName = `optionVar -q performBakeDeformerDstMesh`;
+	string $srcSkeletonName = `optionVar -q performBakeDeformerSrcSkeleton`;
+	string $dstSkeletonName = `optionVar -q performBakeDeformerDstSkeleton`;
+
+	string $cmd = "bakeDeformer";
+	if ($srcMeshName != "") $cmd += " -srcMeshName " + $srcMeshName;
+	if ($srcSkeletonName != "") $cmd += " -srcSkeletonName " + $srcSkeletonName;
+	if ($dstMeshName != "") $cmd += " -dstMeshName " + $dstMeshName;
+	if ($dstSkeletonName != "") $cmd += " -dstSkeletonName " + $dstSkeletonName;
+	return $cmd;
+}
+
+proc string assembleCmd()
+{
+	int $colorize = `optionVar -q performBakeDeformerColorizeSkeleton`;
+	int $maxInfluences = `optionVar -q performBakeDeformerMaxInfluences`;
+	int $rangeOfMotion = `optionVar -q performBakeDeformerCustomRangeOfMotion`;
+	float $startTime = `optionVar -q performBakeDeformerCustomStartTime`;
+	float $endTime = `optionVar -q performBakeDeformerCustomEndTime`;
+
+	string $cmd = assembleBaseCmd();
+	if ($colorize) $cmd += " -colorizeSkeleton true";
+	if ($rangeOfMotion != /*auto*/0) {
+		if ($rangeOfMotion == /*time slider*/2) {
+			$cmd += " -rom \":\"";
+		} else {
+			$cmd += " -rom \"" + $startTime + ":" + $endTime + "\"";
+		}
+	}
+	$cmd += " -maxInfluences " + $maxInfluences;
+	return $cmd;
+}
+
+global proc string assembleBakeRangeOfMotionCmd()
+{
+	string $cmd = assembleBaseCmd();
+	$cmd += " -bakeRangeOfMotion";
+	return $cmd;
+}
+
+proc int canBakeMultiSkinClustersDialog()
+{
+	string $allowMulti = getenv("MAYA_MULTI_SKIN_CLUSTER");
+	if ($allowMulti != "" && $allowMulti != "0") return true; // Env variable override set
+
+	string $dstMeshName = `textFieldGrp -q -text bakeDeformerDstMesh`;
+	if ($dstMeshName == "" || !`objExists $dstMeshName`) return true; // To generate error
+
+	string $dstSkeletonName = `textFieldGrp -q -text bakeDeformerDstSkeleton`;
+	if ($dstSkeletonName == "" || !`objExists $dstSkeletonName`) return true; // To generate error
+
+	string $skinClusters[] = `skinClusterChain $dstMeshName`;
+	if (size($skinClusters) != 1) return true; // Only prompt when going from 1 to 2 skin clusters
+
+	string $joints[] = `listRelatives -type joint -path -allDescendents $dstSkeletonName`;
+	$joints[size($joints)] = $dstSkeletonName;
+	string $boundJoints[] = `skinCluster -q -inf $skinClusters[0]`;
+	string $commonJoints[] = stringArrayIntersection($joints, $boundJoints);
+	if (size($commonJoints) != 0) return true; // Current skin cluster will be replaced
+
+	// Confirm whether user wants to add a second skin cluster to destination mesh
+	string $format = (uiRes("m_performBakeDeformer.kMessage"));
+	string $message = `format -stringArg $dstMeshName $format`;
+	int $result = `confirmDialog
+		-message $message
+		-title (uiRes("m_performBakeDeformer.kTitle"))
+		-icon "warning"
+		-button (uiRes("m_performBakeDeformer.kYes"))
+		-button (uiRes("m_performBakeDeformer.kNo"))
+		-defaultButton (uiRes("m_performBakeDeformer.kYes"))
+		-cancelButton (uiRes("m_performBakeDeformer.kNo"))
+		-dismissString (uiRes("m_performBakeDeformer.kNo"))` == uiRes("m_performBakeDeformer.kYes");
+
+	return $result;
+}
+
+//
+//  Procedure Name:
+//      performBakeDeformer
+//
+//  Description:
+//		Perform the bakeDeformer command using the corresponding 
+//		option values. This procedure will also show the option box
+//		window if necessary as well as construct the command string
+//		that will invoke the bakeDeformer command with the current
+//		option box values.
+//
+//  Input Arguments:
+//      0 - Execute the command.
+//      1 - Show the option box dialog.
+//      2 - Return the command.
+//
+//  Return Value:
+//      None.
+//
+global proc string performBakeDeformer(int $action)
+{
+	string $cmd = "";
+
+	switch ($action) {
+	case 0: // Execute command
+		if (canBakeMultiSkinClustersDialog()) {
+			// User did not cancel operation
+			$cmd = assembleCmd();
+			evalEcho($cmd);
+		}
+		break;
+		
+	case 1:  // Show options
+		bakeDeformerOptions();
+		break;
+		
+	case 2: // Return command
+		$cmd = assembleCmd();
+		break;
+	}
+	return $cmd;
+}

@@ -1,0 +1,83 @@
+// ===========================================================================
+// Copyright 2024 Autodesk, Inc. All rights reserved.
+//
+// Use of this software is subject to the terms of the Autodesk license
+// agreement provided at the time of installation or download, or which
+// otherwise accompanies this software in either electronic or hard copy form.
+// ===========================================================================
+// Procedure to assign a material to a shading group
+// Moved out of buildShaderMenus.mel since it was being called from
+// several tests and other places at times when it was not available
+global proc assignSG (string $material, string $item)
+{
+	string $assignString = $item;
+
+	string $objs[];
+
+	//
+	// The $item is always an object, never a component (ie face).
+	// If the current selection contains faces of the specified item, then
+	// we would rather assign the new shader to the specifically selected
+	// faces rather than the object as a whole. In particular, this allows
+	// users to select faces of a poly object and use the RMB menu to
+	// assign shaders to them.
+	// 
+
+	string $selection[] = `ls -selection`;
+	int $i;
+
+	for ($i = 0; $i < size($selection); $i++)
+	{
+		if (`match ($item + "\\.f\\[.*\\]") $selection[$i]` != "")
+		{
+			// One part of the currently selection is faces of the
+			// specified item. We will add the selected faces to the list
+			// of objects to which the shader will be assigned.
+			//
+			$objs[size($objs)] = $selection[$i];
+			$assignString = ("the selected faces of " + $item);
+		}
+	}
+
+	if (size($objs) == 0)
+	{
+		// Try again with the shape. Face selection will be names
+		// after the shape when other shapes are parented below the
+		// transform.
+		string $shapes[] = `listRelatives -s $item`;
+		if (size($shapes) > 0 )
+		{
+			string $shape = $shapes[0];
+			for ($i = 0; $i < size($selection); $i++)
+			{
+				if (`match ($shape + "\\.f\\[.*\\]") $selection[$i]` != "")
+				{
+					$objs[size($objs)] = $selection[$i];
+					$assignString = ("the selected faces of " + $shape);
+				}
+			}
+		}
+	}
+
+	if (size($objs) == 0)
+	{
+		// There were no faces of the specified item in the current
+		// selection. Therefore, we will assign the shader to the entire
+		// object specified.
+		//
+		hyperShade -assign $material -geo $item;
+	} else { 
+        string $geo = "";
+        for ($i = 0; $i < size($objs); $i++) {
+            $geo += ($objs[$i] + " ");
+        }
+        hyperShade -assign $material -geo $geo;
+    }
+
+    print (
+		"// Result: Assigned " 
+		+ $material
+		+ " to " 
+		+ $assignString 
+		+ "//\n");
+}

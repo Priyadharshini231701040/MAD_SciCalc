@@ -1,0 +1,221 @@
+// ===========================================================================
+// Copyright 2024 Autodesk, Inc. All rights reserved.
+//
+// Use of this software is subject to the terms of the Autodesk license
+// agreement provided at the time of installation or download, or which
+// otherwise accompanies this software in either electronic or hard copy form.
+// ===========================================================================
+//
+//  Description:
+//      This script provides an option box dialog for the add target shape command.
+//
+
+//
+//  Procedure Name:
+//      setOptionVars
+//
+//  Description:
+//		Initialize the option values.
+//
+//  Input Arguments:
+//		Whether to set the options to default values.
+//
+//  Return Value:
+//      None.
+//
+proc setOptionVars(int $forceFactorySettings)
+{
+	optionVar -init $forceFactorySettings -category "Shape Editor.Flip Target"
+		-iv shapeEditorFlipTgtSymmetryAxis 1
+		-iv shapeEditorStoreSymmetrySeamEdges 1
+		;
+}
+
+//
+//  Procedure Name:
+//      shapeEditorFlipSetup
+//
+//  Description:
+//		Update the state of the option box UI to reflect the option values.
+//
+//  Input Arguments:
+//      parent               - Top level parent layout of the option box UI.
+//                             Required so that UI object names can be 
+//                             successfully resolved.
+//
+//	forceFactorySettings - Whether the option values should be set to
+//                             default values.
+//
+//  Return Value:
+//      None.
+//
+global proc shapeEditorFlipSetup(string $parent, int $forceFactorySettings)
+{
+	setOptionVars($forceFactorySettings);
+	setParent $parent;
+
+	int $axis=`optionVar -q shapeEditorFlipTgtSymmetryAxis`;
+	optionMenuGrp -e -sl $axis seAxisList;
+	checkBoxGrp -e -en ($axis == 4) seSymmetryEdge;
+	int $store=`optionVar -q shapeEditorStoreSymmetrySeamEdges`;
+	checkBoxGrp -e -v1 $store seSymmetryEdge;
+}
+
+//
+//  Procedure Name:
+//      shapeEditorFlipCallback
+//
+//  Description:
+//		Update the option values with the current state of the option box UI.
+//
+//  Input Arguments:
+//      parent - Top level parent layout of the option box UI.  Required so
+//               that UI object names can be successfully resolved.
+//	    doIt   - Whether the command should execute.
+//
+//  Return Value:
+//      None.
+//
+global proc shapeEditorFlipCallback(string $parent, int $doIt)
+{
+	setParent $parent;
+
+	int $axis= `optionMenuGrp -q -select seAxisList`;
+	optionVar -intValue shapeEditorFlipTgtSymmetryAxis $axis;
+
+	if ($doIt)
+	{
+		string $cmd = "performTargetShapeFlip 2";
+		eval($cmd);
+		addToRecentCommandQueue $cmd "TargetShapeFlip";
+	}
+}
+
+//
+//  Procedure Name:
+//      shapeEditorFlipOptions
+//
+//  Description:
+//		Construct the option box UI.  Involves accessing the standard option
+//		box and customizing the UI accordingly.
+//
+//  Input Arguments:
+//      None.
+//
+//  Return Value:
+//      None.
+//
+proc shapeEditorFlipOptions()
+{
+	string $commandName = "shapeEditorFlip";
+	string $callback = ($commandName + "Callback");
+	string $setup = ($commandName + "Setup");
+	string $layout = getOptionBox();
+	setParent $layout;
+	setUITemplate -pushTemplate DefaultTemplate;
+	waitCursor -state 1;
+
+	tabLayout -tabsVisible 0 -scrollable 1;
+
+	string $parent = `columnLayout -adjustableColumn 1`;
+
+	optionMenuGrp
+		-enable 1 -label (uiRes("m_performTargetShapeFlip.kAxis"))
+		-changeCommand "checkBoxGrp -e -en (`optionMenuGrp -q -select seAxisList` == 4) seSymmetryEdge"
+		seAxisList;
+	menuItem -label (uiRes("m_performTargetShapeFlip.kObjectX"));
+	menuItem -label (uiRes("m_performTargetShapeFlip.kObjectY"));
+	menuItem -label (uiRes("m_performTargetShapeFlip.kObjectZ"));
+	menuItem -label (uiRes("m_performTargetShapeFlip.kTopo"));
+
+	checkBoxGrp	
+		-numberOfCheckBoxes 1
+		-label ""
+		-label1 (uiRes("m_performTargetShapeFlip.kStoreSymmetrySeamEdges")) 
+		-v1 1
+		-en 1
+		-on1 "optionVar -intValue shapeEditorStoreSymmetrySeamEdges 1"
+		-of1 "optionVar -intValue shapeEditorStoreSymmetrySeamEdges 0"
+		seSymmetryEdge;
+
+	waitCursor -state 0;
+	setUITemplate -popTemplate;
+
+	string $applyBtn = getOptionBoxApplyBtn();
+	button -edit
+		-command ($callback + " " + $parent + " " + 1)
+		$applyBtn;
+	string $saveBtn = getOptionBoxSaveBtn();
+	button -edit 
+		-command ($callback + " " + $parent + " " + 0 + "; hideOptionBox")
+		$saveBtn;
+	string $resetBtn = getOptionBoxResetBtn();
+	button -edit 
+		-command ($setup + " " + $parent + " " + 1)
+		$resetBtn;
+
+	setOptionBoxTitle (uiRes("m_performTargetShapeFlip.kFlipBlendShapeTargetOptions"));
+	setOptionBoxHelpTag( "EditBlendShapeFlip" );
+	eval (($setup + " " + $parent + " " + 0));	
+	showOptionBox();
+}
+
+
+//
+//  Procedure Name:
+//      assembleShapeEditorCmd
+//
+//  Description:
+//		Construct the command that will apply the option box values.
+//
+//  Input Arguments:
+//      None.
+//
+//  Return Value:
+//      None.
+//
+proc string assembleShapeEditorCmd()
+{
+	string $cmd;
+	int $axis=`optionVar -q shapeEditorFlipTgtSymmetryAxis`;
+	int $store=`optionVar -q shapeEditorStoreSymmetrySeamEdges`;
+	$cmd = "doBlendShapeFlipTarget " + $axis + " " + $store + " " + "{}";
+	return $cmd;
+}
+
+//
+//  Procedure Name:
+//      performTargetShapeFlip
+//
+//  Description:
+//		Perform the targetShapeFlip command using the corresponding 
+//		option values.  This procedure will also show the option box
+//		window if necessary as well as construct the command string
+//		that will invoke the targetShapeFlip command with the current
+//		option box values.
+//
+//  Input Arguments:
+//      0 - Execute flip target command.
+//      1 - Show shape editor flip option box dialog.
+//
+global proc string performTargetShapeFlip(int $action)
+{
+	string $cmd = "";
+
+	switch ($action) {
+	case 0:
+		setOptionVars(false);
+		$cmd = `assembleShapeEditorCmd`; 
+		eval($cmd);
+		break;
+	case 1:
+		shapeEditorFlipOptions;
+		break;
+	case 2:
+		$cmd = `assembleShapeEditorCmd`; 
+		eval($cmd);
+		break;
+	}
+	return $cmd;
+}
+

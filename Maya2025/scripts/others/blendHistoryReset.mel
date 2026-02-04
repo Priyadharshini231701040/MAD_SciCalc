@@ -1,0 +1,41 @@
+// ===========================================================================
+// Copyright 2024 Autodesk, Inc. All rights reserved.
+//
+// Use of this software is subject to the terms of the Autodesk license
+// agreement provided at the time of installation or download, or which
+// otherwise accompanies this software in either electronic or hard copy form.
+// ===========================================================================
+//
+//
+//  Creation Date:  August 22 1996
+//
+//  Description:
+//      These procs create the controls for the history attributes produced
+//      by the srf Fillet tool. These properties will be used in both the
+//      Tool Property Sheet & the Object Attributes Sheet for srf fillet history.
+//      See also attributeValues.mel for procs that set the state of the
+//      property sheet. (attributeValues.mel has not been done as yet)
+//
+//
+
+global proc string blendHistoryReset( 
+	string $parent, 
+	string $node,
+    string $widget )
+{
+    setParent $parent;
+    string $res = `columnLayout $widget`;
+    $parent = `setParent -q`;
+
+    // Make and hook up the usual properties of a dependency node
+    blendHistoryAttributes( $parent, $node );
+    blendHistoryLink( $parent, $node );
+
+    // Now tell us about all the inputs:
+    //blendFilletInput( $parent, $node );
+    setParent ..;
+
+    return $res;
+}
+
+

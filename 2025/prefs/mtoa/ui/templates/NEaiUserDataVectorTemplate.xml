@@ -1,0 +1,19 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<templates>
+	<using package='maya'/>
+	<template name='NEaiUserDataVector'>
+		<attribute name='outValue' type='maya.float3'>
+			<label>Out Value</label>
+		</attribute>
+		<attribute name='defaultValue' type='maya.float3'>
+			<label>Default Value</label>
+		</attribute>
+	</template>
+	<view name='NEDefault' template='NEaiUserDataVector'>
+		<property name='outValue'/>
+		<property name='defaultValue'/>
+	</view>
+	<view name='NEDefaultSoloOutput' template='NEaiUserDataVector'>
+		<property name='outValue'/>
+	</view>
+</templates>

@@ -1,0 +1,21 @@
+
+<?xml version='1.0' encoding='UTF-8'?>
+<templates>
+	<using package='maya'/>
+	<template name='NEquatToAxisAngle'>
+		<attribute name='outputAxis' type='maya.TdataCompound'>
+			<label>Output Axis</label>
+		</attribute>
+		<attribute name='outputAngle' type='maya.double3'>
+			<label>Output Angle</label>
+		</attribute>
+		<attribute name='inputQuat' type='maya.TdataCompound'>
+			<label>Input Quat</label>
+		</attribute>
+	</template>
+	<view name='NEDefault' template='NEquatToAxisAngle'>
+		<property name='outputAxis'/>
+		<property name='outputAngle'/>
+		<property name='inputQuat'/>
+	</view>
+</templates>

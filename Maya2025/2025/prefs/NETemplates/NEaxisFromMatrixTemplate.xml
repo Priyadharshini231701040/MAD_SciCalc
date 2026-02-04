@@ -1,0 +1,21 @@
+
+<?xml version='1.0' encoding='UTF-8'?>
+<templates>
+	<using package='maya'/>
+	<using package='std'/>
+	<template name='NEaxisFromMatrix'>
+		<attribute name='output' type='maya.double3'>
+			<label>Output</label>
+		</attribute>
+        <attribute name='input' type='maya.matrix'>
+            <label>Matrix</label>
+        </attribute>
+	</template>
+	<view name='NEDefault' template='NEaxisFromMatrix'>
+		<property name='output'/>
+        <property name='input'/>
+	</view>
+	<view name='NEDefaultSoloOutput' template='NEaxisFromMatrix'>
+		<property name='output'/>
+	</view>
+</templates>

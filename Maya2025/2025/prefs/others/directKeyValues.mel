@@ -1,0 +1,37 @@
+// ===========================================================================
+// Copyright 2024 Autodesk, Inc. All rights reserved.
+//
+// Use of this software is subject to the terms of the Autodesk license
+// agreement provided at the time of installation or download, or which
+// otherwise accompanies this software in either electronic or hard copy form.
+// ===========================================================================
+//
+//
+//  Creation Date:  March 17, 1997
+//
+//  Description:
+//      This script sets the values for the specified keyframeRegionDirectKey
+//	context within the tool property sheet.
+//
+//  Input Arguments:
+//		string $context			The name of the actual context being edited
+//
+//  Return Value:
+//      None.
+//
+global proc directKeyValues (string $context)
+{
+	string $parent = `toolPropertyWindow -query -location`;
+	setParent $parent;
+
+	updateMoveKeysRadioOptions("directKeyCtx", $context);
+
+	checkBoxGrp -edit
+		-changeCommand1 ("directKeyCtx -edit -selectedOnly #1 " + $context)
+		-value1 `directKeyCtx -query -selectedOnly $context`
+		selectedOnlyOption;
+
+	string $helpTag = "MoveKey";
+	toolPropertySetCommon $context "directKeySmall.png" $helpTag;
+	toolPropertySelect "directKey";
+}

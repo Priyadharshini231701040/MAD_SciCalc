@@ -1,0 +1,41 @@
+// ===========================================================================
+// Copyright 2024 Autodesk, Inc. All rights reserved.
+//
+// Use of this software is subject to the terms of the Autodesk license
+// agreement provided at the time of installation or download, or which
+// otherwise accompanies this software in either electronic or hard copy form.
+// ===========================================================================
+//<doc>
+//<name stringArrayReverse>
+//<added 2024>
+//
+//<synopsis>
+//		string[] stringArrayReverse(string[] $list)
+//
+//<description>
+//		Returns a new string array with the original items in reverse order.
+//
+//<flags>
+//		string[] $list	String array.
+//
+//<returns>
+//		string[] : reversed string array
+//
+//<examples>
+//	string $array1[] = {"item1", "item2", "item3"};
+//	// Result: item1 item2 item3 //
+//	stringArrayReverse($array1);
+//	// Result: item3 item2 item1 //
+//
+//</doc>
+//
+global proc string[] stringArrayReverse(string $list[])
+{
+	int $count = 0;
+	string $result[];
+	int $i, $len = size($list);
+	for ($i = $len-1; $i >= 0; --$i) {
+		$result[$count++] = $list[$i];
+	}
+	return $result;
+}

@@ -1,0 +1,25 @@
+
+<?xml version='1.0' encoding='UTF-8'?>
+<templates>
+	<using package='maya'/>
+	<template name='NEquatSlerp'>
+		<attribute name='outputQuat' type='maya.TdataCompound'>
+			<label>Output Quat</label>
+		</attribute>
+		<attribute name='input1Quat' type='maya.TdataCompound'>
+			<label>Input Quat 1</label>
+		</attribute>
+		<attribute name='input2Quat' type='maya.TdataCompound'>
+			<label>Input Quat 2</label>
+		</attribute>
+		<attribute name='inputT' type='maya.doubleLinear'>
+			<label>T</label>
+		</attribute>
+	</template>
+	<view name='NEDefault' template='NEquatSlerp'>
+		<property name='outputQuat'/>
+		<property name='input1Quat'/>
+		<property name='input2Quat'/>
+		<property name='inputT'/>
+	</view>
+</templates>

@@ -1,0 +1,20 @@
+// ===========================================================================
+// Copyright 2024 Autodesk, Inc. All rights reserved.
+//
+// Use of this software is subject to the terms of the Autodesk license
+// agreement provided at the time of installation or download, or which
+// otherwise accompanies this software in either electronic or hard copy form.
+// ===========================================================================
+//
+// Global Maya compatibility file, version 2017ff01
+////////////////////////////////////////////////////////////////////////////
+
+attrCompatibility -v "2017ff01";
+
+attrCompatibility -removeAttr polyRemesh "rdr";
+
+attrCompatibility -removeAttr blendShape "ts";
+attrCompatibility -removeAttr blendShape "utr";
+
+attrCompatibility -renameAttr sn polyBevel3 fn;
+attrCompatibility -renameAttr subdivideNGons polyBevel3 fillNGons;

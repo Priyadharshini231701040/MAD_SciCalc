@@ -1,0 +1,88 @@
+// ===========================================================================
+// Copyright 2024 Autodesk, Inc. All rights reserved.
+//
+// Use of this software is subject to the terms of the Autodesk license
+// agreement provided at the time of installation or download, or which
+// otherwise accompanies this software in either electronic or hard copy form.
+// ===========================================================================
+//
+//
+//  Creation Date:  June 14, 1996
+//
+//  Description:
+//      This script creates popup menu items for the dope sheet editor.
+//
+//  Input Arguments:
+//      The dope sheet editor that the menu will belong to.
+//
+//  Return Value:
+//      None.
+//
+
+global
+proc DopeSheetEdMenu (string $dopeSheetEd)
+{
+	// Find the name of the associated outliner
+	//
+	string $outlineEd = `dopeSheetEditor -query -outliner $dopeSheetEd`;
+	// Load in the common menu elements library
+	//
+	loadAnimMenuLibrary;
+	// Create the popup menu
+	//
+	string $popup = `popupMenu
+						-ctrlModifier false
+						-button 3
+						-parent $dopeSheetEd`;
+
+	popupMenu -e 
+	-postMenuCommand ("DopeSheetEdPopulateMenu(\"" + $dopeSheetEd + "\", \"" + $popup + "\");")
+	$popup;	
+}
+
+global
+proc DopeSheetEdPopulateMenu (string $dopeSheetEd, string $popup)
+{
+	popupMenu -e -deleteAllItems $popup;
+	setParent -menu $popup;
+
+	string $outlineEd = `dopeSheetEditor -query -outliner $dopeSheetEd`;
+
+	buildAnimEditUndoRedoMenuItems();
+
+	menuItem -divider true;
+
+	string $selectionConnection = `editor -query -highlightConnection $dopeSheetEd`;
+
+	buildAnimEditCommonMenuItems(0, $selectionConnection);
+	buildAnimEditSnapMenuItems(0, $selectionConnection, true);
+
+	menuItem -divider true;
+
+	string $editItem = `menuItem -label (uiRes("m_DopeSheetEdMenu.kEdit")) 
+		-allowOptionBoxes true
+		-subMenu true
+		-tearOff true
+		editHierItem`;
+	defineEditMenu $outlineEd $dopeSheetEd $editItem "dopeSheetMenu dopeSheetRightClickMenu" "";
+	setParent -menu ..;
+
+	string $viewItem = `menuItem -label (uiRes("m_DopeSheetEdMenu.kView")) 
+		-allowOptionBoxes false
+		-subMenu true
+		-tearOff true`;
+	menuItem -edit
+		-postMenuCommand ("buildDopeSheetEdViewMenu " + $dopeSheetEd + " \"" + $viewItem + "\"")
+		$viewItem;
+	setParent -menu ..;
+
+	menuItem -divider true;
+
+	string $channelsItem = `menuItem -label (uiRes("m_DopeSheetEdMenu.kChannels"))  -allowOptionBoxes true -subMenu true -tearOff true`;
+		defineCurvesMenu $outlineEd $dopeSheetEd $channelsItem "dopeSheetMenu dopeSheetRightClickMenu" ""; 
+	setParent -menu ..;
+
+	string $keysItem = `menuItem -label (uiRes("m_DopeSheetEdMenu.kKeys"))  -allowOptionBoxes true -subMenu true -tearOff true`;
+		buildDopeSheetEdKeysMenu $outlineEd $dopeSheetEd $keysItem; 
+	setParent -menu ..;
+}

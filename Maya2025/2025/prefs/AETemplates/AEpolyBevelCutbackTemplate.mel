@@ -1,0 +1,25 @@
+// ===========================================================================
+// Copyright 2024 Autodesk, Inc. All rights reserved.
+//
+// Use of this software is subject to the terms of the Autodesk license
+// agreement provided at the time of installation or download, or which
+// otherwise accompanies this software in either electronic or hard copy form.
+// ===========================================================================
+global proc AEpolyBevelCutbackTemplate ( string $nodeName )
+{
+	editorTemplate -beginScrollLayout;
+
+		// basic bevel controls
+		editorTemplate -beginLayout (uiRes("m_AEpolyBevelCutbackTemplate.kPolyBevelCutbackHistory")) -collapse 0;
+
+			editorTemplate -addControl "offset";
+			editorTemplate -addControl "depth";
+			editorTemplate -addControl "segments";
+
+		editorTemplate -endLayout;
+
+		AEpolyModifierInclude $nodeName;
+    	editorTemplate -addExtraControls;
+        
+	editorTemplate -endScrollLayout;
+}

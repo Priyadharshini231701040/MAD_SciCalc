@@ -1,0 +1,37 @@
+
+<?xml version='1.0' encoding='UTF-8'?>
+<templates>
+    <using package='maya'/>
+    <using package='std'/>
+    <template name='NEmatrixConverter'>
+        <attribute name='input' type='maya.matrix'>
+            <label>Input</label>
+        </attribute>
+        <attribute name='flatOutput' type='maya.TdataCompound'>
+            <label>Output</label>
+        </attribute>
+        <attribute name='outputList' type='maya.TdataCompound'>
+            <label>Output List</label>
+        </attribute>
+    </template>
+    <template name='AEmatrixConverter'>
+        <attribute name='input' type='maya.matrix'>
+            <label>Input</label>
+        </attribute>
+        <attribute name='flatOutput' type='maya.TdataCompound'>
+            <label>Output</label>
+        </attribute>
+        <attribute name='outputList' type='maya.TdataCompound'>
+            <label>Output List</label>
+        </attribute>
+    </template>
+    <view name='NEDefault' template='NEmatrixConverter'>
+        <property name='input'/>
+        <property name='flatOutput'/>
+        <property name='outputList'/>
+    </view>
+    <view name='NEDefaultSoloOutput' template='NEmatrixConverter'>
+        <property name='input'/>
+        <property name='flatOutput'/>
+    </view>
+</templates>

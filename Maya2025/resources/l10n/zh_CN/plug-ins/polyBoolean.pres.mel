@@ -1,0 +1,62 @@
+// ===========================================================================
+// Copyright 2024 Autodesk, Inc. All rights reserved.
+//
+// Use of this software is subject to the terms of the Autodesk license
+// agreement provided at the time of installation or download, or which
+// otherwise accompanies this software in either electronic or hard copy form.
+// ===========================================================================
+// Resources for Plug-in: polyBoolean
+// 
+// ----------------------------
+// Registered string resources:
+// ----------------------------
+setPluginResource( "polyBoolean", "kAddAttrError", "添加属性时出错");
+setPluginResource( "polyBoolean", "kCreateErrorAttr", "创建属性时出错");
+setPluginResource( "polyBoolean", "kErrorGetAttr", "获取属性时出错\n");
+setPluginResource( "polyBoolean", "kErrorInAttr", "attributeAffects 存在错误\n");
+// 
+// --------------------------
+// Registered node resources:
+// --------------------------
+// 
+// Node: polyBoolean
+// 
+setNodeNiceNameResource( "polyBoolean", "多边形布尔" );
+setAttrNiceNameResource( "polyBoolean", "ied", "相交边" );
+setAttrNiceNameResource( "polyBoolean", "iu", "交互式更新" );
+setAttrNiceNameResource( "polyBoolean", "op", "运算" );
+setAttrNiceNameResource( "polyBoolean", "nio", "新输入操作" );
+setAttrNiceNameResource( "polyBoolean", "nid", "新输入显示" );
+setAttrNiceNameResource( "polyBoolean", "ee", "元素已启用" );
+setAttrNiceNameResource( "polyBoolean", "cls", "类别" );
+setAttrNiceNameResource( "polyBoolean", "gm", "几何体模式" );
+setAttrNiceNameResource( "polyBoolean", "vs", "体素大小" );
+setAttrNiceNameResource( "polyBoolean", "bm", "布尔模式" );
+setAttrNiceNameResource( "polyBoolean", "pcr", "保留颜色" );
+setAttrNiceNameResource( "polyBoolean", "mg", "合并组" );
+setAttrNiceNameResource( "polyBoolean", "ti", "标记相交" );
+setAttrNiceNameResource( "polyBoolean", "ptl", "平面容差" );
+setAttrNiceNameResource( "polyBoolean", "sop", "对输出进行排序" );
+setAttrNiceNameResource( "polyBoolean", "eit", "边插值" );
+setAttrNiceNameResource( "polyBoolean", "uth", "使用阈值" );
+setAttrNiceNameResource( "polyBoolean", "vdt", "顶点距离阈值" );
+setAttrNiceNameResource( "polyBoolean", "m25", "Maya 2025" );
+setAttrNiceNameResource( "polyBoolean", "gav", "Gw ABIVersion" );
+setAttrEnumResource( "polyBoolean", "nio", 1, "并集" );
+setAttrEnumResource( "polyBoolean", "nio", 2, "差集(A-B)" );
+setAttrEnumResource( "polyBoolean", "nio", 3, "交集" );
+setAttrEnumResource( "polyBoolean", "nio", 4, "差集(B-A)" );
+setAttrEnumResource( "polyBoolean", "nio", 5, "切片" );
+setAttrEnumResource( "polyBoolean", "nio", 6, "打洞" );
+setAttrEnumResource( "polyBoolean", "nio", 7, "裁切" );
+setAttrEnumResource( "polyBoolean", "nio", 8, "分割边" );
+setAttrEnumResource( "polyBoolean", "nid", 0, "线框" );
+setAttrEnumResource( "polyBoolean", "nid", 1, "着色" );
+setAttrEnumResource( "polyBoolean", "nid", 2, "边界盒" );
+setAttrEnumResource( "polyBoolean", "nid", 3, "X 射线" );
+setAttrEnumResource( "polyBoolean", "nid", 4, "隐藏" );
+setAttrEnumResource( "polyBoolean", "cls", 1, "边" );
+setAttrEnumResource( "polyBoolean", "cls", 2, "正常" );
+setAttrEnumResource( "polyBoolean", "cls", 3, "自动" );
+setAttrEnumResource( "polyBoolean", "gm", 0, "网格" );
+setAttrEnumResource( "polyBoolean", "gm", 1, "旧版网格" );

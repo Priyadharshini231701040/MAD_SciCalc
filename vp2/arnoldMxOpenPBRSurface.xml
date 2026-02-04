@@ -1,0 +1,772 @@
+<?xml version="1.0"?>
+<fragment uiName="arnoldMxOpenPBRSurface" name="arnoldMxOpenPBRSurface" type="plumbing" class="ShadeFragment" version="1.0" feature_level="0">
+  <description><![CDATA[Code generated from MaterialX description]]></description>
+  <properties>
+    <int name="mayaExternalLightFunctions" flags="isRequirementOnly" />
+    <struct name="params" struct_name="arnoldOpenPBRSurfaceParams" />
+    <float3 name="Vw" flags="varyingInputParam" />
+    <float3 name="Pw" flags="varyingInputParam" />
+    <float name="open_pbr_surface_in" />
+    <float name="maya_utils_in" />
+    <undefined name="GPUStage" semantic="GPUStage" />
+  </properties>
+  <values>
+  </values>
+  <outputs>
+      <struct name="open_pbr_surface_output" struct_name="mayaSurfaceShaderOutput" />
+  </outputs>
+  <implementation>
+    <implementation render="OGSRenderer" language="GLSL" lang_version="3.0">
+      <function_name val="NG_mx39_open_pbr_surface_surfaceshader" />
+      <source><![CDATA[
+mayaSurfaceShaderOutput NG_mx39_open_pbr_surface_surfaceshader(arnoldOpenPBRSurfaceParams params, vec3 V, vec3 P, float unused, float unused2)
+{
+    vec2 coat_roughness_vector_out = vec2(0.0);
+    NG_open_pbr_anisotropy(params.coat_roughness, params.coat_roughness_anisotropy, coat_roughness_vector_out);
+    vec3 metal_reflectivity_out = params.base_color * params.base_weight;
+    vec3 metal_edgecolor_out = params.specular_color * params.specular_weight;
+    float coat_roughness_to_power_4_out = pow(params.coat_roughness, 4.0);
+    float specular_roughness_to_power_4_out = pow(params.specular_roughness, 4.0);
+    float thin_film_thickness_nm_out = params.thin_film_thickness * 1000.0;
+    float specular_to_coat_ior_ratio_out = params.specular_ior / params.coat_ior;
+    float coat_to_specular_ior_ratio_out = params.coat_ior / params.specular_ior;
+    vec3 if_transmission_tint_out = (params.transmission_depth > 0.0) ? vec3(1.0, 1.0, 1.0) : params.transmission_color;
+    vec3 transmission_depth_vector_out = vec3(params.transmission_depth, params.transmission_depth, params.transmission_depth);
+    vec3 subsurface_color_nonnegative_out = max(params.subsurface_color, 0.0);
+    float one_minus_subsurface_scatter_anisotropy_out = 1.0 - params.subsurface_scatter_anisotropy;
+    float one_plus_subsurface_scatter_anisotropy_out = 1.0 + params.subsurface_scatter_anisotropy;
+    float subsurface_selector_out = float(params.geometry_thin_walled);
+    vec3 base_color_nonnegative_out = max(params.base_color, 0.0);
+    float coat_ior_minus_one_out = params.coat_ior - 1.0;
+    float coat_ior_plus_one_out = 1.0 + params.coat_ior;
+    float coat_ior_sqr_out = params.coat_ior * params.coat_ior;
+    vec3 Emetal_out = params.base_color * params.specular_weight;
+    vec3 Edielectric_out = mix(params.base_color, params.subsurface_color, params.subsurface_weight);
+    float coat_weight_times_coat_darkening_out = params.coat_weight * params.coat_darkening;
+    vec3 coat_attenuation_out = mix(vec3(1.0, 1.0, 1.0), params.coat_color, params.coat_weight);
+    vec3 emission_weight_out = params.emission_color * params.emission_luminance / 1000.0;
+    float two_times_coat_roughness_to_power_4_out = coat_roughness_to_power_4_out * 2.0;
+    float specular_to_coat_ior_ratio_tir_fix_out = (specular_to_coat_ior_ratio_out > 1.0) ? specular_to_coat_ior_ratio_out : coat_to_specular_ior_ratio_out;
+    vec3 transmission_color_ln_out = log(params.transmission_color);
+    vec3 scattering_coeff_out = params.transmission_scatter / transmission_depth_vector_out;
+    vec3 subsurface_thin_walled_brdf_factor_out = params.subsurface_color * one_minus_subsurface_scatter_anisotropy_out;
+    vec3 subsurface_thin_walled_btdf_factor_out = params.subsurface_color * one_plus_subsurface_scatter_anisotropy_out;
+    vec3 subsurface_radius_scaled_out = params.subsurface_radius_scale * params.subsurface_radius;
+    float coat_ior_to_F0_sqrt_out = coat_ior_minus_one_out / coat_ior_plus_one_out;
+    vec3 Ebase_out = mix(Edielectric_out, Emetal_out, params.base_metalness);
+    float add_coat_and_spec_roughnesses_to_power_4_out = two_times_coat_roughness_to_power_4_out + specular_roughness_to_power_4_out;
+    float eta_s_out = mix(params.specular_ior, specular_to_coat_ior_ratio_tir_fix_out, params.coat_weight);
+    vec3 extinction_coeff_denom_out = transmission_color_ln_out * -1.0;
+    vec3 if_volume_scattering_out = (params.transmission_depth > 0.0) ? scattering_coeff_out : vec3(0.0, 0.0, 0.0);
+    float coat_ior_to_F0_out = coat_ior_to_F0_sqrt_out * coat_ior_to_F0_sqrt_out;
+    float min_1_add_coat_and_spec_roughnesses_to_power_4_out = min(1.0, add_coat_and_spec_roughnesses_to_power_4_out);
+    float eta_s_minus_one_out = eta_s_out - 1.0;
+    float eta_s_plus_one_out = eta_s_out + 1.0;
+    vec3 extinction_coeff_out = extinction_coeff_denom_out / transmission_depth_vector_out;
+    float one_minus_coat_F0_out = 1.0 - coat_ior_to_F0_out;
+    float coat_affected_specular_roughness_out = pow(min_1_add_coat_and_spec_roughnesses_to_power_4_out, 0.25);
+    float sign_eta_s_minus_one_out = sign(eta_s_minus_one_out);
+    float specular_F0_sqrt_out = eta_s_minus_one_out / eta_s_plus_one_out;
+    vec3 absorption_coeff_out = extinction_coeff_out - scattering_coeff_out;
+    float one_minus_coat_F0_over_eta2_out = one_minus_coat_F0_out / coat_ior_sqr_out;
+    vec3 one_minus_coat_F0_color_out = vec3(one_minus_coat_F0_out, one_minus_coat_F0_out, one_minus_coat_F0_out);
+    float effective_specular_roughness_out = mix(params.specular_roughness, coat_affected_specular_roughness_out, params.coat_weight);
+    float specular_F0_out = specular_F0_sqrt_out * specular_F0_sqrt_out;
+    float Kcoat_out = 1.0 - one_minus_coat_F0_over_eta2_out;
+    vec2 main_roughness_out = vec2(0.0);
+    NG_open_pbr_anisotropy(effective_specular_roughness_out, params.specular_roughness_anisotropy, main_roughness_out);
+    float scaled_specular_F0_out = params.specular_weight * specular_F0_out;
+    float one_minus_Kcoat_out = 1.0 - Kcoat_out;
+    vec3 Ebase_Kcoat_out = Ebase_out * Kcoat_out;
+    float scaled_specular_F0_clamped_out = clamp(scaled_specular_F0_out, 0.0, 0.9999999);
+    float absorption_coeff_min_out = min(min(absorption_coeff_out.x, absorption_coeff_out.y), absorption_coeff_out.z);
+    vec3 one_minus_Kcoat_color_out = vec3(one_minus_Kcoat_out, one_minus_Kcoat_out, one_minus_Kcoat_out);
+    vec3 one_minus_Ebase_Kcoat_out = vec3(1.0, 1.0, 1.0) - Ebase_Kcoat_out;
+    float sqrt_scaled_specular_F0_out = sqrt(scaled_specular_F0_clamped_out);
+    vec3 absorption_coeff_min_vector_out = vec3(absorption_coeff_min_out, absorption_coeff_min_out, absorption_coeff_min_out);
+    vec3 base_darkening_out = one_minus_Kcoat_color_out / one_minus_Ebase_Kcoat_out;
+    float modulated_eta_s_epsilon_out = sign_eta_s_minus_one_out * sqrt_scaled_specular_F0_out;
+    vec3 absorption_coeff_shifted_out = absorption_coeff_out - absorption_coeff_min_vector_out;
+    vec3 modulated_base_darkening_out = mix(vec3(1.0, 1.0, 1.0), base_darkening_out, coat_weight_times_coat_darkening_out);
+    float one_plus_modulated_eta_s_epsilon_out = 1.0 + modulated_eta_s_epsilon_out;
+    float one_minus_modulated_eta_s_epsilon_out = 1.0 - modulated_eta_s_epsilon_out;
+    vec3 if_absorption_coeff_shifted_out = (0.0 > absorption_coeff_min_out) ? absorption_coeff_shifted_out : absorption_coeff_out;
+    float modulated_eta_s_out = one_plus_modulated_eta_s_epsilon_out / one_minus_modulated_eta_s_epsilon_out;
+    vec3 if_volume_absorption_out = (params.transmission_depth > 0.0) ? if_absorption_coeff_shifted_out : vec3(0.0, 0.0, 0.0);
+    surfaceshader shader_constructor_out = surfaceshader(vec3(0.0),vec3(0.0));
+    {
+
+        vec3 geom_tangent = params.geometry_tangent;
+
+        // MTOA-2127: compute tangents and check if they are valid
+        if (dot(geom_tangent, geom_tangent) == 0) {
+            geom_tangent = mayaArbitraryTangents(P, params.geometry_normal);
+        }
+
+        vec3 geom_coat_tangent = params.geometry_coat_tangent;
+
+        if (dot(geom_coat_tangent, geom_coat_tangent) == 0) {
+            geom_coat_tangent = mayaArbitraryTangents(P, params.geometry_coat_normal);
+        }
+
+        float surfaceOpacity = params.geometry_opacity;
+
+        // Shadow occlusion
+        float occlusion = 1.0;
+
+        // Light loop
+        int numLights = mayaGetNumLights();
+        irradiance lightShader;
+        for (int activeLightIndex = 0; activeLightIndex < numLights; ++activeLightIndex)
+        {
+            lightShader = mayaGetLightIrradiance(activeLightIndex, P, params.geometry_normal, V);
+            vec3 L = lightShader.Ld;
+
+            // Calculate the BSDF response for this light source
+            BSDF fuzz_bsdf_out = BSDF(vec3(0.0),vec3(1.0), 0.0, 0.0);
+            mx39_sheen_zeltner_bsdf_reflection(L, V, P, occlusion, params.fuzz_weight, params.fuzz_color, params.fuzz_roughness, params.geometry_normal, fuzz_bsdf_out);
+            BSDF coat_bsdf_out = BSDF(vec3(0.0),vec3(1.0), 0.0, 0.0);
+            mx39_dielectric_tf_bsdf_reflection(L, V, P, occlusion, params.coat_weight, vec3(1.000000, 1.000000, 1.000000), params.coat_ior, coat_roughness_vector_out, 0.000000, 1.500000, params.geometry_coat_normal, geom_coat_tangent, 0, 0, coat_bsdf_out);
+            BSDF metal_bsdf_tf_out = BSDF(vec3(0.0),vec3(1.0), 0.0, 0.0);
+            mx39_generalized_schlick_tf_82_bsdf_reflection(L, V, P, occlusion, params.specular_weight, metal_reflectivity_out, metal_edgecolor_out, vec3(1.000000, 1.000000, 1.000000), 5.000000, main_roughness_out, thin_film_thickness_nm_out, params.thin_film_ior, params.geometry_normal, geom_tangent, 0, 0, metal_bsdf_tf_out);
+            BSDF metal_bsdf_out = BSDF(vec3(0.0),vec3(1.0), 0.0, 0.0);
+            mx39_generalized_schlick_tf_82_bsdf_reflection(L, V, P, occlusion, params.specular_weight, metal_reflectivity_out, metal_edgecolor_out, vec3(1.000000, 1.000000, 1.000000), 5.000000, main_roughness_out, 0.000000, 1.500000, params.geometry_normal, geom_tangent, 0, 0, metal_bsdf_out);
+            BSDF metal_bsdf_tf_mix_out = BSDF(vec3(0.0),vec3(1.0), 0.0, 0.0);
+            metal_bsdf_tf_mix_out.response = mix(metal_bsdf_out.response, metal_bsdf_tf_out.response, params.thin_film_weight);
+            metal_bsdf_tf_mix_out.throughput = mix(metal_bsdf_out.throughput, metal_bsdf_tf_out.throughput, params.thin_film_weight);
+            BSDF dielectric_reflection_tf_out = BSDF(vec3(0.0),vec3(1.0), 0.0, 0.0);
+            mx39_dielectric_tf_bsdf_reflection(L, V, P, occlusion, 1.000000, params.specular_color, modulated_eta_s_out, main_roughness_out, thin_film_thickness_nm_out, params.thin_film_ior, params.geometry_normal, geom_tangent, 0, 0, dielectric_reflection_tf_out);
+            BSDF dielectric_reflection_out = BSDF(vec3(0.0),vec3(1.0), 0.0, 0.0);
+            mx39_dielectric_tf_bsdf_reflection(L, V, P, occlusion, 1.000000, params.specular_color, modulated_eta_s_out, main_roughness_out, 0.000000, 1.500000, params.geometry_normal, geom_tangent, 0, 0, dielectric_reflection_out);
+            BSDF dielectric_reflection_tf_mix_out = BSDF(vec3(0.0),vec3(1.0), 0.0, 0.0);
+            dielectric_reflection_tf_mix_out.response = mix(dielectric_reflection_out.response, dielectric_reflection_tf_out.response, params.thin_film_weight);
+            dielectric_reflection_tf_mix_out.throughput = mix(dielectric_reflection_out.throughput, dielectric_reflection_tf_out.throughput, params.thin_film_weight);
+            BSDF dielectric_transmission_out = BSDF(vec3(0.0),vec3(1.0), 0.0, 0.0);
+            BSDF dielectric_volume_out = BSDF(vec3(0.0),vec3(1.0), 0.0, 0.0);
+            BSDF dielectric_volume_transmission_out = BSDF(vec3(0.0),vec3(1.0), 0.0, 0.0);
+            dielectric_volume_transmission_out.response = dielectric_transmission_out.response * dielectric_volume_out.throughput;
+            dielectric_volume_transmission_out.throughput = dielectric_transmission_out.throughput * dielectric_volume_out.throughput;
+            BSDF subsurface_thin_walled_reflection_bsdf_out = BSDF(vec3(0.0),vec3(1.0), 0.0, 0.0);
+            mx39_compensating_oren_nayar_diffuse_bsdf_reflection(L, V, P, occlusion, 1.000000, subsurface_color_nonnegative_out, params.base_diffuse_roughness, params.geometry_normal, false, subsurface_thin_walled_reflection_bsdf_out);
+            vec3 subsurface_thin_walled_reflection_out_in2_clamped = clamp(subsurface_thin_walled_brdf_factor_out, 0.0, 1.0);
+            BSDF subsurface_thin_walled_reflection_out = BSDF(vec3(0.0),vec3(1.0), 0.0, 0.0);
+            subsurface_thin_walled_reflection_out.response = subsurface_thin_walled_reflection_bsdf_out.response * subsurface_thin_walled_reflection_out_in2_clamped;
+            subsurface_thin_walled_reflection_out.throughput = subsurface_thin_walled_reflection_bsdf_out.throughput * subsurface_thin_walled_reflection_out_in2_clamped;
+            BSDF subsurface_thin_walled_transmission_bsdf_out = BSDF(vec3(0.0),vec3(1.0), 0.0, 0.0);
+            mx_translucent_bsdf_reflection(L, V, P, occlusion, 1.000000, subsurface_color_nonnegative_out, params.geometry_normal, subsurface_thin_walled_transmission_bsdf_out);
+            vec3 subsurface_thin_walled_transmission_out_in2_clamped = clamp(subsurface_thin_walled_btdf_factor_out, 0.0, 1.0);
+            BSDF subsurface_thin_walled_transmission_out = BSDF(vec3(0.0),vec3(1.0), 0.0, 0.0);
+            subsurface_thin_walled_transmission_out.response = subsurface_thin_walled_transmission_bsdf_out.response * subsurface_thin_walled_transmission_out_in2_clamped;
+            subsurface_thin_walled_transmission_out.throughput = subsurface_thin_walled_transmission_bsdf_out.throughput * subsurface_thin_walled_transmission_out_in2_clamped;
+            BSDF subsurface_thin_walled_out = BSDF(vec3(0.0),vec3(1.0), 0.0, 0.0);
+            subsurface_thin_walled_out.response = mix(subsurface_thin_walled_transmission_out.response, subsurface_thin_walled_reflection_out.response, 0.500000);
+            subsurface_thin_walled_out.throughput = mix(subsurface_thin_walled_transmission_out.throughput, subsurface_thin_walled_reflection_out.throughput, 0.500000);
+            BSDF subsurface_bsdf_out = BSDF(vec3(0.0),vec3(1.0), 0.0, 0.0);
+            mx_subsurface_bsdf_reflection(L, V, P, occlusion, 1.000000, subsurface_color_nonnegative_out, subsurface_radius_scaled_out, params.subsurface_scatter_anisotropy, params.geometry_normal, subsurface_bsdf_out);
+            BSDF selected_subsurface_out = BSDF(vec3(0.0),vec3(1.0), 0.0, 0.0);
+            selected_subsurface_out.response = mix(subsurface_bsdf_out.response, subsurface_thin_walled_out.response, subsurface_selector_out);
+            selected_subsurface_out.throughput = mix(subsurface_bsdf_out.throughput, subsurface_thin_walled_out.throughput, subsurface_selector_out);
+            BSDF diffuse_bsdf_out = BSDF(vec3(0.0),vec3(1.0), 0.0, 0.0);
+            mx39_compensating_oren_nayar_diffuse_bsdf_reflection(L, V, P, occlusion, params.base_weight, base_color_nonnegative_out, params.base_diffuse_roughness, params.geometry_normal, true, diffuse_bsdf_out);
+            BSDF opaque_base_out = BSDF(vec3(0.0),vec3(1.0), 0.0, 0.0);
+            opaque_base_out.response = mix(diffuse_bsdf_out.response, selected_subsurface_out.response, params.subsurface_weight);
+            opaque_base_out.throughput = mix(diffuse_bsdf_out.throughput, selected_subsurface_out.throughput, params.subsurface_weight);
+            BSDF dielectric_substrate_out = BSDF(vec3(0.0),vec3(1.0), 0.0, 0.0);
+            dielectric_substrate_out.response = mix(opaque_base_out.response, dielectric_volume_transmission_out.response, params.transmission_weight);
+            dielectric_substrate_out.throughput = mix(opaque_base_out.throughput, dielectric_volume_transmission_out.throughput, params.transmission_weight);
+            BSDF dielectric_base_out = BSDF(vec3(0.0),vec3(1.0), 0.0, 0.0);
+            dielectric_base_out.response = dielectric_reflection_tf_mix_out.response + dielectric_substrate_out.response * dielectric_reflection_tf_mix_out.throughput;
+            dielectric_base_out.throughput = dielectric_reflection_tf_mix_out.throughput * dielectric_substrate_out.throughput;
+            BSDF base_substrate_out = BSDF(vec3(0.0),vec3(1.0), 0.0, 0.0);
+            base_substrate_out.response = mix(dielectric_base_out.response, metal_bsdf_tf_mix_out.response, params.base_metalness);
+            base_substrate_out.throughput = mix(dielectric_base_out.throughput, metal_bsdf_tf_mix_out.throughput, params.base_metalness);
+            vec3 darkened_base_substrate_out_in2_clamped = clamp(modulated_base_darkening_out, 0.0, 1.0);
+            BSDF darkened_base_substrate_out = BSDF(vec3(0.0),vec3(1.0), 0.0, 0.0);
+            darkened_base_substrate_out.response = base_substrate_out.response * darkened_base_substrate_out_in2_clamped;
+            darkened_base_substrate_out.throughput = base_substrate_out.throughput * darkened_base_substrate_out_in2_clamped;
+            vec3 coat_substrate_attenuated_out_in2_clamped = clamp(coat_attenuation_out, 0.0, 1.0);
+            BSDF coat_substrate_attenuated_out = BSDF(vec3(0.0),vec3(1.0), 0.0, 0.0);
+            coat_substrate_attenuated_out.response = darkened_base_substrate_out.response * coat_substrate_attenuated_out_in2_clamped;
+            coat_substrate_attenuated_out.throughput = darkened_base_substrate_out.throughput * coat_substrate_attenuated_out_in2_clamped;
+            BSDF coat_layer_out = BSDF(vec3(0.0),vec3(1.0), 0.0, 0.0);
+            coat_layer_out.response = coat_bsdf_out.response + coat_substrate_attenuated_out.response * coat_bsdf_out.throughput;
+            coat_layer_out.throughput = coat_bsdf_out.throughput * coat_substrate_attenuated_out.throughput;
+            BSDF fuzz_layer_out = BSDF(vec3(0.0),vec3(1.0), 0.0, 0.0);
+            fuzz_layer_out.response = fuzz_bsdf_out.response + coat_layer_out.response * fuzz_bsdf_out.throughput;
+            fuzz_layer_out.throughput = fuzz_bsdf_out.throughput * coat_layer_out.throughput;
+
+            // Accumulate the light's contribution
+            shader_constructor_out.color += lightShader.specularI * fuzz_layer_out.response;
+        }
+
+        // Ambient occlusion
+        occlusion = 1.0;
+
+        // Add environment contribution
+        {
+            BSDF fuzz_bsdf_out = BSDF(vec3(0.0),vec3(1.0), 0.0, 0.0);
+            mx39_sheen_zeltner_bsdf_indirect(V, params.fuzz_weight, params.fuzz_color, params.fuzz_roughness, params.geometry_normal, fuzz_bsdf_out);
+            BSDF coat_bsdf_out = BSDF(vec3(0.0),vec3(1.0), 0.0, 0.0);
+            mx39_dielectric_tf_bsdf_indirect(V, params.coat_weight, vec3(1.000000, 1.000000, 1.000000), params.coat_ior, coat_roughness_vector_out, 0.000000, 1.500000, params.geometry_coat_normal, geom_coat_tangent, 0, 0, coat_bsdf_out);
+            BSDF metal_bsdf_tf_out = BSDF(vec3(0.0),vec3(1.0), 0.0, 0.0);
+            mx39_generalized_schlick_tf_82_bsdf_indirect(V, params.specular_weight, metal_reflectivity_out, metal_edgecolor_out, vec3(1.000000, 1.000000, 1.000000), 5.000000, main_roughness_out, thin_film_thickness_nm_out, params.thin_film_ior, params.geometry_normal, geom_tangent, 0, 0, metal_bsdf_tf_out);
+            BSDF metal_bsdf_out = BSDF(vec3(0.0),vec3(1.0), 0.0, 0.0);
+            mx39_generalized_schlick_tf_82_bsdf_indirect(V, params.specular_weight, metal_reflectivity_out, metal_edgecolor_out, vec3(1.000000, 1.000000, 1.000000), 5.000000, main_roughness_out, 0.000000, 1.500000, params.geometry_normal, geom_tangent, 0, 0, metal_bsdf_out);
+            BSDF metal_bsdf_tf_mix_out = BSDF(vec3(0.0),vec3(1.0), 0.0, 0.0);
+            metal_bsdf_tf_mix_out.response = mix(metal_bsdf_out.response, metal_bsdf_tf_out.response, params.thin_film_weight);
+            metal_bsdf_tf_mix_out.throughput = mix(metal_bsdf_out.throughput, metal_bsdf_tf_out.throughput, params.thin_film_weight);
+            BSDF dielectric_reflection_tf_out = BSDF(vec3(0.0),vec3(1.0), 0.0, 0.0);
+            mx39_dielectric_tf_bsdf_indirect(V, 1.000000, params.specular_color, modulated_eta_s_out, main_roughness_out, thin_film_thickness_nm_out, params.thin_film_ior, params.geometry_normal, geom_tangent, 0, 0, dielectric_reflection_tf_out);
+            BSDF dielectric_reflection_out = BSDF(vec3(0.0),vec3(1.0), 0.0, 0.0);
+            mx39_dielectric_tf_bsdf_indirect(V, 1.000000, params.specular_color, modulated_eta_s_out, main_roughness_out, 0.000000, 1.500000, params.geometry_normal, geom_tangent, 0, 0, dielectric_reflection_out);
+            BSDF dielectric_reflection_tf_mix_out = BSDF(vec3(0.0),vec3(1.0), 0.0, 0.0);
+            dielectric_reflection_tf_mix_out.response = mix(dielectric_reflection_out.response, dielectric_reflection_tf_out.response, params.thin_film_weight);
+            dielectric_reflection_tf_mix_out.throughput = mix(dielectric_reflection_out.throughput, dielectric_reflection_tf_out.throughput, params.thin_film_weight);
+            BSDF dielectric_transmission_out = BSDF(vec3(0.0),vec3(1.0), 0.0, 0.0);
+            BSDF dielectric_volume_out = BSDF(vec3(0.0),vec3(1.0), 0.0, 0.0);
+            BSDF dielectric_volume_transmission_out = BSDF(vec3(0.0),vec3(1.0), 0.0, 0.0);
+            dielectric_volume_transmission_out.response = dielectric_transmission_out.response * dielectric_volume_out.throughput;
+            dielectric_volume_transmission_out.throughput = dielectric_transmission_out.throughput * dielectric_volume_out.throughput;
+            BSDF subsurface_thin_walled_reflection_bsdf_out = BSDF(vec3(0.0),vec3(1.0), 0.0, 0.0);
+            mx39_compensating_oren_nayar_diffuse_bsdf_indirect(V, 1.000000, subsurface_color_nonnegative_out, params.base_diffuse_roughness, params.geometry_normal, false, subsurface_thin_walled_reflection_bsdf_out);
+            vec3 subsurface_thin_walled_reflection_out_in2_clamped = clamp(subsurface_thin_walled_brdf_factor_out, 0.0, 1.0);
+            BSDF subsurface_thin_walled_reflection_out = BSDF(vec3(0.0),vec3(1.0), 0.0, 0.0);
+            subsurface_thin_walled_reflection_out.response = subsurface_thin_walled_reflection_bsdf_out.response * subsurface_thin_walled_reflection_out_in2_clamped;
+            subsurface_thin_walled_reflection_out.throughput = subsurface_thin_walled_reflection_bsdf_out.throughput * subsurface_thin_walled_reflection_out_in2_clamped;
+            BSDF subsurface_thin_walled_transmission_bsdf_out = BSDF(vec3(0.0),vec3(1.0), 0.0, 0.0);
+            mx_translucent_bsdf_indirect(V, 1.000000, subsurface_color_nonnegative_out, params.geometry_normal, subsurface_thin_walled_transmission_bsdf_out);
+            vec3 subsurface_thin_walled_transmission_out_in2_clamped = clamp(subsurface_thin_walled_btdf_factor_out, 0.0, 1.0);
+            BSDF subsurface_thin_walled_transmission_out = BSDF(vec3(0.0),vec3(1.0), 0.0, 0.0);
+            subsurface_thin_walled_transmission_out.response = subsurface_thin_walled_transmission_bsdf_out.response * subsurface_thin_walled_transmission_out_in2_clamped;
+            subsurface_thin_walled_transmission_out.throughput = subsurface_thin_walled_transmission_bsdf_out.throughput * subsurface_thin_walled_transmission_out_in2_clamped;
+            BSDF subsurface_thin_walled_out = BSDF(vec3(0.0),vec3(1.0), 0.0, 0.0);
+            subsurface_thin_walled_out.response = mix(subsurface_thin_walled_transmission_out.response, subsurface_thin_walled_reflection_out.response, 0.500000);
+            subsurface_thin_walled_out.throughput = mix(subsurface_thin_walled_transmission_out.throughput, subsurface_thin_walled_reflection_out.throughput, 0.500000);
+            BSDF subsurface_bsdf_out = BSDF(vec3(0.0),vec3(1.0), 0.0, 0.0);
+            mx_subsurface_bsdf_indirect(V, 1.000000, subsurface_color_nonnegative_out, subsurface_radius_scaled_out, params.subsurface_scatter_anisotropy, params.geometry_normal, subsurface_bsdf_out);
+            BSDF selected_subsurface_out = BSDF(vec3(0.0),vec3(1.0), 0.0, 0.0);
+            selected_subsurface_out.response = mix(subsurface_bsdf_out.response, subsurface_thin_walled_out.response, subsurface_selector_out);
+            selected_subsurface_out.throughput = mix(subsurface_bsdf_out.throughput, subsurface_thin_walled_out.throughput, subsurface_selector_out);
+            BSDF diffuse_bsdf_out = BSDF(vec3(0.0),vec3(1.0), 0.0, 0.0);
+            mx39_compensating_oren_nayar_diffuse_bsdf_indirect(V, params.base_weight, base_color_nonnegative_out, params.base_diffuse_roughness, params.geometry_normal, true, diffuse_bsdf_out);
+            BSDF opaque_base_out = BSDF(vec3(0.0),vec3(1.0), 0.0, 0.0);
+            opaque_base_out.response = mix(diffuse_bsdf_out.response, selected_subsurface_out.response, params.subsurface_weight);
+            opaque_base_out.throughput = mix(diffuse_bsdf_out.throughput, selected_subsurface_out.throughput, params.subsurface_weight);
+            BSDF dielectric_substrate_out = BSDF(vec3(0.0),vec3(1.0), 0.0, 0.0);
+            dielectric_substrate_out.response = mix(opaque_base_out.response, dielectric_volume_transmission_out.response, params.transmission_weight);
+            dielectric_substrate_out.throughput = mix(opaque_base_out.throughput, dielectric_volume_transmission_out.throughput, params.transmission_weight);
+            BSDF dielectric_base_out = BSDF(vec3(0.0),vec3(1.0), 0.0, 0.0);
+            dielectric_base_out.response = dielectric_reflection_tf_mix_out.response + dielectric_substrate_out.response * dielectric_reflection_tf_mix_out.throughput;
+            dielectric_base_out.throughput = dielectric_reflection_tf_mix_out.throughput * dielectric_substrate_out.throughput;
+            BSDF base_substrate_out = BSDF(vec3(0.0),vec3(1.0), 0.0, 0.0);
+            base_substrate_out.response = mix(dielectric_base_out.response, metal_bsdf_tf_mix_out.response, params.base_metalness);
+            base_substrate_out.throughput = mix(dielectric_base_out.throughput, metal_bsdf_tf_mix_out.throughput, params.base_metalness);
+            vec3 darkened_base_substrate_out_in2_clamped = clamp(modulated_base_darkening_out, 0.0, 1.0);
+            BSDF darkened_base_substrate_out = BSDF(vec3(0.0),vec3(1.0), 0.0, 0.0);
+            darkened_base_substrate_out.response = base_substrate_out.response * darkened_base_substrate_out_in2_clamped;
+            darkened_base_substrate_out.throughput = base_substrate_out.throughput * darkened_base_substrate_out_in2_clamped;
+            vec3 coat_substrate_attenuated_out_in2_clamped = clamp(coat_attenuation_out, 0.0, 1.0);
+            BSDF coat_substrate_attenuated_out = BSDF(vec3(0.0),vec3(1.0), 0.0, 0.0);
+            coat_substrate_attenuated_out.response = darkened_base_substrate_out.response * coat_substrate_attenuated_out_in2_clamped;
+            coat_substrate_attenuated_out.throughput = darkened_base_substrate_out.throughput * coat_substrate_attenuated_out_in2_clamped;
+            BSDF coat_layer_out = BSDF(vec3(0.0),vec3(1.0), 0.0, 0.0);
+            coat_layer_out.response = coat_bsdf_out.response + coat_substrate_attenuated_out.response * coat_bsdf_out.throughput;
+            coat_layer_out.throughput = coat_bsdf_out.throughput * coat_substrate_attenuated_out.throughput;
+            BSDF fuzz_layer_out = BSDF(vec3(0.0),vec3(1.0), 0.0, 0.0);
+            fuzz_layer_out.response = fuzz_bsdf_out.response + coat_layer_out.response * fuzz_bsdf_out.throughput;
+            fuzz_layer_out.throughput = fuzz_bsdf_out.throughput * coat_layer_out.throughput;
+
+            shader_constructor_out.color += occlusion * fuzz_layer_out.response;
+        }
+
+        // Add surface emission
+        {
+            EDF uncoated_emission_edf_out = EDF(0.0);
+            mx_uniform_edf(params.geometry_normal, V, emission_weight_out, uncoated_emission_edf_out);
+            EDF coat_tinted_emission_edf_out = uncoated_emission_edf_out * params.coat_color;
+            EDF coated_emission_edf_out = EDF(0.0);
+            mx_generalized_schlick_edf(params.geometry_normal, V, one_minus_coat_F0_color_out, vec3(0.000000, 0.000000, 0.000000), 5.000000, coat_tinted_emission_edf_out, coated_emission_edf_out);
+            // Omitted node 'uncoated_emission_edf'. Function already called in this scope.
+            EDF emission_edf_out = mix(uncoated_emission_edf_out, coated_emission_edf_out, params.coat_weight);
+            shader_constructor_out.color += emission_edf_out;
+        }
+
+        // Calculate the BSDF transmission for viewing direction
+        {
+            BSDF fuzz_bsdf_out = BSDF(vec3(0.0),vec3(1.0), 0.0, 0.0);
+            BSDF coat_bsdf_out = BSDF(vec3(0.0),vec3(1.0), 0.0, 0.0);
+            mx39_dielectric_tf_bsdf_transmission(V, params.coat_weight, vec3(1.000000, 1.000000, 1.000000), params.coat_ior, coat_roughness_vector_out, 0.000000, 1.500000, params.geometry_coat_normal, geom_coat_tangent, 0, 0, coat_bsdf_out);
+            BSDF metal_bsdf_tf_out = BSDF(vec3(0.0),vec3(1.0), 0.0, 0.0);
+            mx39_generalized_schlick_tf_82_bsdf_transmission(V, params.specular_weight, metal_reflectivity_out, metal_edgecolor_out, vec3(1.000000, 1.000000, 1.000000), 5.000000, main_roughness_out, thin_film_thickness_nm_out, params.thin_film_ior, params.geometry_normal, geom_tangent, 0, 0, metal_bsdf_tf_out);
+            BSDF metal_bsdf_out = BSDF(vec3(0.0),vec3(1.0), 0.0, 0.0);
+            mx39_generalized_schlick_tf_82_bsdf_transmission(V, params.specular_weight, metal_reflectivity_out, metal_edgecolor_out, vec3(1.000000, 1.000000, 1.000000), 5.000000, main_roughness_out, 0.000000, 1.500000, params.geometry_normal, geom_tangent, 0, 0, metal_bsdf_out);
+            BSDF metal_bsdf_tf_mix_out = BSDF(vec3(0.0),vec3(1.0), 0.0, 0.0);
+            metal_bsdf_tf_mix_out.response = mix(metal_bsdf_out.response, metal_bsdf_tf_out.response, params.thin_film_weight);
+            metal_bsdf_tf_mix_out.throughput = mix(metal_bsdf_out.throughput, metal_bsdf_tf_out.throughput, params.thin_film_weight);
+            BSDF dielectric_reflection_tf_out = BSDF(vec3(0.0),vec3(1.0), 0.0, 0.0);
+            mx39_dielectric_tf_bsdf_transmission(V, 1.000000, params.specular_color, modulated_eta_s_out, main_roughness_out, thin_film_thickness_nm_out, params.thin_film_ior, params.geometry_normal, geom_tangent, 0, 0, dielectric_reflection_tf_out);
+            BSDF dielectric_reflection_out = BSDF(vec3(0.0),vec3(1.0), 0.0, 0.0);
+            mx39_dielectric_tf_bsdf_transmission(V, 1.000000, params.specular_color, modulated_eta_s_out, main_roughness_out, 0.000000, 1.500000, params.geometry_normal, geom_tangent, 0, 0, dielectric_reflection_out);
+            BSDF dielectric_reflection_tf_mix_out = BSDF(vec3(0.0),vec3(1.0), 0.0, 0.0);
+            dielectric_reflection_tf_mix_out.response = mix(dielectric_reflection_out.response, dielectric_reflection_tf_out.response, params.thin_film_weight);
+            dielectric_reflection_tf_mix_out.throughput = mix(dielectric_reflection_out.throughput, dielectric_reflection_tf_out.throughput, params.thin_film_weight);
+            BSDF dielectric_transmission_out = BSDF(vec3(0.0),vec3(1.0), 0.0, 0.0);
+            mx39_dielectric_tf_bsdf_transmission(V, 1.000000, if_transmission_tint_out, modulated_eta_s_out, main_roughness_out, 0.000000, 1.500000, params.geometry_normal, geom_tangent, 0, 1, dielectric_transmission_out);
+            BSDF dielectric_volume_out = BSDF(vec3(0.0),vec3(1.0), 0.0, 0.0);
+            mx_anisotropic_vdf(if_volume_absorption_out, if_volume_scattering_out, params.transmission_scatter_anisotropy, dielectric_volume_out);
+            BSDF dielectric_volume_transmission_out = BSDF(vec3(0.0),vec3(1.0), 0.0, 0.0);
+            dielectric_volume_transmission_out.response = dielectric_transmission_out.response * dielectric_volume_out.throughput;
+            dielectric_volume_transmission_out.throughput = dielectric_transmission_out.throughput * dielectric_volume_out.throughput;
+            BSDF subsurface_thin_walled_reflection_bsdf_out = BSDF(vec3(0.0),vec3(1.0), 0.0, 0.0);
+            vec3 subsurface_thin_walled_reflection_out_in2_clamped = clamp(subsurface_thin_walled_brdf_factor_out, 0.0, 1.0);
+            BSDF subsurface_thin_walled_reflection_out = BSDF(vec3(0.0),vec3(1.0), 0.0, 0.0);
+            subsurface_thin_walled_reflection_out.response = subsurface_thin_walled_reflection_bsdf_out.response * subsurface_thin_walled_reflection_out_in2_clamped;
+            subsurface_thin_walled_reflection_out.throughput = subsurface_thin_walled_reflection_bsdf_out.throughput * subsurface_thin_walled_reflection_out_in2_clamped;
+            BSDF subsurface_thin_walled_transmission_bsdf_out = BSDF(vec3(0.0),vec3(1.0), 0.0, 0.0);
+            vec3 subsurface_thin_walled_transmission_out_in2_clamped = clamp(subsurface_thin_walled_btdf_factor_out, 0.0, 1.0);
+            BSDF subsurface_thin_walled_transmission_out = BSDF(vec3(0.0),vec3(1.0), 0.0, 0.0);
+            subsurface_thin_walled_transmission_out.response = subsurface_thin_walled_transmission_bsdf_out.response * subsurface_thin_walled_transmission_out_in2_clamped;
+            subsurface_thin_walled_transmission_out.throughput = subsurface_thin_walled_transmission_bsdf_out.throughput * subsurface_thin_walled_transmission_out_in2_clamped;
+            BSDF subsurface_thin_walled_out = BSDF(vec3(0.0),vec3(1.0), 0.0, 0.0);
+            subsurface_thin_walled_out.response = mix(subsurface_thin_walled_transmission_out.response, subsurface_thin_walled_reflection_out.response, 0.500000);
+            subsurface_thin_walled_out.throughput = mix(subsurface_thin_walled_transmission_out.throughput, subsurface_thin_walled_reflection_out.throughput, 0.500000);
+            BSDF subsurface_bsdf_out = BSDF(vec3(0.0),vec3(1.0), 0.0, 0.0);
+            BSDF selected_subsurface_out = BSDF(vec3(0.0),vec3(1.0), 0.0, 0.0);
+            selected_subsurface_out.response = mix(subsurface_bsdf_out.response, subsurface_thin_walled_out.response, subsurface_selector_out);
+            selected_subsurface_out.throughput = mix(subsurface_bsdf_out.throughput, subsurface_thin_walled_out.throughput, subsurface_selector_out);
+            BSDF diffuse_bsdf_out = BSDF(vec3(0.0),vec3(1.0), 0.0, 0.0);
+            BSDF opaque_base_out = BSDF(vec3(0.0),vec3(1.0), 0.0, 0.0);
+            opaque_base_out.response = mix(diffuse_bsdf_out.response, selected_subsurface_out.response, params.subsurface_weight);
+            opaque_base_out.throughput = mix(diffuse_bsdf_out.throughput, selected_subsurface_out.throughput, params.subsurface_weight);
+            BSDF dielectric_substrate_out = BSDF(vec3(0.0),vec3(1.0), 0.0, 0.0);
+            dielectric_substrate_out.response = mix(opaque_base_out.response, dielectric_volume_transmission_out.response, params.transmission_weight);
+            dielectric_substrate_out.throughput = mix(opaque_base_out.throughput, dielectric_volume_transmission_out.throughput, params.transmission_weight);
+            BSDF dielectric_base_out = BSDF(vec3(0.0),vec3(1.0), 0.0, 0.0);
+            dielectric_base_out.response = dielectric_reflection_tf_mix_out.response + dielectric_substrate_out.response * dielectric_reflection_tf_mix_out.throughput;
+            dielectric_base_out.throughput = dielectric_reflection_tf_mix_out.throughput * dielectric_substrate_out.throughput;
+            BSDF base_substrate_out = BSDF(vec3(0.0),vec3(1.0), 0.0, 0.0);
+            base_substrate_out.response = mix(dielectric_base_out.response, metal_bsdf_tf_mix_out.response, params.base_metalness);
+            base_substrate_out.throughput = mix(dielectric_base_out.throughput, metal_bsdf_tf_mix_out.throughput, params.base_metalness);
+            vec3 darkened_base_substrate_out_in2_clamped = clamp(modulated_base_darkening_out, 0.0, 1.0);
+            BSDF darkened_base_substrate_out = BSDF(vec3(0.0),vec3(1.0), 0.0, 0.0);
+            darkened_base_substrate_out.response = base_substrate_out.response * darkened_base_substrate_out_in2_clamped;
+            darkened_base_substrate_out.throughput = base_substrate_out.throughput * darkened_base_substrate_out_in2_clamped;
+            vec3 coat_substrate_attenuated_out_in2_clamped = clamp(coat_attenuation_out, 0.0, 1.0);
+            BSDF coat_substrate_attenuated_out = BSDF(vec3(0.0),vec3(1.0), 0.0, 0.0);
+            coat_substrate_attenuated_out.response = darkened_base_substrate_out.response * coat_substrate_attenuated_out_in2_clamped;
+            coat_substrate_attenuated_out.throughput = darkened_base_substrate_out.throughput * coat_substrate_attenuated_out_in2_clamped;
+            BSDF coat_layer_out = BSDF(vec3(0.0),vec3(1.0), 0.0, 0.0);
+            coat_layer_out.response = coat_bsdf_out.response + coat_substrate_attenuated_out.response * coat_bsdf_out.throughput;
+            coat_layer_out.throughput = coat_bsdf_out.throughput * coat_substrate_attenuated_out.throughput;
+            BSDF fuzz_layer_out = BSDF(vec3(0.0),vec3(1.0), 0.0, 0.0);
+            fuzz_layer_out.response = fuzz_bsdf_out.response + coat_layer_out.response * fuzz_bsdf_out.throughput;
+            fuzz_layer_out.throughput = fuzz_bsdf_out.throughput * coat_layer_out.throughput;
+            shader_constructor_out.transparency += fuzz_layer_out.response;
+        }
+
+        // Compute and apply surface opacity
+        {
+            shader_constructor_out.color *= surfaceOpacity;
+            shader_constructor_out.transparency = mix(vec3(1.0), shader_constructor_out.transparency, surfaceOpacity);
+        }
+    }
+
+    mayaSurfaceShaderOutput result;
+
+    result.outColor = shader_constructor_out.color;
+    result.outGlowColor = vec3(0.0f, 0.0f, 0.0f);
+    result.outMatteOpacity = vec3(-1.0e+06f, -1.0e+06f, -1.0e+06f);
+    result.outTransparency = shader_constructor_out.transparency;
+
+    return result;
+}
+]]></source>
+    </implementation>
+    <implementation render="OGSRenderer" language="HLSL" lang_version="11.0">
+      <function_name val="NG_mx39_open_pbr_surface_surfaceshader" />
+      <source><![CDATA[
+mayaSurfaceShaderOutput NG_mx39_open_pbr_surface_surfaceshader(arnoldOpenPBRSurfaceParams params, float3 V, float3 P, float unused, float unused2)
+{
+    float2 coat_roughness_vector_out = 0.0F.xx;
+    NG_open_pbr_anisotropy(params.coat_roughness, params.coat_roughness_anisotropy, coat_roughness_vector_out);
+    float3 metal_reflectivity_out = params.base_color * params.base_weight;
+    float3 metal_edgecolor_out = params.specular_color * params.specular_weight;
+    float coat_roughness_to_power_4_out = pow(params.coat_roughness, 4.0);
+    float specular_roughness_to_power_4_out = pow(params.specular_roughness, 4.0);
+    float thin_film_thickness_nm_out = params.thin_film_thickness * 1000.0;
+    float specular_to_coat_ior_ratio_out = params.specular_ior / params.coat_ior;
+    float coat_to_specular_ior_ratio_out = params.coat_ior / params.specular_ior;
+    float3 if_transmission_tint_out = (params.transmission_depth > 0.0) ? float3(1.0, 1.0, 1.0) : params.transmission_color;
+    float3 transmission_depth_vector_out = float3(params.transmission_depth, params.transmission_depth, params.transmission_depth);
+    float3 subsurface_color_nonnegative_out = max(params.subsurface_color, 0.0);
+    float one_minus_subsurface_scatter_anisotropy_out = 1.0 - params.subsurface_scatter_anisotropy;
+    float one_plus_subsurface_scatter_anisotropy_out = 1.0 + params.subsurface_scatter_anisotropy;
+    float subsurface_selector_out = float(params.geometry_thin_walled);
+    float3 base_color_nonnegative_out = max(params.base_color, 0.0);
+    float coat_ior_minus_one_out = params.coat_ior - 1.0;
+    float coat_ior_plus_one_out = 1.0 + params.coat_ior;
+    float coat_ior_sqr_out = params.coat_ior * params.coat_ior;
+    float3 Emetal_out = params.base_color * params.specular_weight;
+    float3 Edielectric_out = lerp(params.base_color, params.subsurface_color, params.subsurface_weight);
+    float coat_weight_times_coat_darkening_out = params.coat_weight * params.coat_darkening;
+    float3 coat_attenuation_out = lerp(float3(1.0, 1.0, 1.0), params.coat_color, params.coat_weight);
+    float3 emission_weight_out = params.emission_color * params.emission_luminance / 1000.0;
+    float two_times_coat_roughness_to_power_4_out = coat_roughness_to_power_4_out * 2.0;
+    float specular_to_coat_ior_ratio_tir_fix_out = (specular_to_coat_ior_ratio_out > 1.0) ? specular_to_coat_ior_ratio_out : coat_to_specular_ior_ratio_out;
+    float3 transmission_color_ln_out = log(params.transmission_color);
+    float3 scattering_coeff_out = params.transmission_scatter / transmission_depth_vector_out;
+    float3 subsurface_thin_walled_brdf_factor_out = params.subsurface_color * one_minus_subsurface_scatter_anisotropy_out;
+    float3 subsurface_thin_walled_btdf_factor_out = params.subsurface_color * one_plus_subsurface_scatter_anisotropy_out;
+    float3 subsurface_radius_scaled_out = params.subsurface_radius_scale * params.subsurface_radius;
+    float coat_ior_to_F0_sqrt_out = coat_ior_minus_one_out / coat_ior_plus_one_out;
+    float3 Ebase_out = lerp(Edielectric_out, Emetal_out, params.base_metalness);
+    float add_coat_and_spec_roughnesses_to_power_4_out = two_times_coat_roughness_to_power_4_out + specular_roughness_to_power_4_out;
+    float eta_s_out = lerp(params.specular_ior, specular_to_coat_ior_ratio_tir_fix_out, params.coat_weight);
+    float3 extinction_coeff_denom_out = transmission_color_ln_out * -1.0;
+    float3 if_volume_scattering_out = (params.transmission_depth > 0.0) ? scattering_coeff_out : float3(0.0, 0.0, 0.0);
+    float coat_ior_to_F0_out = coat_ior_to_F0_sqrt_out * coat_ior_to_F0_sqrt_out;
+    float min_1_add_coat_and_spec_roughnesses_to_power_4_out = min(1.0, add_coat_and_spec_roughnesses_to_power_4_out);
+    float eta_s_minus_one_out = eta_s_out - 1.0;
+    float eta_s_plus_one_out = eta_s_out + 1.0;
+    float3 extinction_coeff_out = extinction_coeff_denom_out / transmission_depth_vector_out;
+    float one_minus_coat_F0_out = 1.0 - coat_ior_to_F0_out;
+    float coat_affected_specular_roughness_out = pow(min_1_add_coat_and_spec_roughnesses_to_power_4_out, 0.25);
+    float sign_eta_s_minus_one_out = sign(eta_s_minus_one_out);
+    float specular_F0_sqrt_out = eta_s_minus_one_out / eta_s_plus_one_out;
+    float3 absorption_coeff_out = extinction_coeff_out - scattering_coeff_out;
+    float one_minus_coat_F0_over_eta2_out = one_minus_coat_F0_out / coat_ior_sqr_out;
+    float3 one_minus_coat_F0_color_out = float3(one_minus_coat_F0_out, one_minus_coat_F0_out, one_minus_coat_F0_out);
+    float effective_specular_roughness_out = lerp(params.specular_roughness, coat_affected_specular_roughness_out, params.coat_weight);
+    float specular_F0_out = specular_F0_sqrt_out * specular_F0_sqrt_out;
+    float Kcoat_out = 1.0 - one_minus_coat_F0_over_eta2_out;
+    float2 main_roughness_out = 0.0F.xx;
+    NG_open_pbr_anisotropy(effective_specular_roughness_out, params.specular_roughness_anisotropy, main_roughness_out);
+    float scaled_specular_F0_out = params.specular_weight * specular_F0_out;
+    float one_minus_Kcoat_out = 1.0 - Kcoat_out;
+    float3 Ebase_Kcoat_out = Ebase_out * Kcoat_out;
+    float scaled_specular_F0_clamped_out = clamp(scaled_specular_F0_out, 0.0, 0.9999999);
+    float absorption_coeff_min_out = min(min(absorption_coeff_out.x, absorption_coeff_out.y), absorption_coeff_out.z);
+    float3 one_minus_Kcoat_color_out = float3(one_minus_Kcoat_out, one_minus_Kcoat_out, one_minus_Kcoat_out);
+    float3 one_minus_Ebase_Kcoat_out = float3(1.0, 1.0, 1.0) - Ebase_Kcoat_out;
+    float sqrt_scaled_specular_F0_out = sqrt(scaled_specular_F0_clamped_out);
+    float3 absorption_coeff_min_vector_out = float3(absorption_coeff_min_out, absorption_coeff_min_out, absorption_coeff_min_out);
+    float3 base_darkening_out = one_minus_Kcoat_color_out / one_minus_Ebase_Kcoat_out;
+    float modulated_eta_s_epsilon_out = sign_eta_s_minus_one_out * sqrt_scaled_specular_F0_out;
+    float3 absorption_coeff_shifted_out = absorption_coeff_out - absorption_coeff_min_vector_out;
+    float3 modulated_base_darkening_out = lerp(float3(1.0, 1.0, 1.0), base_darkening_out, coat_weight_times_coat_darkening_out);
+    float one_plus_modulated_eta_s_epsilon_out = 1.0 + modulated_eta_s_epsilon_out;
+    float one_minus_modulated_eta_s_epsilon_out = 1.0 - modulated_eta_s_epsilon_out;
+    float3 if_absorption_coeff_shifted_out = (0.0 > absorption_coeff_min_out) ? absorption_coeff_shifted_out : absorption_coeff_out;
+    float modulated_eta_s_out = one_plus_modulated_eta_s_epsilon_out / one_minus_modulated_eta_s_epsilon_out;
+    float3 if_volume_absorption_out = (params.transmission_depth > 0.0) ? if_absorption_coeff_shifted_out : float3(0.0, 0.0, 0.0);
+    surfaceshader shader_constructor_out;
+    shader_constructor_out.color = 0.0F.xxx;
+    shader_constructor_out.transparency = 0.0F.xxx;
+    {
+
+        // MTOA-2127: compute tangents and check if they are valid
+        float3 geom_tangent = params.geometry_tangent;
+
+        if (dot(geom_tangent, geom_tangent) == 0) {
+            geom_tangent = mayaArbitraryTangents(P, params.geometry_normal);
+        }
+
+        float3 geom_coat_tangent = params.geometry_coat_tangent;
+
+        if (dot(geom_coat_tangent, geom_coat_tangent) == 0) {
+            geom_coat_tangent = mayaArbitraryTangents(P, params.geometry_coat_normal);
+        }
+
+        float surfaceOpacity = params.geometry_opacity;
+
+        // Shadow occlusion
+        float occlusion = 1.0;
+
+        // Light loop
+        int numLights = mayaGetNumLights();
+        irradiance lightShader;
+        for (int activeLightIndex = 0; activeLightIndex < numLights; ++activeLightIndex)
+        {
+            lightShader = mayaGetLightIrradiance(activeLightIndex, P, params.geometry_normal, V);
+            float3 L = lightShader.Ld;
+
+            // Calculate the BSDF response for this light source
+            BSDF fuzz_bsdf_out = BSDF_ctor(0.0F.xxx,1.0F.xxx, 0.0, 0.0);
+            mx39_sheen_zeltner_bsdf_reflection(L, V, P, occlusion, params.fuzz_weight, params.fuzz_color, params.fuzz_roughness, params.geometry_normal, fuzz_bsdf_out);
+            BSDF coat_bsdf_out = BSDF_ctor(0.0F.xxx,1.0F.xxx, 0.0, 0.0);
+            mx39_dielectric_tf_bsdf_reflection(L, V, P, occlusion, params.coat_weight, 1.0F.xxx, params.coat_ior, coat_roughness_vector_out, 0.000000, 1.500000, params.geometry_coat_normal, geom_coat_tangent, 0, 0, coat_bsdf_out);
+            BSDF metal_bsdf_tf_out = BSDF_ctor(0.0F.xxx,1.0F.xxx, 0.0, 0.0);
+            mx39_generalized_schlick_tf_82_bsdf_reflection(L, V, P, occlusion, params.specular_weight, metal_reflectivity_out, metal_edgecolor_out, 1.0F.xxx, 5.000000, main_roughness_out, thin_film_thickness_nm_out, params.thin_film_ior, params.geometry_normal, geom_tangent, 0, 0, metal_bsdf_tf_out);
+            BSDF metal_bsdf_out = BSDF_ctor(0.0F.xxx,1.0F.xxx, 0.0, 0.0);
+            mx39_generalized_schlick_tf_82_bsdf_reflection(L, V, P, occlusion, params.specular_weight, metal_reflectivity_out, metal_edgecolor_out, 1.0F.xxx, 5.000000, main_roughness_out, 0.000000, 1.500000, params.geometry_normal, geom_tangent, 0, 0, metal_bsdf_out);
+            BSDF metal_bsdf_tf_mix_out = BSDF_ctor(0.0F.xxx,1.0F.xxx, 0.0, 0.0);
+            metal_bsdf_tf_mix_out.response = lerp(metal_bsdf_out.response, metal_bsdf_tf_out.response, params.thin_film_weight);
+            metal_bsdf_tf_mix_out.throughput = lerp(metal_bsdf_out.throughput, metal_bsdf_tf_out.throughput, params.thin_film_weight);
+            BSDF dielectric_reflection_tf_out = BSDF_ctor(0.0F.xxx,1.0F.xxx, 0.0, 0.0);
+            mx39_dielectric_tf_bsdf_reflection(L, V, P, occlusion, 1.000000, params.specular_color, modulated_eta_s_out, main_roughness_out, thin_film_thickness_nm_out, params.thin_film_ior, params.geometry_normal, geom_tangent, 0, 0, dielectric_reflection_tf_out);
+            BSDF dielectric_reflection_out = BSDF_ctor(0.0F.xxx,1.0F.xxx, 0.0, 0.0);
+            mx39_dielectric_tf_bsdf_reflection(L, V, P, occlusion, 1.000000, params.specular_color, modulated_eta_s_out, main_roughness_out, 0.000000, 1.500000, params.geometry_normal, geom_tangent, 0, 0, dielectric_reflection_out);
+            BSDF dielectric_reflection_tf_mix_out = BSDF_ctor(0.0F.xxx,1.0F.xxx, 0.0, 0.0);
+            dielectric_reflection_tf_mix_out.response = lerp(dielectric_reflection_out.response, dielectric_reflection_tf_out.response, params.thin_film_weight);
+            dielectric_reflection_tf_mix_out.throughput = lerp(dielectric_reflection_out.throughput, dielectric_reflection_tf_out.throughput, params.thin_film_weight);
+            BSDF dielectric_transmission_out = BSDF_ctor(0.0F.xxx,1.0F.xxx, 0.0, 0.0);
+            BSDF dielectric_volume_out = BSDF_ctor(0.0F.xxx,1.0F.xxx, 0.0, 0.0);
+            BSDF dielectric_volume_transmission_out = BSDF_ctor(0.0F.xxx,1.0F.xxx, 0.0, 0.0);
+            dielectric_volume_transmission_out.response = dielectric_transmission_out.response * dielectric_volume_out.throughput;
+            dielectric_volume_transmission_out.throughput = dielectric_transmission_out.throughput * dielectric_volume_out.throughput;
+            BSDF subsurface_thin_walled_reflection_bsdf_out = BSDF_ctor(0.0F.xxx,1.0F.xxx, 0.0, 0.0);
+            mx39_compensating_oren_nayar_diffuse_bsdf_reflection(L, V, P, occlusion, 1.000000, subsurface_color_nonnegative_out, params.base_diffuse_roughness, params.geometry_normal, false, subsurface_thin_walled_reflection_bsdf_out);
+            float3 subsurface_thin_walled_reflection_out_in2_clamped = clamp(subsurface_thin_walled_brdf_factor_out, 0.0, 1.0);
+            BSDF subsurface_thin_walled_reflection_out = BSDF_ctor(0.0F.xxx,1.0F.xxx, 0.0, 0.0);
+            subsurface_thin_walled_reflection_out.response = subsurface_thin_walled_reflection_bsdf_out.response * subsurface_thin_walled_reflection_out_in2_clamped;
+            subsurface_thin_walled_reflection_out.throughput = subsurface_thin_walled_reflection_bsdf_out.throughput * subsurface_thin_walled_reflection_out_in2_clamped;
+            BSDF subsurface_thin_walled_transmission_bsdf_out = BSDF_ctor(0.0F.xxx,1.0F.xxx, 0.0, 0.0);
+            mx_translucent_bsdf_reflection(L, V, P, occlusion, 1.000000, subsurface_color_nonnegative_out, params.geometry_normal, subsurface_thin_walled_transmission_bsdf_out);
+            float3 subsurface_thin_walled_transmission_out_in2_clamped = clamp(subsurface_thin_walled_btdf_factor_out, 0.0, 1.0);
+            BSDF subsurface_thin_walled_transmission_out = BSDF_ctor(0.0F.xxx,1.0F.xxx, 0.0, 0.0);
+            subsurface_thin_walled_transmission_out.response = subsurface_thin_walled_transmission_bsdf_out.response * subsurface_thin_walled_transmission_out_in2_clamped;
+            subsurface_thin_walled_transmission_out.throughput = subsurface_thin_walled_transmission_bsdf_out.throughput * subsurface_thin_walled_transmission_out_in2_clamped;
+            BSDF subsurface_thin_walled_out = BSDF_ctor(0.0F.xxx,1.0F.xxx, 0.0, 0.0);
+            subsurface_thin_walled_out.response = lerp(subsurface_thin_walled_transmission_out.response, subsurface_thin_walled_reflection_out.response, 0.500000);
+            subsurface_thin_walled_out.throughput = lerp(subsurface_thin_walled_transmission_out.throughput, subsurface_thin_walled_reflection_out.throughput, 0.500000);
+            BSDF subsurface_bsdf_out = BSDF_ctor(0.0F.xxx,1.0F.xxx, 0.0, 0.0);
+            mx_subsurface_bsdf_reflection(L, V, P, occlusion, 1.000000, subsurface_color_nonnegative_out, subsurface_radius_scaled_out, params.subsurface_scatter_anisotropy, params.geometry_normal, subsurface_bsdf_out);
+            BSDF selected_subsurface_out = BSDF_ctor(0.0F.xxx,1.0F.xxx, 0.0, 0.0);
+            selected_subsurface_out.response = lerp(subsurface_bsdf_out.response, subsurface_thin_walled_out.response, subsurface_selector_out);
+            selected_subsurface_out.throughput = lerp(subsurface_bsdf_out.throughput, subsurface_thin_walled_out.throughput, subsurface_selector_out);
+            BSDF diffuse_bsdf_out = BSDF_ctor(0.0F.xxx,1.0F.xxx, 0.0, 0.0);
+            mx39_compensating_oren_nayar_diffuse_bsdf_reflection(L, V, P, occlusion, params.base_weight, base_color_nonnegative_out, params.base_diffuse_roughness, params.geometry_normal, true, diffuse_bsdf_out);
+            BSDF opaque_base_out = BSDF_ctor(0.0F.xxx,1.0F.xxx, 0.0, 0.0);
+            opaque_base_out.response = lerp(diffuse_bsdf_out.response, selected_subsurface_out.response, params.subsurface_weight);
+            opaque_base_out.throughput = lerp(diffuse_bsdf_out.throughput, selected_subsurface_out.throughput, params.subsurface_weight);
+            BSDF dielectric_substrate_out = BSDF_ctor(0.0F.xxx,1.0F.xxx, 0.0, 0.0);
+            dielectric_substrate_out.response = lerp(opaque_base_out.response, dielectric_volume_transmission_out.response, params.transmission_weight);
+            dielectric_substrate_out.throughput = lerp(opaque_base_out.throughput, dielectric_volume_transmission_out.throughput, params.transmission_weight);
+            BSDF dielectric_base_out = BSDF_ctor(0.0F.xxx,1.0F.xxx, 0.0, 0.0);
+            dielectric_base_out.response = dielectric_reflection_tf_mix_out.response + dielectric_substrate_out.response * dielectric_reflection_tf_mix_out.throughput;
+            dielectric_base_out.throughput = dielectric_reflection_tf_mix_out.throughput * dielectric_substrate_out.throughput;
+            BSDF base_substrate_out = BSDF_ctor(0.0F.xxx,1.0F.xxx, 0.0, 0.0);
+            base_substrate_out.response = lerp(dielectric_base_out.response, metal_bsdf_tf_mix_out.response, params.base_metalness);
+            base_substrate_out.throughput = lerp(dielectric_base_out.throughput, metal_bsdf_tf_mix_out.throughput, params.base_metalness);
+            float3 darkened_base_substrate_out_in2_clamped = clamp(modulated_base_darkening_out, 0.0, 1.0);
+            BSDF darkened_base_substrate_out = BSDF_ctor(0.0F.xxx,1.0F.xxx, 0.0, 0.0);
+            darkened_base_substrate_out.response = base_substrate_out.response * darkened_base_substrate_out_in2_clamped;
+            darkened_base_substrate_out.throughput = base_substrate_out.throughput * darkened_base_substrate_out_in2_clamped;
+            float3 coat_substrate_attenuated_out_in2_clamped = clamp(coat_attenuation_out, 0.0, 1.0);
+            BSDF coat_substrate_attenuated_out = BSDF_ctor(0.0F.xxx,1.0F.xxx, 0.0, 0.0);
+            coat_substrate_attenuated_out.response = darkened_base_substrate_out.response * coat_substrate_attenuated_out_in2_clamped;
+            coat_substrate_attenuated_out.throughput = darkened_base_substrate_out.throughput * coat_substrate_attenuated_out_in2_clamped;
+            BSDF coat_layer_out = BSDF_ctor(0.0F.xxx,1.0F.xxx, 0.0, 0.0);
+            coat_layer_out.response = coat_bsdf_out.response + coat_substrate_attenuated_out.response * coat_bsdf_out.throughput;
+            coat_layer_out.throughput = coat_bsdf_out.throughput * coat_substrate_attenuated_out.throughput;
+            BSDF fuzz_layer_out = BSDF_ctor(0.0F.xxx,1.0F.xxx, 0.0, 0.0);
+            fuzz_layer_out.response = fuzz_bsdf_out.response + coat_layer_out.response * fuzz_bsdf_out.throughput;
+            fuzz_layer_out.throughput = fuzz_bsdf_out.throughput * coat_layer_out.throughput;
+
+            // Accumulate the light's contribution
+            shader_constructor_out.color += lightShader.specularI * fuzz_layer_out.response;
+        }
+
+        // Ambient occlusion
+        occlusion = 1.0;
+
+        // Add environment contribution
+        {
+            BSDF fuzz_bsdf_out = BSDF_ctor(0.0F.xxx,1.0F.xxx, 0.0, 0.0);
+            mx39_sheen_zeltner_bsdf_indirect(V, params.fuzz_weight, params.fuzz_color, params.fuzz_roughness, params.geometry_normal, fuzz_bsdf_out);
+            BSDF coat_bsdf_out = BSDF_ctor(0.0F.xxx,1.0F.xxx, 0.0, 0.0);
+            mx39_dielectric_tf_bsdf_indirect(V, params.coat_weight, 1.0F.xxx, params.coat_ior, coat_roughness_vector_out, 0.000000, 1.500000, params.geometry_coat_normal, geom_coat_tangent, 0, 0, coat_bsdf_out);
+            BSDF metal_bsdf_tf_out = BSDF_ctor(0.0F.xxx,1.0F.xxx, 0.0, 0.0);
+            mx39_generalized_schlick_tf_82_bsdf_indirect(V, params.specular_weight, metal_reflectivity_out, metal_edgecolor_out, 1.0F.xxx, 5.000000, main_roughness_out, thin_film_thickness_nm_out, params.thin_film_ior, params.geometry_normal, geom_tangent, 0, 0, metal_bsdf_tf_out);
+            BSDF metal_bsdf_out = BSDF_ctor(0.0F.xxx,1.0F.xxx, 0.0, 0.0);
+            mx39_generalized_schlick_tf_82_bsdf_indirect(V, params.specular_weight, metal_reflectivity_out, metal_edgecolor_out, 1.0F.xxx, 5.000000, main_roughness_out, 0.000000, 1.500000, params.geometry_normal, geom_tangent, 0, 0, metal_bsdf_out);
+            BSDF metal_bsdf_tf_mix_out = BSDF_ctor(0.0F.xxx,1.0F.xxx, 0.0, 0.0);
+            metal_bsdf_tf_mix_out.response = lerp(metal_bsdf_out.response, metal_bsdf_tf_out.response, params.thin_film_weight);
+            metal_bsdf_tf_mix_out.throughput = lerp(metal_bsdf_out.throughput, metal_bsdf_tf_out.throughput, params.thin_film_weight);
+            BSDF dielectric_reflection_tf_out = BSDF_ctor(0.0F.xxx,1.0F.xxx, 0.0, 0.0);
+            mx39_dielectric_tf_bsdf_indirect(V, 1.000000, params.specular_color, modulated_eta_s_out, main_roughness_out, thin_film_thickness_nm_out, params.thin_film_ior, params.geometry_normal, geom_tangent, 0, 0, dielectric_reflection_tf_out);
+            BSDF dielectric_reflection_out = BSDF_ctor(0.0F.xxx,1.0F.xxx, 0.0, 0.0);
+            mx39_dielectric_tf_bsdf_indirect(V, 1.000000, params.specular_color, modulated_eta_s_out, main_roughness_out, 0.000000, 1.500000, params.geometry_normal, geom_tangent, 0, 0, dielectric_reflection_out);
+            BSDF dielectric_reflection_tf_mix_out = BSDF_ctor(0.0F.xxx,1.0F.xxx, 0.0, 0.0);
+            dielectric_reflection_tf_mix_out.response = lerp(dielectric_reflection_out.response, dielectric_reflection_tf_out.response, params.thin_film_weight);
+            dielectric_reflection_tf_mix_out.throughput = lerp(dielectric_reflection_out.throughput, dielectric_reflection_tf_out.throughput, params.thin_film_weight);
+            BSDF dielectric_transmission_out = BSDF_ctor(0.0F.xxx,1.0F.xxx, 0.0, 0.0);
+            BSDF dielectric_volume_out = BSDF_ctor(0.0F.xxx,1.0F.xxx, 0.0, 0.0);
+            BSDF dielectric_volume_transmission_out = BSDF_ctor(0.0F.xxx,1.0F.xxx, 0.0, 0.0);
+            dielectric_volume_transmission_out.response = dielectric_transmission_out.response * dielectric_volume_out.throughput;
+            dielectric_volume_transmission_out.throughput = dielectric_transmission_out.throughput * dielectric_volume_out.throughput;
+            BSDF subsurface_thin_walled_reflection_bsdf_out = BSDF_ctor(0.0F.xxx,1.0F.xxx, 0.0, 0.0);
+            mx39_compensating_oren_nayar_diffuse_bsdf_indirect(V, 1.000000, subsurface_color_nonnegative_out, params.base_diffuse_roughness, params.geometry_normal, false, subsurface_thin_walled_reflection_bsdf_out);
+            float3 subsurface_thin_walled_reflection_out_in2_clamped = clamp(subsurface_thin_walled_brdf_factor_out, 0.0, 1.0);
+            BSDF subsurface_thin_walled_reflection_out = BSDF_ctor(0.0F.xxx,1.0F.xxx, 0.0, 0.0);
+            subsurface_thin_walled_reflection_out.response = subsurface_thin_walled_reflection_bsdf_out.response * subsurface_thin_walled_reflection_out_in2_clamped;
+            subsurface_thin_walled_reflection_out.throughput = subsurface_thin_walled_reflection_bsdf_out.throughput * subsurface_thin_walled_reflection_out_in2_clamped;
+            BSDF subsurface_thin_walled_transmission_bsdf_out = BSDF_ctor(0.0F.xxx,1.0F.xxx, 0.0, 0.0);
+            mx_translucent_bsdf_indirect(V, 1.000000, subsurface_color_nonnegative_out, params.geometry_normal, subsurface_thin_walled_transmission_bsdf_out);
+            float3 subsurface_thin_walled_transmission_out_in2_clamped = clamp(subsurface_thin_walled_btdf_factor_out, 0.0, 1.0);
+            BSDF subsurface_thin_walled_transmission_out = BSDF_ctor(0.0F.xxx,1.0F.xxx, 0.0, 0.0);
+            subsurface_thin_walled_transmission_out.response = subsurface_thin_walled_transmission_bsdf_out.response * subsurface_thin_walled_transmission_out_in2_clamped;
+            subsurface_thin_walled_transmission_out.throughput = subsurface_thin_walled_transmission_bsdf_out.throughput * subsurface_thin_walled_transmission_out_in2_clamped;
+            BSDF subsurface_thin_walled_out = BSDF_ctor(0.0F.xxx,1.0F.xxx, 0.0, 0.0);
+            subsurface_thin_walled_out.response = lerp(subsurface_thin_walled_transmission_out.response, subsurface_thin_walled_reflection_out.response, 0.500000);
+            subsurface_thin_walled_out.throughput = lerp(subsurface_thin_walled_transmission_out.throughput, subsurface_thin_walled_reflection_out.throughput, 0.500000);
+            BSDF subsurface_bsdf_out = BSDF_ctor(0.0F.xxx,1.0F.xxx, 0.0, 0.0);
+            mx_subsurface_bsdf_indirect(V, 1.000000, subsurface_color_nonnegative_out, subsurface_radius_scaled_out, params.subsurface_scatter_anisotropy, params.geometry_normal, subsurface_bsdf_out);
+            BSDF selected_subsurface_out = BSDF_ctor(0.0F.xxx,1.0F.xxx, 0.0, 0.0);
+            selected_subsurface_out.response = lerp(subsurface_bsdf_out.response, subsurface_thin_walled_out.response, subsurface_selector_out);
+            selected_subsurface_out.throughput = lerp(subsurface_bsdf_out.throughput, subsurface_thin_walled_out.throughput, subsurface_selector_out);
+            BSDF diffuse_bsdf_out = BSDF_ctor(0.0F.xxx,1.0F.xxx, 0.0, 0.0);
+            mx39_compensating_oren_nayar_diffuse_bsdf_indirect(V, params.base_weight, base_color_nonnegative_out, params.base_diffuse_roughness, params.geometry_normal, true, diffuse_bsdf_out);
+            BSDF opaque_base_out = BSDF_ctor(0.0F.xxx,1.0F.xxx, 0.0, 0.0);
+            opaque_base_out.response = lerp(diffuse_bsdf_out.response, selected_subsurface_out.response, params.subsurface_weight);
+            opaque_base_out.throughput = lerp(diffuse_bsdf_out.throughput, selected_subsurface_out.throughput, params.subsurface_weight);
+            BSDF dielectric_substrate_out = BSDF_ctor(0.0F.xxx,1.0F.xxx, 0.0, 0.0);
+            dielectric_substrate_out.response = lerp(opaque_base_out.response, dielectric_volume_transmission_out.response, params.transmission_weight);
+            dielectric_substrate_out.throughput = lerp(opaque_base_out.throughput, dielectric_volume_transmission_out.throughput, params.transmission_weight);
+            BSDF dielectric_base_out = BSDF_ctor(0.0F.xxx,1.0F.xxx, 0.0, 0.0);
+            dielectric_base_out.response = dielectric_reflection_tf_mix_out.response + dielectric_substrate_out.response * dielectric_reflection_tf_mix_out.throughput;
+            dielectric_base_out.throughput = dielectric_reflection_tf_mix_out.throughput * dielectric_substrate_out.throughput;
+            BSDF base_substrate_out = BSDF_ctor(0.0F.xxx,1.0F.xxx, 0.0, 0.0);
+            base_substrate_out.response = lerp(dielectric_base_out.response, metal_bsdf_tf_mix_out.response, params.base_metalness);
+            base_substrate_out.throughput = lerp(dielectric_base_out.throughput, metal_bsdf_tf_mix_out.throughput, params.base_metalness);
+            float3 darkened_base_substrate_out_in2_clamped = clamp(modulated_base_darkening_out, 0.0, 1.0);
+            BSDF darkened_base_substrate_out = BSDF_ctor(0.0F.xxx,1.0F.xxx, 0.0, 0.0);
+            darkened_base_substrate_out.response = base_substrate_out.response * darkened_base_substrate_out_in2_clamped;
+            darkened_base_substrate_out.throughput = base_substrate_out.throughput * darkened_base_substrate_out_in2_clamped;
+            float3 coat_substrate_attenuated_out_in2_clamped = clamp(coat_attenuation_out, 0.0, 1.0);
+            BSDF coat_substrate_attenuated_out = BSDF_ctor(0.0F.xxx,1.0F.xxx, 0.0, 0.0);
+            coat_substrate_attenuated_out.response = darkened_base_substrate_out.response * coat_substrate_attenuated_out_in2_clamped;
+            coat_substrate_attenuated_out.throughput = darkened_base_substrate_out.throughput * coat_substrate_attenuated_out_in2_clamped;
+            BSDF coat_layer_out = BSDF_ctor(0.0F.xxx,1.0F.xxx, 0.0, 0.0);
+            coat_layer_out.response = coat_bsdf_out.response + coat_substrate_attenuated_out.response * coat_bsdf_out.throughput;
+            coat_layer_out.throughput = coat_bsdf_out.throughput * coat_substrate_attenuated_out.throughput;
+            BSDF fuzz_layer_out = BSDF_ctor(0.0F.xxx,1.0F.xxx, 0.0, 0.0);
+            fuzz_layer_out.response = fuzz_bsdf_out.response + coat_layer_out.response * fuzz_bsdf_out.throughput;
+            fuzz_layer_out.throughput = fuzz_bsdf_out.throughput * coat_layer_out.throughput;
+
+            shader_constructor_out.color += occlusion * fuzz_layer_out.response;
+        }
+
+        // Add surface emission
+        {
+            EDF uncoated_emission_edf_out = EDF(0.0, 0.0, 0.0);
+            mx_uniform_edf(params.geometry_normal, V, emission_weight_out, uncoated_emission_edf_out);
+            EDF coat_tinted_emission_edf_out = uncoated_emission_edf_out * params.coat_color;
+            EDF coated_emission_edf_out = EDF(0.0, 0.0, 0.0);
+            mx_generalized_schlick_edf(params.geometry_normal, V, one_minus_coat_F0_color_out, 0.0F.xxx, 5.000000, coat_tinted_emission_edf_out, coated_emission_edf_out);
+            // Omitted node 'uncoated_emission_edf'. Function already called in this scope.
+            EDF emission_edf_out = lerp(uncoated_emission_edf_out, coated_emission_edf_out, params.coat_weight);
+            shader_constructor_out.color += emission_edf_out;
+        }
+
+        // Calculate the BSDF transmission for viewing direction
+        {
+            BSDF fuzz_bsdf_out = BSDF_ctor(0.0F.xxx,1.0F.xxx, 0.0, 0.0);
+            BSDF coat_bsdf_out = BSDF_ctor(0.0F.xxx,1.0F.xxx, 0.0, 0.0);
+            mx39_dielectric_tf_bsdf_transmission(V, params.coat_weight, 1.0F.xxx, params.coat_ior, coat_roughness_vector_out, 0.000000, 1.500000, params.geometry_coat_normal, geom_coat_tangent, 0, 0, coat_bsdf_out);
+            BSDF metal_bsdf_tf_out = BSDF_ctor(0.0F.xxx,1.0F.xxx, 0.0, 0.0);
+            mx39_generalized_schlick_tf_82_bsdf_transmission(V, params.specular_weight, metal_reflectivity_out, metal_edgecolor_out, 1.0F.xxx, 5.000000, main_roughness_out, thin_film_thickness_nm_out, params.thin_film_ior, params.geometry_normal, geom_tangent, 0, 0, metal_bsdf_tf_out);
+            BSDF metal_bsdf_out = BSDF_ctor(0.0F.xxx,1.0F.xxx, 0.0, 0.0);
+            mx39_generalized_schlick_tf_82_bsdf_transmission(V, params.specular_weight, metal_reflectivity_out, metal_edgecolor_out, 1.0F.xxx, 5.000000, main_roughness_out, 0.000000, 1.500000, params.geometry_normal, geom_tangent, 0, 0, metal_bsdf_out);
+            BSDF metal_bsdf_tf_mix_out = BSDF_ctor(0.0F.xxx,1.0F.xxx, 0.0, 0.0);
+            metal_bsdf_tf_mix_out.response = lerp(metal_bsdf_out.response, metal_bsdf_tf_out.response, params.thin_film_weight);
+            metal_bsdf_tf_mix_out.throughput = lerp(metal_bsdf_out.throughput, metal_bsdf_tf_out.throughput, params.thin_film_weight);
+            BSDF dielectric_reflection_tf_out = BSDF_ctor(0.0F.xxx,1.0F.xxx, 0.0, 0.0);
+            mx39_dielectric_tf_bsdf_transmission(V, 1.000000, params.specular_color, modulated_eta_s_out, main_roughness_out, thin_film_thickness_nm_out, params.thin_film_ior, params.geometry_normal, geom_tangent, 0, 0, dielectric_reflection_tf_out);
+            BSDF dielectric_reflection_out = BSDF_ctor(0.0F.xxx,1.0F.xxx, 0.0, 0.0);
+            mx39_dielectric_tf_bsdf_transmission(V, 1.000000, params.specular_color, modulated_eta_s_out, main_roughness_out, 0.000000, 1.500000, params.geometry_normal, geom_tangent, 0, 0, dielectric_reflection_out);
+            BSDF dielectric_reflection_tf_mix_out = BSDF_ctor(0.0F.xxx,1.0F.xxx, 0.0, 0.0);
+            dielectric_reflection_tf_mix_out.response = lerp(dielectric_reflection_out.response, dielectric_reflection_tf_out.response, params.thin_film_weight);
+            dielectric_reflection_tf_mix_out.throughput = lerp(dielectric_reflection_out.throughput, dielectric_reflection_tf_out.throughput, params.thin_film_weight);
+            BSDF dielectric_transmission_out = BSDF_ctor(0.0F.xxx,1.0F.xxx, 0.0, 0.0);
+            mx39_dielectric_tf_bsdf_transmission(V, 1.000000, if_transmission_tint_out, modulated_eta_s_out, main_roughness_out, 0.000000, 1.500000, params.geometry_normal, geom_tangent, 0, 1, dielectric_transmission_out);
+            BSDF dielectric_volume_out = BSDF_ctor(0.0F.xxx,1.0F.xxx, 0.0, 0.0);
+            mx_anisotropic_vdf(if_volume_absorption_out, if_volume_scattering_out, params.transmission_scatter_anisotropy, dielectric_volume_out);
+            BSDF dielectric_volume_transmission_out = BSDF_ctor(0.0F.xxx,1.0F.xxx, 0.0, 0.0);
+            dielectric_volume_transmission_out.response = dielectric_transmission_out.response * dielectric_volume_out.throughput;
+            dielectric_volume_transmission_out.throughput = dielectric_transmission_out.throughput * dielectric_volume_out.throughput;
+            BSDF subsurface_thin_walled_reflection_bsdf_out = BSDF_ctor(0.0F.xxx,1.0F.xxx, 0.0, 0.0);
+            float3 subsurface_thin_walled_reflection_out_in2_clamped = clamp(subsurface_thin_walled_brdf_factor_out, 0.0, 1.0);
+            BSDF subsurface_thin_walled_reflection_out = BSDF_ctor(0.0F.xxx,1.0F.xxx, 0.0, 0.0);
+            subsurface_thin_walled_reflection_out.response = subsurface_thin_walled_reflection_bsdf_out.response * subsurface_thin_walled_reflection_out_in2_clamped;
+            subsurface_thin_walled_reflection_out.throughput = subsurface_thin_walled_reflection_bsdf_out.throughput * subsurface_thin_walled_reflection_out_in2_clamped;
+            BSDF subsurface_thin_walled_transmission_bsdf_out = BSDF_ctor(0.0F.xxx,1.0F.xxx, 0.0, 0.0);
+            float3 subsurface_thin_walled_transmission_out_in2_clamped = clamp(subsurface_thin_walled_btdf_factor_out, 0.0, 1.0);
+            BSDF subsurface_thin_walled_transmission_out = BSDF_ctor(0.0F.xxx,1.0F.xxx, 0.0, 0.0);
+            subsurface_thin_walled_transmission_out.response = subsurface_thin_walled_transmission_bsdf_out.response * subsurface_thin_walled_transmission_out_in2_clamped;
+            subsurface_thin_walled_transmission_out.throughput = subsurface_thin_walled_transmission_bsdf_out.throughput * subsurface_thin_walled_transmission_out_in2_clamped;
+            BSDF subsurface_thin_walled_out = BSDF_ctor(0.0F.xxx,1.0F.xxx, 0.0, 0.0);
+            subsurface_thin_walled_out.response = lerp(subsurface_thin_walled_transmission_out.response, subsurface_thin_walled_reflection_out.response, 0.500000);
+            subsurface_thin_walled_out.throughput = lerp(subsurface_thin_walled_transmission_out.throughput, subsurface_thin_walled_reflection_out.throughput, 0.500000);
+            BSDF subsurface_bsdf_out = BSDF_ctor(0.0F.xxx,1.0F.xxx, 0.0, 0.0);
+            BSDF selected_subsurface_out = BSDF_ctor(0.0F.xxx,1.0F.xxx, 0.0, 0.0);
+            selected_subsurface_out.response = lerp(subsurface_bsdf_out.response, subsurface_thin_walled_out.response, subsurface_selector_out);
+            selected_subsurface_out.throughput = lerp(subsurface_bsdf_out.throughput, subsurface_thin_walled_out.throughput, subsurface_selector_out);
+            BSDF diffuse_bsdf_out = BSDF_ctor(0.0F.xxx,1.0F.xxx, 0.0, 0.0);
+            BSDF opaque_base_out = BSDF_ctor(0.0F.xxx,1.0F.xxx, 0.0, 0.0);
+            opaque_base_out.response = lerp(diffuse_bsdf_out.response, selected_subsurface_out.response, params.subsurface_weight);
+            opaque_base_out.throughput = lerp(diffuse_bsdf_out.throughput, selected_subsurface_out.throughput, params.subsurface_weight);
+            BSDF dielectric_substrate_out = BSDF_ctor(0.0F.xxx,1.0F.xxx, 0.0, 0.0);
+            dielectric_substrate_out.response = lerp(opaque_base_out.response, dielectric_volume_transmission_out.response, params.transmission_weight);
+            dielectric_substrate_out.throughput = lerp(opaque_base_out.throughput, dielectric_volume_transmission_out.throughput, params.transmission_weight);
+            BSDF dielectric_base_out = BSDF_ctor(0.0F.xxx,1.0F.xxx, 0.0, 0.0);
+            dielectric_base_out.response = dielectric_reflection_tf_mix_out.response + dielectric_substrate_out.response * dielectric_reflection_tf_mix_out.throughput;
+            dielectric_base_out.throughput = dielectric_reflection_tf_mix_out.throughput * dielectric_substrate_out.throughput;
+            BSDF base_substrate_out = BSDF_ctor(0.0F.xxx,1.0F.xxx, 0.0, 0.0);
+            base_substrate_out.response = lerp(dielectric_base_out.response, metal_bsdf_tf_mix_out.response, params.base_metalness);
+            base_substrate_out.throughput = lerp(dielectric_base_out.throughput, metal_bsdf_tf_mix_out.throughput, params.base_metalness);
+            float3 darkened_base_substrate_out_in2_clamped = clamp(modulated_base_darkening_out, 0.0, 1.0);
+            BSDF darkened_base_substrate_out = BSDF_ctor(0.0F.xxx,1.0F.xxx, 0.0, 0.0);
+            darkened_base_substrate_out.response = base_substrate_out.response * darkened_base_substrate_out_in2_clamped;
+            darkened_base_substrate_out.throughput = base_substrate_out.throughput * darkened_base_substrate_out_in2_clamped;
+            float3 coat_substrate_attenuated_out_in2_clamped = clamp(coat_attenuation_out, 0.0, 1.0);
+            BSDF coat_substrate_attenuated_out = BSDF_ctor(0.0F.xxx,1.0F.xxx, 0.0, 0.0);
+            coat_substrate_attenuated_out.response = darkened_base_substrate_out.response * coat_substrate_attenuated_out_in2_clamped;
+            coat_substrate_attenuated_out.throughput = darkened_base_substrate_out.throughput * coat_substrate_attenuated_out_in2_clamped;
+            BSDF coat_layer_out = BSDF_ctor(0.0F.xxx,1.0F.xxx, 0.0, 0.0);
+            coat_layer_out.response = coat_bsdf_out.response + coat_substrate_attenuated_out.response * coat_bsdf_out.throughput;
+            coat_layer_out.throughput = coat_bsdf_out.throughput * coat_substrate_attenuated_out.throughput;
+            BSDF fuzz_layer_out = BSDF_ctor(0.0F.xxx,1.0F.xxx, 0.0, 0.0);
+            fuzz_layer_out.response = fuzz_bsdf_out.response + coat_layer_out.response * fuzz_bsdf_out.throughput;
+            fuzz_layer_out.throughput = fuzz_bsdf_out.throughput * coat_layer_out.throughput;
+            shader_constructor_out.transparency += fuzz_layer_out.response;
+        }
+
+        // Compute and apply surface opacity
+        {
+            shader_constructor_out.color *= surfaceOpacity;
+            shader_constructor_out.transparency = lerp(1.0F.xxx, shader_constructor_out.transparency, surfaceOpacity);
+        }
+    }
+
+    mayaSurfaceShaderOutput result;
+
+    result.outColor = shader_constructor_out.color;
+    result.outGlowColor = 0.0F.xxx;
+    result.outMatteOpacity = -1.0e+06F.xxx;
+    result.outTransparency = shader_constructor_out.transparency;
+
+    return result;
+}
+]]></source>
+    </implementation>
+    <implementation render="OGSRenderer" language="Cg" lang_version="2.1">
+      <function_name val="NG_mx39_open_pbr_surface_surfaceshader" />
+      <source><![CDATA[
+mayaSurfaceShaderOutput NG_mx39_open_pbr_surface_surfaceshader(arnoldOpenPBRSurfaceParams params, float3 V, float3 P, float unused)
+{
+    // Unimplemented. Please make an official request if OpenPBR support in legacy OpenGL viewport is required.
+    mayaSurfaceShaderOutput result;
+
+    result.outColor = float3(0.0, 0.4, 0.0);
+    result.outGlowColor = float3(0.0, 0.0, 0.0);
+    result.outMatteOpacity = float3(-1.0e+06, -1.0e+06, -1.0e+06);
+    result.outTransparency = float3(0.0, 0.0, 0.0);
+
+    return result;
+
+}
+]]></source>
+    </implementation>
+  </implementation>
+</fragment>

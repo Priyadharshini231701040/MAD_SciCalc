@@ -1,0 +1,116 @@
+// ===========================================================================
+// Copyright 2024 Autodesk, Inc. All rights reserved.
+//
+// Use of this software is subject to the terms of the Autodesk license
+// agreement provided at the time of installation or download, or which
+// otherwise accompanies this software in either electronic or hard copy form.
+// ===========================================================================
+//
+//  AEtimeEditorClipTemplate
+//
+//  Description: 
+//  	Creates the attribute editor controls for the
+//  	timeEditorClip node.  
+//
+global proc int AEtimeEditorClipAssignAudioCB( string $fileAttribute,
+                                 string $filename,
+                                 string $fileType )
+{
+    setAttr $fileAttribute -type "string" $filename;
+    string $currentDir = `workspace -q -dir`;
+    retainWorkingDirectory ($currentDir);
+
+    return true;
+}
+
+global proc AEtimeEditorClipAudioFileBrowser( string $cmd )
+{
+    string  $workspace = `workspace -q -fn`;
+    setWorkingDirectory $workspace "audio" "audio";
+    fileBrowser ($cmd, (uiRes("m_AEtimeEditorClipTemplate.kOpen")), "audio", 0);
+}
+
+
+global proc AEtimeEditorClipChangeSoundfile ( string $filename )
+{
+    string $newValue = `textField -q -fileName audioNameField`;
+	setAttr -type "string" $filename $newValue;
+}
+
+
+
+global proc AEtimeEditorClipAudioFileNew ( string $fileAttribute )
+{
+    string $nodeName[];
+    tokenize ($fileAttribute, ".", $nodeName);
+
+    setUITemplate -pst attributeEditorTemplate;
+        columnLayout -adj true;
+			string $conFilename = `getAttr $fileAttribute`;
+            rowLayout -nc 3;
+                text -label (uiRes("m_AEtimeEditorClipTemplate.kFilename"))  filenameName;
+                textField  -fileName $conFilename audioNameField;
+                symbolButton -image "navButtonBrowse.png" browseSoundfiles;
+                setParent ..;
+        setParent ..;
+
+    setUITemplate -ppt;
+
+    AEtimeEditorClipAudioFileReplace( $fileAttribute );
+}
+
+
+global proc int AEtimeEditorClipAudioFileReplace ( string $fileAttribute )
+{
+    connectControl -fileName audioNameField $fileAttribute;
+
+    string $conFilename;
+    if ( catch( $conFilename = `getAttr $fileAttribute` ) ) {
+        string $warnMsg = (uiRes("m_AEtimeEditorClipTemplate.kCouldNotGetFilename"));
+        warning `format -s $fileAttribute $warnMsg`;
+        return false;
+    } 
+    string $command = "AEtimeEditorClipAssignAudioCB "+" "+$fileAttribute;
+    textField -e -cc ("AEtimeEditorClipChangeSoundfile " + $fileAttribute) audioNameField;
+    button -e -c ("AEtimeEditorClipAudioFileBrowser \"" + $command + "\"") browseSoundfiles;
+    return true;
+}
+
+global proc AEtimeEditorClipTemplate( string $nodeName ) 
+{
+	editorTemplate -beginScrollLayout;
+
+	// attributes from timeEditorClipBase
+	editorTemplate -addControl "clip";
+	editorTemplate -addControl "offset";	
+	editorTemplate -addControl "lastEvaluationTime";	
+
+	// attributes from timeEditorClip
+	editorTemplate -addControl "content";	
+	editorTemplate -addControl "track";
+	editorTemplate -addControl "clipWeight";	
+	editorTemplate -addControl "clipTrackMuted";	
+	editorTemplate -addControl "transitionTo";	
+	editorTemplate -addControl "animSource";	
+	editorTemplate -callCustom "AEtimeEditorClipAudioFileNew"
+							   "AEtimeEditorClipAudioFileReplace"
+							   "audioFile";
+	editorTemplate -addControl "layer";	
+	editorTemplate -addControl "ghost";	
+	editorTemplate -addControl "ghostRootDefault";	
+	editorTemplate -addControl "ghostRootCustom";	
+	editorTemplate -addControl "ghostColorCustom";	
+	editorTemplate -addControl "ghostColor";	
+	editorTemplate -addControl "ghostStepSize";	
+	editorTemplate -addControl "ghostCountPost";	
+	editorTemplate -addControl "ghostCountPre";	
+	editorTemplate -addControl "ghostPostColor";	
+	editorTemplate -addControl "ghostPreColor";	
+
+	// "Node Behavior" attributes from base class
+	AEdependNodeTemplate $nodeName;
+
+	editorTemplate -addExtraControls;
+
+	editorTemplate -endScrollLayout;
+}

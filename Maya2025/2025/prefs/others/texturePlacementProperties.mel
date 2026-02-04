@@ -1,0 +1,49 @@
+// ===========================================================================
+// Copyright 2024 Autodesk, Inc. All rights reserved.
+//
+// Use of this software is subject to the terms of the Autodesk license
+// agreement provided at the time of installation or download, or which
+// otherwise accompanies this software in either electronic or hard copy form.
+// ===========================================================================
+//
+//  Description:
+//
+//  Input Arguments:
+//      None.
+//
+//  Return Value:
+//      None.
+//
+
+global proc texturePlacementProperties()
+{
+	string $parent = `toolPropertyWindow -q -location`;
+
+	setUITemplate -pushTemplate OptionsTemplate;
+	setParent $parent;
+
+    // For a tool named "xxx", the script "xxxProperties.mel" is
+    // required to create a layout named "xxx" as its top-level
+    // layout.
+
+	columnLayout texturePlacement;
+		frameLayout -collapsable true -collapse false
+			-label (uiRes("m_texturePlacementProperties.kTexturePlacementSettings")) texturePlacementFrame;
+			columnLayout texturePlacementOptions;
+				$parent = `setParent -query`;
+
+				separator -style "none";
+
+    			radioButtonGrp -nrb 2
+       				-label (uiRes("m_texturePlacementProperties.kModifyTexture"))
+       		 		-label1 (uiRes("m_texturePlacementProperties.kSurfacePlacement"))
+		        	-label2 (uiRes("m_texturePlacementProperties.kLabelMapping"))
+					texturePlacementModify;
+
+			setParent ..;
+		setParent ..;
+	setParent ..;
+
+	setUITemplate -popTemplate;
+
+}

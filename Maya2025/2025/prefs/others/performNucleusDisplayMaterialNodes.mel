@@ -1,0 +1,26 @@
+// ===========================================================================
+// Copyright 2024 Autodesk, Inc. All rights reserved.
+//
+// Use of this software is subject to the terms of the Autodesk license
+// agreement provided at the time of installation or download, or which
+// otherwise accompanies this software in either electronic or hard copy form.
+// ===========================================================================
+//
+//	Description:
+//		Toggles the display of material nodes in the AE.
+//
+global proc performNucleusDisplayMaterialNodes()
+{
+	optionVar -intValue nucleusShowMaterialNodes (!`optionVar -query nucleusShowMaterialNodes`);
+	global string $gAEFocusNode;
+	if( $gAEFocusNode != "" ){
+		updateAE $gAEFocusNode;
+	}
+	global string $gNClothDisplayMenu;
+	if( $gNClothDisplayMenu != "" && `menu -exists $gNClothDisplayMenu` ){
+		string $oldParent = `setParent -menu -query`;
+		setParent -menu $gNClothDisplayMenu;
+		menuItem -edit -checkBox `optionVar -query nucleusShowMaterialNodes` materialNodesItem;
+		setParent -menu $oldParent;
+	}
+}

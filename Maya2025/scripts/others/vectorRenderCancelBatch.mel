@@ -1,0 +1,31 @@
+// ===========================================================================
+// Copyright 2024 Autodesk, Inc. All rights reserved.
+//
+// Use of this software is subject to the terms of the Autodesk license
+// agreement provided at the time of installation or download, or which
+// otherwise accompanies this software in either electronic or hard copy form.
+// ===========================================================================
+//
+//  Creation Date:  11 May 2005
+//
+//  Procedure Name:
+//		vectorRenderCancelBatch
+//
+//  Description:
+//		This script cancels(stops) the batch rendering for vectorRenderer.
+//
+//  Input Arguments:
+//		None
+//  Return Value:
+//		None
+//
+
+////////////////////////////////////////////////////////////////////////////////
+//
+////////////////////////////////////////////////////////////////////////////////
+global proc vectorRenderCancelBatch()
+{
+	// Cancel current batch render process.
+	string $batchCmd = "batchRender";
+	eval $batchCmd;
+}

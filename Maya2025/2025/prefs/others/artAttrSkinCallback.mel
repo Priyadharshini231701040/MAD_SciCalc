@@ -1,0 +1,904 @@
+// ===========================================================================
+// Copyright 2024 Autodesk, Inc. All rights reserved.
+//
+// Use of this software is subject to the terms of the Autodesk license
+// agreement provided at the time of installation or download, or which
+// otherwise accompanies this software in either electronic or hard copy form.
+// ===========================================================================
+//
+//
+//  Creation Date:  June 2000
+//
+//  Description:
+//      Option tool callbacks for Artisan Select Paint tool.
+//
+//
+//  Procedure Name:
+//         artSelectCallback 
+//
+//  Description:
+//      Initialize the option values.
+//
+//  Input Arguments:
+//
+//  Return Value:
+//      None.
+//
+// 
+global int $artSkinWeightSliderCallbackEnable = true;// Flag used to prevent reentrency when the weight slider value is adjusted
+
+global proc artSkinUpdateWeightFieldFromSelection(string $artCommand )
+{
+    // Update the Weight field value
+    // This procedure must be called whenever the paint mode is changed or
+    // when the selection change
+    string $currContext = `currentCtx`;
+    int $paintWeightMode = (eval($artCommand + " -q -skinPaintMode "+ $currContext) == 1);
+    if (!$paintWeightMode) {
+        global string $gAartSkinCurrentInfluence;
+        if ($gAartSkinCurrentInfluence != "" && size(`ls -sl -type float3`) > 0) {
+            string $skinCluster =`artSkinFindSkinClusterNode`;
+            if ($skinCluster != "") {
+                // We have a skinCluster node.
+                float $value;
+                string $cmd = "skinPercent -transform "+ $gAartSkinCurrentInfluence + " -q "+ $skinCluster;
+                if (!catchQuiet($value = `eval $cmd`)) {
+                    global int $artSkinWeightSliderCallbackEnable;
+                    $artSkinWeightSliderCallbackEnable = false;
+                    floatSliderGrp -e -value $value artAttrValueSlider;
+                    $artSkinWeightSliderCallbackEnable = true;
+                }
+            }
+        }
+    }
+}
+
+global proc artSkinSelectInfluenceForCluster(string $artCommand, string $influence, string $cluster)
+// 
+//    Description:
+//        Connect the message attribute from the $influence transform to the .ptt attribute of the
+//        skinCluster node. 
+//
+{
+
+    if(`optionMenuGrp -exists artAttrSkinWeightType`)
+    {
+        int $currWeightType = `optionMenuGrp -q -sl artAttrSkinWeightType`;
+        if(($currWeightType != 1) && ($influence != "blendWeight")) // 1 == paint skin weight, 2 == paint DQ blend weight
+        {
+            return;
+        }
+    }
+    
+    string $currContext = `currentCtx`;
+    int $paintWeightMode = (`artAttrSkinPaintCtx -q -skinPaintMode $currContext` == 1); 
+
+    string $activeSkinClusters[];
+
+    if ($cluster != "") $activeSkinClusters[0] = $cluster;
+    else $activeSkinClusters = artSkinFindSkinClusterNodes();
+
+    if (size($activeSkinClusters) > 0 && $influence == "") {
+        // Default to first influence if not specified.
+        string $influences[] = `skinCluster -q -inf $activeSkinClusters[0]`;
+        if (size($influences) > 0) {
+            $influence = $influences[0];
+        }
+    }
+
+    artAttrSkinSetInfluenceAsCurrent($influence);
+
+    // Update the scene and List selections
+    artSkinPaintInflChanged( $influence );
+    
+    // Get all the paintable nodes.
+    string $objAttrArray = eval($artCommand + " -q -objattrArrayNoMenu `currentCtx`");
+    string $paintClusters[] = stringToStringArray($objAttrArray, " ");
+
+    // Find the skin cluster connected to the influence node.
+    string $item;
+    for ($item in $paintClusters) {
+        string $itemElems[];
+        tokenize($item, ".", $itemElems);
+        if (size($itemElems) < 3 || $itemElems[2] != "paintWeights") {
+            continue;
+        }
+        
+        // We have the skinCluster node.
+        string $skinCluster = $itemElems[1];
+        if (!`objExists $skinCluster`) {
+            continue;
+        }
+
+        // Delete any existing connection to the .ptt attribute of the skinCluster.
+        string $connection;
+        string $connections[] = `listConnections $skinCluster`;
+        for ($connection in $connections) {
+            if ($connection != "") {
+                if (isConnected($connection + ".message", $skinCluster + ".ptt")) {
+                    disconnectAttr($connection + ".message", $skinCluster + ".ptt");
+                    if ($paintWeightMode) {
+                        hilite -u $connection;
+                    }
+                }
+            }
+        }
+
+        // Make a new connection if the skin cluster is active
+        if (stringArrayContains($skinCluster, $activeSkinClusters)) {
+            if ($influence == "blendWeight") {
+                connectAttr($skinCluster + ".message", $skinCluster + ".ptt");
+                eval($artCommand + " -e -pas \"" + $item + "\" `currentCtx`"); // Notify context
+            } else if ($influence != "") {
+                string $influences[] = `skinCluster -q -inf $skinCluster`;
+                if (stringArrayContains($influence, $influences)) {
+                    connectAttr($influence + ".message", $skinCluster + ".ptt");
+                    if ($paintWeightMode) hilite $influence;
+                    eval($artCommand + " -e -pas \"" + $item + "\" `currentCtx`"); // Notify context
+                }
+            }
+        }
+    }
+    
+    eval($artCommand + " -e -inf \"" + $influence + "\" `currentCtx`");
+    artSkinUpdateWeightFieldFromSelection( $artCommand );
+}
+
+global proc artSkinSelectInfluence(string $artCommand, string $influence)
+// 
+//    Description:
+//        Find the active skinCluster node influenced by $influence
+//        and connect the message attribute from the $influence
+//        transform to the .ptt attribute of the skinCluster node.
+//
+{
+    artSkinSelectInfluenceForCluster($artCommand, $influence, "");
+}
+
+global proc artSkinRevealSelected(string  $artCommand)
+//  Description:
+//      Called when the "reveal selected" button is pushed.
+//      If the user has an influence selected, this will display the
+//      influence in the influence list.
+{
+    global string $gAartSkinCurrentInfluence;
+    string $influence = $gAartSkinCurrentInfluence;
+    if ($influence == "") {
+        error -n (uiRes("m_artAttrSkinCallback.kRevealSelectedNoInfluenceSelected"));
+        return;
+    }
+
+    if (!`exists artAttrShowSkinClusterForInfluence`) source "artAttrSkinJointMenu";
+    if (artAttrShowSkinClusterForInfluence($influence)) {
+        global string $gArtSkinInfluencesList;
+        treeView -e -showItem $influence $gArtSkinInfluencesList;
+    }
+}
+
+global proc artSkinSelectVerticesForInfluence(string  $infl,int $add,int $remove)
+{
+    string $skinCluster = `artSkinFindSkinClusterNode`;
+    if ($skinCluster != "") {
+        string $cmd = "skinCluster -e ";
+
+        $cmd += "-selectInfluenceVerts ";
+        $cmd += $infl;
+        $cmd += " ";
+        if($add)
+            $cmd += "-ats ";
+        else if($remove)
+            $cmd += "-rfs ";
+
+        $cmd +=  $skinCluster;
+        evalEcho($cmd);
+    }
+}
+
+global proc artSkinSelectVertices(string  $artCommand,int $add,int $remove)
+//
+//  Description:
+//      Called when the "select vertices" button is pushed.
+//      This will select the vertices being influenced by the joint the user is
+//      currently painting.
+{
+
+    global string $gArtSkinInfluencesList;
+
+    string $curList[] = `treeView -q -si $gArtSkinInfluencesList`;
+
+    if(size($curList)<=0) 
+    {
+        error -n (uiRes("m_artAttrSkinCallback.kNoInfluenceSelected"));
+        return;
+    }
+
+    string $skinCluster = `artSkinFindSkinClusterNode`;
+    if ($skinCluster != "") {
+        string $cmd = "skinCluster -e ";
+        for($sel in $curList)
+        {
+            $cmd += "-selectInfluenceVerts ";
+            $cmd += $sel;
+            $cmd += " ";
+        }
+
+        if($add)
+            $cmd += "-ats ";
+        else if($remove)
+            $cmd += "-rfs ";
+
+        $cmd +=  $skinCluster;
+        evalEcho($cmd);
+    }
+}
+
+global proc artAttrSkinNormalizeModeCallback(string $artCommand)
+{
+    int $currNormalizationMode = `optionMenuGrp -q -sl artAttrSkinNormalizationMode`;
+    string $skinCluster = `artSkinFindSkinClusterNode`;
+    if ($skinCluster == "") {
+        return;
+    }
+
+    int $forceNormalize = 0;
+    string $yesStr = (uiRes("m_artAttrSkinCallback.kArtAttrSkinNormalizeWeightsConfirmYes")) ;
+    string $noStr = (uiRes("m_artAttrSkinCallback.kArtAttrSkinNormalizeWeightsConfirmNo"));
+    if(`confirmDialog -title (uiRes("m_artAttrSkinCallback.kArtAttrSkinNormalizeWeightsConfirmTitle")) 
+                  -message (uiRes("m_artAttrSkinCallback.kArtAttrSkinNormalizeWeightsConfirm"))
+                  -button  $yesStr
+                  -button  $noStr -defaultButton $yesStr
+                  -cancelButton $noStr -dismissString $noStr` == $yesStr)
+    {
+        $forceNormalize = 1;
+    }
+
+    string $plug = $skinCluster + ".nw";
+    if($currNormalizationMode == 1) {   //Normalization Off
+        setAttr $plug 0;
+    }
+    else if($currNormalizationMode == 2) {   //Interactive normalization
+        setAttr $plug 1;
+    }
+    else {  //post normalization
+        setAttr $plug 2;
+    }
+
+    if($forceNormalize)
+    {
+        string $cmd = "skinCluster -e -fnw ";
+        $cmd += $skinCluster;
+        evalEcho($cmd);
+    }
+}
+
+global proc artAttrSkinWeightTypeCallback(string $artCommand)
+{
+    int $exists = `optionMenuGrp -exists artAttrSkinWeightType`;
+    if (!$exists)
+        return;
+
+    int $currWeightType = `optionMenuGrp -q -sl artAttrSkinWeightType`;
+    global string $gArtSkinInfluencesList;
+    if($currWeightType == 1) 
+    {
+        string $selectedInfs[] = `treeView -q -si $gArtSkinInfluencesList`;
+        if(size($selectedInfs) > 0)
+        {
+            artSkinSelectInfluence($artCommand,$selectedInfs[0]);
+        }
+        else {
+            // Select first influence if none selected.
+            artSkinSelectInfluence($artCommand, "");
+        }
+        radioButtonGrp -e -enable true    artAttrSkinPaintModeRadioButton;
+    }
+    else if($currWeightType == 2) 
+    {
+        radioButtonGrp -e -enable false    artAttrSkinPaintModeRadioButton;
+
+        artSkinSelectInfluence($artCommand,"blendWeight");
+    }
+}
+
+global proc artSkinInvertSelectionCallback(string $artCommand)
+//  Description:
+//      Called when the "Invert selection" button is pressed
+//
+{
+    global string $gArtSkinInfluencesList;
+
+    string $allInfs[] = `treeView -q -children "" $gArtSkinInfluencesList`;
+    for($inf in $allInfs) 
+    {
+        int $sel = (`treeView -q -itemSelected $inf $gArtSkinInfluencesList`)? 0 : 1;
+        treeView -e -si $inf $sel $gArtSkinInfluencesList;
+    }
+
+    artSkinSelectInfluence($artCommand,""); // By passing a "" influence as second parameter, all the selected influences will be soft selected (which makes sense here)
+}
+
+global proc artSkinLockRefreshUI(string $infl)
+{
+    if (`attributeQuery -n $infl -ex liw`) {
+        global string $gArtSkinInfluencesList;
+
+        // Make sure the corresponding item is visible ...
+        treeView -edit -buttonVisible $infl 1 1 $gArtSkinInfluencesList;
+
+        // ... and set the icon accordingly
+        int $lockValue = (`getAttr ($infl + ".liw")`)? 1 : 0;
+        string $icon = ($lockValue)? "Lock_ON.png" : "Lock_OFF_grey.png";
+        treeView -edit -image $infl 1 $icon $gArtSkinInfluencesList;
+    }
+}
+
+global proc artSkinLockInfPassedIn(string $infl, int $lockValue)
+{
+    if (`attributeQuery -n $infl -ex liw`) {
+        string $cmdString = ("setAttr " + $infl + ".liw ");
+        $cmdString += $lockValue;
+
+        evalEcho $cmdString;
+
+        artSkinLockRefreshUI($infl);
+    }
+}
+
+global proc artSkinLockInf(
+    string     $artCommand , int $lockValue
+)
+//
+//  Description:
+//      Called when the lock influence button is pushed.
+//      It locks the selected influences. It also updates the lock 
+//        button in the list.
+{
+    string $skinCluster = `artSkinFindSkinClusterNode`;
+    if ($skinCluster != "") {
+        global string $gArtSkinInfluencesList;
+        string $selectedInfs[] = `treeView -q -si $gArtSkinInfluencesList`;
+
+        for($selectedInf in $selectedInfs) {
+            if (`attributeQuery -n $selectedInf -ex liw`) {
+               artSkinLockInfPassedIn($selectedInf, $lockValue);
+            }
+            else {
+                // No lockWeight attribute - print an error message.
+                string $format = (uiRes("m_artAttrSkinCallback.kNoLockWeights"));
+                string $errMsg = `format -stringArg $selectedInf $format`;
+                error -n $errMsg;
+            }
+        }
+    }
+}
+
+global proc artSkinInvLockInf(
+    string $artCommand,
+    int    $lockValue
+)
+//
+//  Description:
+//      Called when the lock influence button is pushed.
+//      It locks/unlock the inverse selected influences 
+//      and updates the list buttons accordingly.
+{
+
+    global string $gArtSkinInfluencesList;
+    
+    string $skinCluster = `artSkinFindSkinClusterNode`;
+    if ($skinCluster == "")
+        return;
+
+    string $all[] = `treeView -q -children "" $gArtSkinInfluencesList`;
+    string $sel[] = `treeView -q -si $gArtSkinInfluencesList`;
+    string $inv[] = stringArrayRemove($sel, $all);
+    for($item in $inv)
+    {
+        if (`attributeQuery -n $item -ex liw`) {
+            artSkinLockInfPassedIn($item, $lockValue);
+        }
+        else
+        {
+                // No lockWeight attribute - print an error message.
+                string $format = ("^1s has no lockWeights attribute.");
+                string $errMsg = `format -stringArg $item $format`;
+                error -n $errMsg;
+        }
+    }
+}
+
+global proc artAttrMoveInfluence()
+{
+    string $influences[];
+    artSkinInflGetSelection( $influences, 1 );
+    if( size($influences) == 0 )
+        return;
+
+    string $clusters[] = `artSkinFindSkinClusterNodes`;
+    doMoveSkinInfluences( $clusters, $influences );
+}
+
+global proc artAttrHammerVerts()
+{
+    if (!`exists skinClusterListCopyOptionVars`) source "skinClusterList";
+    skinClusterListCopyOptionVars("paint", "hammer");
+    doHammerWeightsArgList 1 { /*filterSelected*/"1" };
+}
+
+global proc artAttrShowInfluences(string $artCommand)
+{
+    string $sel[] = `ls -sl`;
+    if (size($sel) > 0) {
+        string $skinClusters[] = findSkinClustersFromSelectedComponent($sel[0], "paint");
+        if (size($skinClusters) == 0) {
+            return;
+        }
+
+        string $skinCluster = $skinClusters[0];
+        string $transforms[] = `skinPercent -ignoreBelow 1e-6 -q -t $skinCluster`; 
+
+        string $currContext = `currentCtx`;
+        int $paintWeightMode = (eval($artCommand + " -q -skinPaintMode "+ $currContext) == 1);
+   
+        if (!$paintWeightMode) {
+            for($transform in $transforms) {
+                select -add $transform;
+            }
+        } else {
+            global string $gArtSkinInfluencesList;
+            for($transform in $transforms) {
+                treeView -e -selectItem $transform 1 $gArtSkinInfluencesList;
+            }
+        }
+    }
+    else {
+        error -n (uiRes("m_artAttrSkinCallback.kArtAttrSkinShowInfluenceNoSelection"));
+        return;
+    }
+}
+
+global proc artSkinSetSelectionValue( float $value,    int $intermediateChange, string     $artCommand, string    $currTool )
+// Caled when either the "value slider" value is changed 
+// This will assign the new weight value for the selected influence to the currently selected vertices
+// This function will only work if the following premisses are met
+// - Current mode is Select not Paint
+// - there is 1 and only one influence selected
+// - some vertices are selected
+// InterediateMove is used to indicate that the change 
+// should not be recorded on the undo stack as it is generated by a cursor drag
+// Undos are only preserved when this parameter is false (on slider release)
+{
+
+    global int $artSkinWeightSliderCallbackEnable = true;
+    
+    if( !$artSkinWeightSliderCallbackEnable)
+    {
+        return;
+    }
+
+    global int $artSkinSetSelectionValueIntermediateAllowed; 
+
+    if( $intermediateChange &&!$artSkinSetSelectionValueIntermediateAllowed )
+    {
+        // This condition prevents Intermediate calls to stack-up or to be executed after 
+        // the final change
+        return; 
+    }
+    $artSkinSetSelectionValueIntermediateAllowed = false;
+
+    string    $currContext = `currentCtx`;
+    int $paintWeightMode = (eval($artCommand + " -q -skinPaintMode "+ $currContext) == 1);
+    if (!$paintWeightMode) {
+        global string $gAartSkinCurrentInfluence;
+        if ($gAartSkinCurrentInfluence == "") {
+            // Nothing selected - print a warning message.
+            warning -n (uiRes("m_artAttrSkinCallback.kNoInfluence2"));
+            return;
+        }
+        
+        
+        
+        string $skinCluster = `artSkinFindSkinClusterNode`;
+        if ($skinCluster != "") {
+            string $lCmd =  "skinPercent -transformValue "+$gAartSkinCurrentInfluence +" "+ $value +" "+ $skinCluster;
+        
+            global int $artSkinSetSelectionValueUndoChunk = 0; // True if inside a manipulation chunk
+            
+            if( $intermediateChange )
+            {
+                int $undoState = `undoInfo -q -state`;
+
+                if( $undoState && !$artSkinSetSelectionValueUndoChunk )
+                {
+                    // First drag event. Openning an undo chunk that will contain the cursor drag sequence
+                    // If we undo, it is to the current state that we want to revert
+                    $artSkinSetSelectionValueUndoChunk = 1;
+                    undoInfo -openChunk;
+                    catchQuiet( eval( $lCmd ) );
+                }
+                else
+                {
+                    // During intermediate drag events Undos are suspended because useless 
+                    // they just waste a large amount of memory
+                    undoInfo -swf off;
+                    catchQuiet( eval( $lCmd ) );  
+                    undoInfo -swf $undoState;
+                }
+            }
+            else
+            { 
+                evalEcho( $lCmd );  
+                
+                if( $artSkinSetSelectionValueUndoChunk )
+                {
+                    undoInfo -closeChunk;
+                    $artSkinSetSelectionValueUndoChunk = 0;
+                }
+            }
+        }
+    }
+    else if( !$intermediateChange )
+    {
+        // Invoque the default callback
+        string $lCmd = $artCommand + " -e -value " + $value+" `currentCtx`";
+        
+        eval $lCmd;
+
+    }
+}
+
+global int $artSkinSetSelectionValueIntermediateAllowed = 0; 
+
+global proc artSkinSetSelectionValueIntermediate( float $value,    string     $artCommand, string    $currTool )
+{
+    // This function queue a call to artSkinSetSelectionValue to be executed on idle
+    // It must be invoqued when the weight slider is moved in order to provide feedback in the viewer
+    // Calls are queued to be executed on idle to prevent from jamming Maya
+    global int $artSkinSetSelectionValueIntermediateAllowed; 
+
+    // Only queue a call if there is no calls already queued
+    if( !$artSkinSetSelectionValueIntermediateAllowed )
+    {
+        $artSkinSetSelectionValueIntermediateAllowed = 1;
+
+        string $cmd = ("artSkinSetSelectionValue( " + $value + ", true, \"" + $artCommand + "\", \"" + $currTool + "\")" );
+        evalDeferred($cmd);
+    }
+
+}
+
+global proc artAttrSkinPaintSelectModeChange(int $paintSelectMode, string $artCommand )
+{
+    //paintSelectMode: 1 == add, 2 == remove, 3 == toggle
+    string $currContext = `currentCtx`;
+    artAttrSkinPaintCtx -e -paintSelectMode $paintSelectMode $currContext; 
+	artSkinPaintEnableDisable($artCommand);
+}
+
+global proc artAttrSkinSetPaintMode(int $paintMode)
+{
+    int $paintModeToUI[] = {2, 1, 3}; // Mapping from paint mode to UI radio buttons
+    radioButtonGrp -e -select $paintModeToUI[$paintMode] artAttrSkinPaintModeRadioButton;
+    artAttrSkinPaintModePaintSelect($paintMode, "artAttrSkinPaintCtx");
+}
+
+global proc artAttrSkinNextPaintMode()
+{
+    int $paintMode = `artAttrSkinPaintCtx -q -skinPaintMode (currentCtx())`;
+
+    int $paintModeNext[] = {2, 0, 1}; // Next paint mode
+    $paintMode = $paintModeNext[$paintMode];
+    artAttrSkinSetPaintMode($paintMode);
+    artAttrSkinPaintModePaintSelect($paintMode, "artAttrSkinPaintCtx");
+}
+
+global proc artAttrSkinPrevPaintMode()
+{
+    int $paintMode = `artAttrSkinPaintCtx -q -skinPaintMode (currentCtx())`;
+
+    int $paintModePrev[] = {1, 2, 0}; // Previous paint mode
+    $paintMode = $paintModePrev[$paintMode];
+    artAttrSkinSetPaintMode($paintMode);
+    artAttrSkinPaintModePaintSelect($paintMode, "artAttrSkinPaintCtx");
+}
+
+global proc setSelectModeOnObject(string $item, string $mask)
+//
+// Changes the selection/display state on this object to allow
+// selection of the specified selection mask type.
+{
+    string $selectCmd;
+
+    if (`selectMode -q -object`) {
+        hilite $item;
+        selectType -ocm -alc false;
+        $selectCmd = "selectType -ocm -" + $mask + " true;";
+    } else {
+        selectType -ocm -alc false;
+        $selectCmd = "selectType -" + $mask + " true;";
+        if (!`selectMode -q -preset`) {
+            $selectCmd = $selectCmd + "hilite " + $item + ";";
+        }
+    }
+    eval $selectCmd;
+}
+
+global proc artAttrSkinSelectGeometry(string $artCommand)
+{
+    global string $gLastPaintedGeomName;
+    if ($gLastPaintedGeomName != "" && `objExists $gLastPaintedGeomName`) {
+        select -r $gLastPaintedGeomName;
+    } else {
+        string $skinCluster = `artSkinFindSkinClusterNode`;
+        if ($skinCluster != "") {
+            string $geoms[] = `skinCluster -q -geometry $skinCluster`;
+            if (size($geoms) > 0) {
+                select -r $geoms[0];
+            }
+         }
+    }
+}
+
+global proc artAttrSkinPaintModePaintSelect(int $paintMode, string $artCommand)
+{
+    global string $gLastPaintedGeomName;
+    global string $gAartSkinCurrentInfluence;
+    global string $gArtSkinInfluencesList;
+    
+    // Callback invoked by the Paint/Select redio buttons
+    // This procedure forward the UI state to the artCommand
+    string $currContext = `currentCtx`;
+    artAttrSkinPaintCtx -e -skinPaintMode $paintMode $currContext; 
+    artAttrSkinPaintCtx -e -inf $gAartSkinCurrentInfluence $currContext; 
+
+    // Reveal selected causes other selected items to become unselected.
+    // so only do it if the user has only 1 item selected.
+    string $curList[] = `treeView -q -si $gArtSkinInfluencesList`;
+    if(size($curList) == 1) {
+        treeView -e -showItem $gAartSkinCurrentInfluence $gArtSkinInfluencesList; 
+    }
+
+	// $paintMode = 1 (Paint:radio=1), 0 (Select:radio=2), 2 (Paint Select:radio=3)
+    int $selectMode      = ($paintMode == 0);
+    int $paintWeightMode = ($paintMode == 1);
+    int $paintSelectMode = ($paintMode == 2);
+
+    radioButtonGrp -e -en1 $paintWeightMode -en2 $paintWeightMode artAttrOperRadioButton0;
+    radioButtonGrp -e -en1 $paintWeightMode -en2 $paintWeightMode artAttrOperRadioButton1;
+    radioButtonGrp -e -en $paintSelectMode artAttrSkinPaintSelectModeRadioButton;
+
+    int $enableValueControls = true;
+    if ($paintWeightMode) {
+        $enableValueControls = `radioButtonGrp -q -da2 artAttrOperRadioButton1`;
+
+        // Restore the slider value
+        string $cmd = ($artCommand + " -q -value " + $currContext);
+        floatSliderGrp -e -v `eval $cmd` artAttrValueSlider;
+        artAttrUpdatePaintValueSlider $artCommand "artAttrSkin";
+    } else {
+        string $skinCluster = `artSkinFindSkinClusterNode`;
+        if ($skinCluster != "") {
+            string $geoms[] = `skinCluster -q -geometry $skinCluster`;
+            if (size($geoms) > 0) {
+                $gLastPaintedGeomName = $geoms[0];
+            }
+        }
+
+        if($gLastPaintedGeomName != "") {
+            setSelectModeOnObject($gLastPaintedGeomName, "vertex");
+        }
+
+        if ($selectMode) {
+            artSkinUpdateSelectionStateAfterListRebuild;
+        }
+        artSkinUpdateWeightFieldFromSelection($artCommand);
+    }
+
+	artSkinPaintEnableDisable( $artCommand );
+    artAttrUpdateValueControls ( $enableValueControls );
+    artAttrSkinJointMenuRebuild( $artCommand );
+}
+
+global proc artSkinPaintEnableDisable( string $artCommand )
+//
+// Description:  
+// 		Brush settings 'Mode' and 'Paint Select' enable and
+// 		disable various tool options based on the state of
+// 		the radioButtonGrps.
+// 		
+{
+	// First, make sure the controls exist 
+	//
+	if( !`radioButtonGrp -q -exists artAttrSkinPaintModeRadioButton`
+	||	!`radioButtonGrp -q -exists artAttrSkinPaintSelectModeRadioButton`
+	||	!`radioButtonGrp -q -exists artAttrOperRadioButton0`
+	||	!`radioButtonGrp -q -exists artAttrOperRadioButton1`
+	||	!`optionMenuGrp  -q -exists artAttrSkinWeightType` )
+	{
+		return;
+	}
+
+	string $currTool = currentCtx();
+	int $paintSelectMode = (`radioButtonGrp -q -sl artAttrSkinPaintModeRadioButton` == 3);
+	int $paintWeightMode = (`radioButtonGrp -q -sl artAttrSkinPaintModeRadioButton` == 1);
+
+	string $cmd = $artCommand + " -q -paintSelectMode `currentCtx`";
+	int $which = eval( $cmd );
+
+    radioButtonGrp -e
+        -enable $paintSelectMode
+		-select $which
+		artAttrSkinPaintSelectModeRadioButton;
+
+	// Radio collections need specifc enabling of all buttons, not just
+	// each radioButtonGrp in the collections.
+	// 
+    radioButtonGrp -e 
+		-enable $paintWeightMode 
+		-en1 $paintWeightMode -en2 $paintWeightMode 
+		artAttrOperRadioButton0;
+
+    radioButtonGrp -e 
+		-enable $paintWeightMode
+		-en1 $paintWeightMode -en2 $paintWeightMode 
+		artAttrOperRadioButton1;
+
+	optionMenuGrp -e -enable $paintWeightMode artAttrSkinWeightType;
+}
+
+
+global proc artSkinPaintCallback(
+    string $artCommand,
+    string $currTool
+)
+//
+//    Description:
+//        Skin Weights Paint tool callbacks.
+//
+{
+    global string $gArtSkinInfluencesList;
+
+    // Define the common callbacks.    
+    artAttrCommonCallback( $artCommand, $currTool );
+
+    // Define the button callback.
+/*
+    button -e
+        -c ( "artSkinLockInf " + $artCommand + " 1")
+    artSkinLockInfButton;
+
+    button -e
+        -c ( "artSkinLockInf " + $artCommand + " 0")
+    artSkinUnlockInfButton;
+*/
+
+    symbolButton -e
+        -c ( "artSkinInvertSelectionCallback " + $artCommand )
+    artSkinInvertSelection;
+    
+    symbolButton -e
+        -c ( "artSkinRevealSelected " + $artCommand )
+    artSkinRevealSelectedButton;
+
+    treeView -e -sc artSkinInflListChanging $gArtSkinInfluencesList;
+    treeView -e -scc ("artSkinInflListChanged "+$artCommand) $gArtSkinInfluencesList;
+
+    symbolButton -e 
+        -c "artAttrHammerVerts"
+    artAttrHammerButton;
+    
+    symbolButton -e 
+        -c "artAttrMoveInfluence"
+    artAttrMoveInfluenceButton;
+    
+    symbolButton -e 
+        -c "artAttrSkinWeightCopy"
+    artAttrSkinWeightCopyButton;
+    
+    symbolButton -e 
+        -c "artAttrSkinWeightPaste"
+    artAttrSkinWeightPasteButton;
+    
+    symbolButton -e
+        -c ("artAttrShowInfluences " + $artCommand)
+    artAttrShowInfluenceButton;
+
+    button -e -c ("artAttrSkinSelectGeometry " + $artCommand)
+    artSkinSelectGeometry;
+        
+    optionMenuGrp  -e -cc ("artAttrSkinNormalizeModeCallback " + $artCommand) artAttrSkinNormalizationMode;
+    
+    optionMenuGrp  -e -cc ("artAttrSkinWeightTypeCallback " + $artCommand) artAttrSkinWeightType;
+        
+    floatSliderGrp -e  
+            -dragCommand ("artSkinSetSelectionValueIntermediate #1 "+$artCommand+" "+ $currTool)
+            -changeCommand ("artSkinSetSelectionValue #1 false "+$artCommand+" "+ $currTool)
+        artAttrValueSlider;
+                
+    radioButtonGrp -e
+        -on1    ("artAttrSkinPaintModePaintSelect 1 "+$artCommand)
+        -on2    ("artAttrSkinPaintModePaintSelect 0 "+$artCommand)
+        -on3    ("artAttrSkinPaintModePaintSelect 2 "+$artCommand)
+		artAttrSkinPaintModeRadioButton;
+                
+    radioButtonGrp -e
+        -on1    ("artAttrSkinPaintSelectModeChange 1 "+$artCommand)
+        -on2    ("artAttrSkinPaintSelectModeChange 2 "+$artCommand)
+        -on3    ("artAttrSkinPaintSelectModeChange 3 "+$artCommand)
+		artAttrSkinPaintSelectModeRadioButton;
+
+}
+
+global proc artSkinInflCollapseCB(string $infl, int $state)
+{
+	string $optVarName = "artAttrSkinInflCollapsed";
+	if ($state == 0)
+	{
+		optionVar -stringValueAppend $optVarName $infl;
+	}
+	else
+	{
+		string $optVarItems[] = `optionVar -q $optVarName`;
+		int $nItems = size($optVarItems);
+		int $i = 0;
+		for ($i = 0; $i < $nItems; $i++)
+		{
+			if ($optVarItems[$i] == $infl)
+			{
+				optionVar -removeFromArray $optVarName $i;
+				break;
+			}
+		}
+	}
+}
+
+// =======================================================
+// Main Procedure.
+// =======================================================
+
+global proc artAttrSkinCallback(
+    string    $artCommand
+)
+{
+    source "artisanCallback.mel";
+    source "artAttrCallback.mel";
+
+    string $currContext = `currentCtx`;
+    string $currTool    = `contextInfo -c $currContext`;
+
+    // Basic Brush frameLayout.
+    artisanBrushCallback( $artCommand, $currTool );
+
+    // //////////////////////////////////////////// 
+    // Skin Paint Weight frameLayout callback.
+    artSkinPaintCallback( $artCommand, $currTool );
+
+    // Stroke frameLayout.
+    artisanStrokeCallback( $artCommand, $currTool );
+
+    // Stroke frameLayout.
+    artisanPressureCallback( $artCommand, $currTool );
+    
+    // Display frameLayout.
+    artisanDisplayCallback( $artCommand, $currTool );
+
+    // scriptJobs for updating the weight field and influences list selection
+    global int $artSkinSelectRefreshJob = 0;
+    if ($artSkinSelectRefreshJob == 0 || !`scriptJob -exists $artSkinSelectRefreshJob`) {
+        // Update the weight field and the influences list on selection change
+        string $cmd = "if (`currentCtx` == \"" + $currContext + "\") { artSkinInflSceneSelectionChanged; artSkinUpdateWeightFieldFromSelection " + $artCommand + "; }";
+        $artSkinSelectRefreshJob = `scriptJob -parent $currTool -e SelectionChanged $cmd`;
+        
+        // Update the weight field and the influences list on undo redo
+        // Notes:
+        //        1 - Never change the selection or the scene state during these events. This will creates inconsistencies 
+        //            at the undo level
+        //        2 - For the weight field updates we currently rely on Undo/Redo post events. This gives good results
+        //            If problem are encountered we could use an event that would monitor the active cluster weights change instead
+        //
+        scriptJob -parent $currTool -e Undo $cmd;
+        scriptJob -parent $currTool -e Redo $cmd;
+    }
+
+	artSkinPaintEnableDisable( $artCommand );
+}

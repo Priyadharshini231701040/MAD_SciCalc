@@ -1,0 +1,46 @@
+// ===========================================================================
+// Copyright 2024 Autodesk, Inc. All rights reserved.
+//
+// Use of this software is subject to the terms of the Autodesk license
+// agreement provided at the time of installation or download, or which
+// otherwise accompanies this software in either electronic or hard copy form.
+// ===========================================================================
+//
+//	Procedure Name:
+//	AEmathNodeTemplate
+//
+//	Description Name;
+//	Creates the attribute editor controls layout for a standard math node
+//
+//	Input Value:
+//	nodeName: the name of the node
+//	attributesLayoutName: the node's specific attributes layout name. 
+//		Typically "My Node Attributes""
+//	attributeList: the list of attributes for which to create a control
+//
+//	Output Value:
+//	None
+//
+
+global proc AEmathNodeTemplate( string $nodeName, string $attributesLayoutName, string $attributeList[])
+{
+
+	editorTemplate -beginScrollLayout;
+
+		if(size($attributeList) > 0)
+		{
+			editorTemplate -beginLayout $attributesLayoutName  -collapse 0;
+			for ($attributeName in $attributeList) 
+			{
+				editorTemplate -addControl $attributeName;
+			}
+			editorTemplate -endLayout;
+		}
+
+	// include/call base class/node attributes
+	AEdependNodeTemplate $nodeName;
+
+	editorTemplate -addExtraControls;
+	editorTemplate -endScrollLayout;
+}
+

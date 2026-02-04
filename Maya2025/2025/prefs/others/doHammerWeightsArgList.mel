@@ -1,0 +1,48 @@
+// ===========================================================================
+// Copyright 2024 Autodesk, Inc. All rights reserved.
+//
+// Use of this software is subject to the terms of the Autodesk license
+// agreement provided at the time of installation or download, or which
+// otherwise accompanies this software in either electronic or hard copy form.
+// ===========================================================================
+//
+//  Description:
+//      hammer skin weights
+//
+//  Input Arguments:
+//  $version: The version of this option box.  Used to know how to interpret the $args array.
+//      "1" : first verison of smooth weights
+//  
+//  $args
+//  Version 1
+//  [0]     $filter: use selected/unselected clusters in option box to filter the selection
+//
+//  Return Value:
+//      $string: The command string
+//
+global proc
+doHammerWeightsArgList(int $version, string $args[])
+{
+	// Parse user args
+	int $filterSelected = $args[0];
+
+	string $selected[] = `ls -sl`;
+	int $foundVertices = 0;
+
+	for ($sel in $selected) {
+		string $buffer[];
+		tokenize( $sel, ".vtx[", $buffer );
+		if(size($buffer) > 1) {
+			$foundVertices = 1;
+		} else {
+			select -deselect $sel;
+		}
+	}
+
+	if($foundVertices) {
+		string $filterArg = $filterSelected;
+		doSmoothSkinWeightsArgList 5 { "0", "5", "0", "2", "1", $filterArg };
+	} else {
+		error -n (uiRes("m_doHammerWeightsArgList.kSkinWeightHammerNoSelection"));
+	}
+}

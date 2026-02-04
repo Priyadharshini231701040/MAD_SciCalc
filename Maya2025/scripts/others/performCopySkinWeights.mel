@@ -1,0 +1,355 @@
+// ===========================================================================
+// Copyright 2024 Autodesk, Inc. All rights reserved.
+//
+// Use of this software is subject to the terms of the Autodesk license
+// agreement provided at the time of installation or download, or which
+// otherwise accompanies this software in either electronic or hard copy form.
+// ===========================================================================
+//
+//
+//  Creation Date:  September 16, 1999
+//
+//  Description:
+//      This script is the copy skin weight option box dialogs.
+//
+//  Input Arguments:
+//      None.
+//
+//  Return Value:
+//      None.
+//
+
+proc setOptionVars (int $forceFactorySettings)
+{
+	setSkinClusterOptionVars "copy" $forceFactorySettings;
+	optionVar -init $forceFactorySettings -category "Rigging.Skin.Copy Skin Weights"
+		-iv copySkinWeightsSurfaceAssociationOption 1
+		-iv copySkinWeightsInfluenceAssociationOption1 1
+		-iv copySkinWeightsInfluenceAssociationOption2 1
+		-iv copySkinWeightsInfluenceAssociationOption3 1
+		-iv copySkinWeightsNormalize 0
+		;
+}
+
+
+global proc copySkinWeightsSetOptionVarsFromUI(string $parent)
+//
+// Description:
+//		Set the OptionVars from the UI values.
+//
+{
+	setParent $parent;
+
+	int $i;
+	for ($i = 1; $i < 5; $i++) {
+		if (`radioButtonGrp -q -select ("copySkinWeightsSurfaceAssociationMenu"+$i)`) {
+			optionVar -iv copySkinWeightsSurfaceAssociationOption $i;
+			break;
+		}
+	}
+
+	optionVar
+		-iv copySkinWeightsInfluenceAssociationOption1
+			`optionMenuGrp -q -select copySkinWeightsInfluenceAssociationMenu1`
+		-iv copySkinWeightsInfluenceAssociationOption2
+			`optionMenuGrp -q -select copySkinWeightsInfluenceAssociationMenu2`
+		-iv copySkinWeightsInfluenceAssociationOption3
+			`optionMenuGrp -q -select copySkinWeightsInfluenceAssociationMenu3`;
+}
+
+
+//
+//  Procedure Name:
+//      copySkinWeightsSetup
+//
+//  Description:
+//		Update the state of the option box UI to reflect the option values.
+//
+//  Input Arguments:
+//      parent               - Top level parent layout of the option box UI.
+//                             Required so that UI object names can be 
+//                             successfully resolved.
+//
+//	forceFactorySettings     - Whether the option values should be set to
+//                             default values.
+//
+//  Return Value:
+//      None.
+//
+global proc copySkinWeightsSetup (string $parent, int $forceFactorySettings)
+{
+	// Retrieve the option settings
+	//
+	setOptionVars( $forceFactorySettings );
+
+	setParent $parent;
+	
+	// Set the state of the check box to that of the variable smoothCopyWeights
+	//
+	if (`radioButtonGrp -exists copySkinWeightsSurfaceAssociationMenu1`) 
+	{
+		int $value = `optionVar -q copySkinWeightsSurfaceAssociationOption`;
+		if( $value > 0) radioButtonGrp -e -select 1 ("copySkinWeightsSurfaceAssociationMenu" + $value);
+		optionMenuGrp -e -select `optionVar -q copySkinWeightsInfluenceAssociationOption1` copySkinWeightsInfluenceAssociationMenu1;
+		optionMenuGrp -e -select `optionVar -q copySkinWeightsInfluenceAssociationOption2` copySkinWeightsInfluenceAssociationMenu2;
+		optionMenuGrp -e -select `optionVar -q copySkinWeightsInfluenceAssociationOption3` copySkinWeightsInfluenceAssociationMenu3;
+	}
+
+
+	// normalize
+	if (`checkBoxGrp -exists copyNormalizeWidget`) {
+		int $objectNormalize = `optionVar -query copySkinWeightsNormalize`;
+		checkBoxGrp -edit -value1 $objectNormalize copyNormalizeWidget;
+	}
+
+	skinClusterListRefresh "copy" $forceFactorySettings;
+}
+
+//
+//  Procedure Name:
+//      copySkinWeightsCallback
+//
+//  Description:
+//		Update the option values with the current state of the option box UI.
+//
+//  Input Arguments:
+//      parent - Top level parent layout of the option box UI.  Required so
+//               that UI object names can be successfully resolved.
+//
+//	doIt       - Whether the command should execute.
+//
+//  Return Value:
+//      None.
+//
+global proc copySkinWeightsCallback (string $parent, int $doIt)
+{
+    setParent $parent;
+    
+	if (`radioButtonGrp -exists copySkinWeightsSurfaceAssociationMenu1`) {
+		copySkinWeightsSetOptionVarsFromUI($parent);
+	}
+
+	// normalize
+	if (`checkBoxGrp -exists copyNormalizeWidget`) {
+		int $normalizeIt = `checkBoxGrp -query -value1 copyNormalizeWidget`;
+		optionVar -intValue copySkinWeightsNormalize $normalizeIt;	
+	}
+
+	skinClusterListUpdateOptionVars "copy";
+
+	if ($doIt)
+	{	
+		performCopySkinWeights 0; 
+		addToRecentCommandQueue "performCopySkinWeights 0" "CopySkinWeights";
+	}
+}
+
+
+proc createInfluenceAssociationMenu( string $menuName, string $label, int $allowNone)
+{
+	optionMenuGrp
+		-label $label
+		-enable false
+		$menuName;
+
+	// Don't add a no-value case for the first menu		
+	if( $allowNone ) menuItem -label (uiRes("m_performCopySkinWeights.kNone"));
+	menuItem -label (uiRes("m_performCopySkinWeights.kClosestJoint"));
+	menuItem -label (uiRes("m_performCopySkinWeights.kClosestBone"));
+	menuItem -label (uiRes("m_performCopySkinWeights.kOneToOne"));
+	menuItem -label (uiRes("m_performCopySkinWeights.kLabel"));
+	menuItem -label (uiRes("m_performCopySkinWeights.kName"));
+
+	optionMenuGrp -e
+		-enable true
+		-select 1
+		-width 100
+		$menuName;
+}
+
+
+proc string copySkinWeightsWidgets(string $parent)
+{
+	setParent $parent;
+	
+	string $tabForm = `columnLayout -adjustableColumn true`;
+	
+	radioButtonGrp -numberOfRadioButtons 1
+		-label (uiRes("m_performCopySkinWeights.kSurfaceAssociation")) 
+		-label1 (uiRes("m_performCopySkinWeights.kClosestPoint")) 
+		-select 1
+		copySkinWeightsSurfaceAssociationMenu1;
+
+		radioButtonGrp -numberOfRadioButtons 1
+			-label1 (uiRes("m_performCopySkinWeights.kRayCast"))
+			-shareCollection copySkinWeightsSurfaceAssociationMenu1
+			copySkinWeightsSurfaceAssociationMenu2;
+		
+		radioButtonGrp -numberOfRadioButtons 1
+			-label1 (uiRes("m_performCopySkinWeights.kClosestComponent"))
+			-shareCollection copySkinWeightsSurfaceAssociationMenu1
+			copySkinWeightsSurfaceAssociationMenu3;
+			
+		radioButtonGrp -numberOfRadioButtons 1
+			-label1 (uiRes("m_performCopySkinWeights.kUVSpace"))
+			-shareCollection copySkinWeightsSurfaceAssociationMenu1
+			copySkinWeightsSurfaceAssociationMenu4;
+			
+	separator;
+
+	createInfluenceAssociationMenu( "copySkinWeightsInfluenceAssociationMenu1", (uiRes("m_performCopySkinWeights.kInfluenceAssociation1")), false);
+	createInfluenceAssociationMenu( "copySkinWeightsInfluenceAssociationMenu2", (uiRes("m_performCopySkinWeights.kInfluenceAssociation2")), true);
+	createInfluenceAssociationMenu( "copySkinWeightsInfluenceAssociationMenu3", (uiRes("m_performCopySkinWeights.kInfluenceAssociation3")), true);
+	
+	separator;	
+	
+	// Normalize
+	checkBoxGrp
+		-label ""
+		-label1 (uiRes("m_performCopySkinWeights.kNormalize")) 
+		-numberOfCheckBoxes 1
+		copyNormalizeWidget;
+
+	separator;
+
+	// Skin cluster selection controls
+	skinClusterList "copy";
+
+	return $tabForm;
+}
+
+global proc copySkinWeightsOptions ()
+{
+	string $commandName = "copySkinWeights";
+
+	// Build the option box "methods"
+	//
+	string $callback = ($commandName + "Callback");
+	string $setup = ($commandName + "Setup");
+
+	//	Get the option box.
+	//
+	//  The value returned is the name of the layout to be used as
+	//	the parent for the option box UI.
+	//
+	string $layout = getOptionBox();
+	setParent $layout;
+
+	setOptionBoxCommandName($commandName);
+
+	setUITemplate -pushTemplate DefaultTemplate;
+	waitCursor -state 1;
+	tabLayout -scr true -tv false;	// To get the scroll bars
+
+	string $parent = `columnLayout -adjustableColumn 1 -rowSpacing 3`;
+
+	copySkinWeightsWidgets $parent;
+
+	waitCursor -state 0;
+	setUITemplate -popTemplate;
+
+	//	'Apply' button.
+	//
+	string $applyBtn = getOptionBoxApplyBtn();
+	button -edit
+		-label (uiRes("m_performCopySkinWeights.kCopy")) 
+		-command ($callback + " " + $parent + " " + 1)
+		$applyBtn;
+
+	//	'Save' button.
+	//
+	string $saveBtn = getOptionBoxSaveBtn();
+	button -edit 
+		-command ($callback + " " + $parent + " " + 0 + "; hideOptionBox")
+		$saveBtn;
+
+	//	'Reset' button.
+	//
+	string $resetBtn = getOptionBoxResetBtn();
+	button -edit 
+		-command ($setup + " " + $parent + " " + 1)
+		$resetBtn;
+
+	//	Set the option box title.
+	//
+	setOptionBoxTitle (uiRes("m_performCopySkinWeights.kCopySkinWeightsOptions"));
+
+	//	Customize the 'Help' menu item text.
+	//
+	setOptionBoxHelpTag("CopySkinWeights");
+
+	//	Set the current values of the option box.
+	//
+	eval (($setup + " " + $parent + " " + 0));	
+	
+	//	Show the option box.
+	//
+	showOptionBox();
+}
+
+
+//
+//  Procedure Name:
+//      assembleCmd
+//
+//  Description:
+//		Construct the command that will apply the option box values.
+//
+//  Input Arguments:
+//      None.
+//
+//  Return Value:
+//      None.
+//
+proc string assembleCmd()
+{
+	setOptionVars(false);
+
+	string $args[];
+	int $version = 3;
+	$args[size($args)] = `optionVar -q copySkinWeightsSurfaceAssociationOption`;
+	$args[size($args)] = `optionVar -q copySkinWeightsInfluenceAssociationOption1`;
+	$args[size($args)] = `optionVar -q copySkinWeightsInfluenceAssociationOption2`;
+	$args[size($args)] = `optionVar -q copySkinWeightsInfluenceAssociationOption3`;
+	$args[size($args)] = `optionVar -q copySkinWeightsNormalize`;
+	$args[size($args)] = 1; // filterSelected
+
+	return assembleArgListCmd("doCopySkinWeightsArgList", $version, $args);
+}
+
+//
+//  Procedure Name:
+//      performCopySkinWeights
+//
+//  Description:
+//		Create a clip and add the animatable attributes from the 
+//      selected nodes.  This procedure will also show the option box
+//		window if necessary as well as construct the command string
+//		that will create a clip with the current option box values.
+//
+//  Input Arguments:
+//      0 - Execute the command.
+//      1 - Show the option box dialog.
+//      2 - Return the command.
+//
+//  Return Value:
+//      None.
+//
+global proc string performCopySkinWeights (int $action)
+{
+	string $cmd = "";
+	switch ($action) {
+	case 0: // Execute command
+		$cmd = `assembleCmd`;
+		eval($cmd);
+		break;
+	case 1: // Show option box
+		copySkinWeightsOptions;
+		break;
+	case 2: // Return command
+		$cmd = `assembleCmd`;
+		break;
+	}
+	return $cmd;
+}
+

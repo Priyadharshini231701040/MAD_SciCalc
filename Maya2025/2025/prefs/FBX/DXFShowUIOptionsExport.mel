@@ -1,0 +1,12 @@
+// ===========================================================================
+// Copyright 2024 Autodesk, Inc. All rights reserved.
+//
+// Use of this software is subject to the terms of the Autodesk license
+// agreement provided at the time of installation or download, or which
+// otherwise accompanies this software in either electronic or hard copy form.
+// ===========================================================================
+global proc int DXFShowUIOptionsExport( string $parent, string $action, string $settings, string $callback ) 
+{
+	FBXUIShowOptions -parent $parent -action $action -settings $settings -callback $callback -fileext dxf -import 0 -custom_PI 0;
+	return 1;
+}

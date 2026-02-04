@@ -1,0 +1,19 @@
+// ===========================================================================
+// Copyright 2024 Autodesk, Inc. All rights reserved.
+//
+// Use of this software is subject to the terms of the Autodesk license
+// agreement provided at the time of installation or download, or which
+// otherwise accompanies this software in either electronic or hard copy form.
+// ===========================================================================
+global proc string[] findSkinClustersFromSelectedComponent(string $component, string $filter)
+{
+	string $selElems[];
+	tokenize($component, ".", $selElems);
+	if (size($selElems) != 2) {
+		error -n (uiRes("m_findSkinClustersFromSelectedComponent.kArtAttrSkinNoVertsSelected"));
+		return {};
+	}
+
+	string $errorMsg = (uiRes("m_findSkinClustersFromSelectedComponent.kArtAttrSkinNoSkinClusterFound"));
+	return findRelatedSkinClusters($selElems[0], $filter, $errorMsg);
+}

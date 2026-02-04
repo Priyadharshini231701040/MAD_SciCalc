@@ -1,0 +1,24 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<templates>
+	<using package='maya'/>
+	<template name='NEaiFog'>
+		<attribute name='outColor' type='maya.float3'>
+			<label>Out Color</label>
+		</attribute>
+		<attribute name='color' type='maya.float3'>
+			<label>Color</label>
+		</attribute>
+		<attribute name='distance' type='maya.float'>
+			<label>Distance</label>
+		</attribute>
+		<attribute name='height' type='maya.float'>
+			<label>Height</label>
+		</attribute>
+	</template>
+	<view name='NEDefault' template='NEaiFog'>
+		<property name='outColor'/>
+		<property name='color'/>
+		<property name='distance'/>
+		<property name='height'/>
+	</view>
+</templates>

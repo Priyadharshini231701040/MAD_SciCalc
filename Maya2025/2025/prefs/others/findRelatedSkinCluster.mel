@@ -1,0 +1,85 @@
+// ===========================================================================
+// Copyright 2024 Autodesk, Inc. All rights reserved.
+//
+// Use of this software is subject to the terms of the Autodesk license
+// agreement provided at the time of installation or download, or which
+// otherwise accompanies this software in either electronic or hard copy form.
+// ===========================================================================
+//
+//
+//
+//
+/////////////////////////////////////////////////////////////////////////
+//
+//  Creation Date:  September, 1999
+//
+//<doc>
+//<name findRelatedSkinCluster>
+//
+//<synopsis>
+//		findRelatedSkinCluster (string $skinObj)
+//
+//<returns>
+//		None
+//
+//<description>
+//      Script for finding a skin cluster that deforms the specified skin.
+//
+//<examples>
+// // To find the skinCluster for a skin called "john", type:
+//
+// findRelatedSkinCluster("john");
+//
+//</doc>
+/////////////////////////////////////////////////////////////////////////
+//
+global proc string findRelatedSkinCluster(string $obj)
+{
+    // Get shortest unique path (to match output of skinCluster)
+	string $objects[] = `ls $obj`;
+    if (size($objects) != 1) {
+    	if (size($objects) < 1) {
+            error (uiRes("m_findRelatedSkinCluster.kObjectNotFound"));
+    	} else {
+            error (uiRes("m_findRelatedSkinCluster.kObjectNotUnique"));
+        }
+        return "";
+	}
+
+	string $skinShape;
+	string $hiddenShape;
+	string $skinObj = $objects[0];
+	string $cpTest[] = `ls -type controlPoint $skinObj`;
+	if (size($cpTest) != 0) {
+		$skinShape = $skinObj;
+	} else {
+		string $child;
+		string $children[] = `listRelatives -path $skinObj`;
+		for ($child in $children) {
+			$cpTest = `ls -type controlPoint $child`;
+			if (size($cpTest) == 0) continue;
+
+			int $intermediate = `getAttr ($child+".io")`;
+			if ($intermediate) continue;
+
+			int $visible = `getAttr ($child+".v")`;
+			if (!$visible) {
+				$hiddenShape = $child;
+				continue;
+			}
+
+			$skinShape = $child;
+			break;
+		}
+	}
+
+	if (size($skinShape) == 0 && size($hiddenShape) != 0) {
+		$skinShape = $hiddenShape;
+	}
+
+	string $clusters[];
+	if ($skinShape != "") {
+		$clusters = `skinClusterChain $skinShape`;
+	}
+	return (size($clusters) != 0 ? $clusters[0] : "");
+}

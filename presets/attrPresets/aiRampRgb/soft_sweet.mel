@@ -1,0 +1,18 @@
+// requires maya "2023";
+startAttrPreset( "aiRampRgb" );
+blendAttr "ramp[0].ramp_Position" 0.7354838848; 
+blendAttr "ramp[0].ramp_ColorR" 0.7748012543; 
+blendAttr "ramp[0].ramp_ColorG" 0.2188707888; 
+blendAttr "ramp[0].ramp_ColorB" 0.307490468; 
+blendAttr "ramp[0].ramp_Interp" 0; 
+blendAttr "ramp[1].ramp_Position" 0.345161289; 
+blendAttr "ramp[1].ramp_ColorR" 0.8506705165; 
+blendAttr "ramp[1].ramp_ColorG" 1.773583293; 
+blendAttr "ramp[1].ramp_ColorB" 0.8620148301; 
+blendAttr "ramp[1].ramp_Interp" 0; 
+blendAttr "ramp[2].ramp_Position" 0; 
+blendAttr "ramp[2].ramp_ColorR" 0.9775280952; 
+blendAttr "ramp[2].ramp_ColorG" 0.471609652; 
+blendAttr "ramp[2].ramp_ColorB" 0.2308315188; 
+blendAttr "ramp[2].ramp_Interp" 0; 
+endAttrPreset();

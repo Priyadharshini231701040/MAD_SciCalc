@@ -1,0 +1,162 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<templates>
+	<using package='maya'/>
+	<template name='NEaiOpenPBRSurface'>
+		<attribute name='outColor' type='maya.float3'>
+			<label>Out Color</label>
+		</attribute>
+		<attribute name='baseWeight' type='maya.float'>
+			<label>Base Weight</label>
+		</attribute>
+		<attribute name='baseColor' type='maya.float3'>
+			<label>Base Color</label>
+		</attribute>
+		<attribute name='baseDiffuseRoughness' type='maya.float'>
+			<label>Diffuse Roughness</label>
+		</attribute>
+		<attribute name='baseMetalness' type='maya.float'>
+			<label>Metalness</label>
+		</attribute>
+		<attribute name='specularWeight' type='maya.float'>
+			<label>Specular Weight</label>
+		</attribute>
+		<attribute name='specularColor' type='maya.float3'>
+			<label>Specular Color</label>
+		</attribute>
+		<attribute name='specularIOR' type='maya.float'>
+			<label>Specular IOR</label>
+		</attribute>
+		<attribute name='specularRoughness' type='maya.float'>
+			<label>Specular Roughness</label>
+		</attribute>
+		<attribute name='specularRoughnessAnisotropy' type='maya.float'>
+			<label>Specular Roughness Anisotropy</label>
+		</attribute>
+		<attribute name='geometryTangent' type='maya.float3'>
+			<label>Anisotropy Tangent</label>
+		</attribute>
+		<attribute name='transmissionWeight' type='maya.float'>
+			<label>Transmission Weight</label>
+		</attribute>
+		<attribute name='transmissionColor' type='maya.float3'>
+			<label>Transmission Color</label>
+		</attribute>
+		<attribute name='transmissionDepth' type='maya.float'>
+			<label>Transmission Depth</label>
+		</attribute>
+		<attribute name='transmissionScatter' type='maya.float3'>
+			<label>Transmission Scatter</label>
+		</attribute>
+		<attribute name='transmissionScatterAnisotropy' type='maya.float'>
+			<label>Transmission Scatter Anisotropy</label>
+		</attribute>
+		<attribute name='transmissionDispersionAbbeNumber' type='maya.float'>
+			<label>Transmission Dispersion Abbe Number</label>
+		</attribute>
+		<attribute name='transmissionDispersionScale' type='maya.float'>
+			<label>Transmission Dispersion Scale</label>
+		</attribute>
+		<attribute name='transmissionExtraRoughness' type='maya.float'>
+			<label>Transmission Extra Roughness</label>
+		</attribute>
+		<attribute name='subsurfaceWeight' type='maya.float'>
+			<label>Subsurface Weight</label>
+		</attribute>
+		<attribute name='subsurfaceColor' type='maya.float3'>
+			<label>Subsurface Color</label>
+		</attribute>
+		<attribute name='subsurfaceRadius' type='maya.float'>
+			<label>Subsurface Radius</label>
+		</attribute>
+		<attribute name='subsurfaceRadiusScale' type='maya.float3'>
+			<label>Subsurface Radius Scale</label>
+		</attribute>
+		<attribute name='coatWeight' type='maya.float'>
+			<label>Coat Weight</label>
+		</attribute>
+		<attribute name='coatColor' type='maya.float3'>
+			<label>Coat Color</label>
+		</attribute>
+		<attribute name='coatIOR' type='maya.float3'>
+			<label>Coat IOR</label>
+		</attribute>
+		<attribute name='coatRoughness' type='maya.float'>
+			<label>Coat Roughness</label>
+		</attribute>
+		<attribute name='coatDarkening' type='maya.float'>
+			<label>Coat Darkening</label>
+		</attribute>
+		<attribute name='geometryCoatTangent' type='maya.float'>
+			<label>Coat Anisotropy Tangent</label>
+		</attribute>
+		<attribute name='geometryCoatNormal' type='maya.float3'>
+			<label>Coat Normal</label>
+		</attribute>
+		<attribute name='emissionLuminance' type='maya.float'>
+			<label>Emission Luminance</label>
+		</attribute>
+		<attribute name='emissionColor' type='maya.float3'>
+			<label>Emission Color</label>
+		</attribute>
+		<attribute name='thinFilmThickness' type='maya.float'>
+			<label>Thin Film Thickness</label>
+		</attribute>
+		<attribute name='geometryOpacity' type='maya.float'>
+			<label>Opacity</label>
+		</attribute>
+		<attribute name='normalCamera' type='maya.float3'>
+			<label>Normal Camera</label>
+		</attribute>
+		<attribute name='fuzzWeight' type='maya.float'>
+			<label>Fuzz Weight</label>
+		</attribute>
+		<attribute name='fuzzColor' type='maya.float3'>
+			<label>Fuzz Color</label>
+		</attribute>
+		<attribute name='fuzzRoughness' type='maya.float'>
+			<label>Fuzz Roughness</label>
+		</attribute>
+	</template>
+	<view name='NEDefault' template='NEaiOpenPBRSurface'>
+		<property name='outColor'/>
+		<property name='baseWeight'/>
+		<property name='baseColor'/>
+		<property name='baseDiffuseRoughness'/>
+		<property name='baseMetalness'/>
+		<property name='specularWeight'/>
+		<property name='specularColor'/>
+		<property name='specularIOR'/>
+		<property name='specularRoughness'/>
+		<property name='specularRoughnessAnisotropy'/>
+		<property name='geometryTangent'/>
+		<property name='transmissionWeight'/>
+		<property name='transmissionColor'/>
+		<property name='transmissionScatter'/>
+		<property name='transmissionScatterAnisotropy'/>
+		<property name='transmissionDepth'/>
+		<property name='transmissionExtraRoughness'/>
+		<property name='transmissionDispersionAbbeNumber'/>
+		<property name='transmissionDispersionScale'/>
+		<property name='subsurfaceWeight'/>
+		<property name='subsurfaceColor'/>
+		<property name='subsurfaceRadius'/>
+		<property name='subsurfaceRadiusScale'/>
+		<property name='coatWeight'/>
+		<property name='coatColor'/>
+		<property name='coatIOR'/>
+		<property name='coatRoughness'/>
+		<property name='coatDarkening'/>
+		<property name='geometryCoatNormal'/>
+		<property name='geometryCoatTangent'/>
+		<property name='fuzzWeight'/>
+		<property name='fuzzColor'/>
+		<property name='fuzzRoughness'/>
+		<property name='emissionLuminance'/>
+		<property name='emissionColor'/>
+		<property name='geometryOpacity'/>
+		<property name='normalCamera'/>
+	</view>
+	<view name='NEDefaultSoloOutput' template='NEaiOpenPBRSurface'>
+			<property name='outColor'/>
+	</view>
+</templates>

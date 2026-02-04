@@ -1,0 +1,195 @@
+// ===========================================================================
+// Copyright 2024 Autodesk, Inc. All rights reserved.
+//
+// Use of this software is subject to the terms of the Autodesk license
+// agreement provided at the time of installation or download, or which
+// otherwise accompanies this software in either electronic or hard copy form.
+// ===========================================================================
+//
+//  Description:
+//      This script sets up the skinCluster Hammer Weights option box
+//
+proc setOptionVars(int $forceFactorySettings)
+{
+    setSkinClusterOptionVars "hammer" $forceFactorySettings;
+}
+
+//  Description:
+//      Update the state of the option box UI to reflect the option values.
+//
+//  Input Arguments:
+//      parent               - Top level parent layout of the option box UI.
+//                             Required so that UI object names can be 
+//                             successfully resolved.
+//
+//      forceFactorySettings - Whether the option values should be set to
+//                             default values.
+//
+global proc hammerWeightsSetup(string $parent, int $forceFactorySettings)
+{
+	setOptionVars($forceFactorySettings);
+
+	setParent $parent;
+	skinClusterListRefresh "hammer" $forceFactorySettings;
+}
+
+//  Description:
+//      Update the option values with the current state of the option box UI.
+//
+//  Input Arguments:
+//      parent - Top level parent layout of the option box UI.  Required so
+//               that UI object names can be successfully resolved.
+//
+//      doIt   - Whether the command should execute.
+//
+global proc hammerWeightsCallback(string $parent, int $doIt)
+{
+	setParent $parent;
+	skinClusterListUpdateOptionVars "hammer";
+	if ($doIt) {
+		performHammerWeights 0;
+		addToRecentCommandQueue "performHammerWeights 0" "HammerWeights";
+	}
+}
+
+
+global proc hammerWeightsOptions()
+{
+	// Name of the command for this option box 
+	//
+	string $commandName = "hammerWeights";
+
+	// Build the option box "methods"
+	//
+	string $callback = ($commandName + "Callback");
+	string $setup = ($commandName + "Setup");
+
+	//  STEP 1:  Get the option box.
+	//  ============================
+	//
+	//  The value returned is the name of the layout to be used as
+	//  the parent for the option box UI.
+	//
+	string $layout = getOptionBox();
+	setParent $layout;
+
+	//  STEP 2:  Activate the default UI template.
+	//  ==========================================
+	//
+	//  Activate the default UI template so that the layout of this 
+	//  option box is consistent with the layout of the rest of the 
+	//  application.
+	//
+	setUITemplate -pushTemplate DefaultTemplate;
+
+	//  STEP 3: Create option box contents.
+	//  ===================================
+	//  
+	//  This, of course, will vary from option box to option box.   
+	
+	//  Turn on the wait cursor.
+	//
+	waitCursor -state 1;
+	tabLayout -tabsVisible 0 -scrollable 1;
+	string $parent = `columnLayout -adjustableColumn 1 -rowSpacing 3`;
+
+    // Skin cluster selection controls
+    skinClusterList "hammer";
+
+	//  Turn off the wait cursor.
+	//
+	waitCursor -state 0;
+	
+	//  Step 4: Deactivate the default UI template.
+	//  ===========================================
+	//
+	setUITemplate -popTemplate;
+
+	//  Step 5: Customize the buttons.  
+	//  ==============================
+	//
+	//  Provide more descriptive labels for the buttons.  This is not 
+	//  necessary, but in some cases, for example, a button labelled 
+	//  'Create' may be more meaningful to the user than one labelled
+	//  'Apply'.
+	//
+	//  Disable those buttons that are not applicable to the option box.
+	//
+	//  Attach actions to those buttons that are applicable to the option
+	//  box.  Note that the 'Close' button has a default action attached 
+	//  to it that will hide the window.  If a a custom action is
+	//  attached to the 'Close' button then be sure to call the 'hide the
+	//  option box' procedure within the custom action so that the option
+	//  box is hidden properly.
+
+	//  'Apply' button.
+	//
+	button -edit -label (uiRes("m_performHammerWeights.kApplyLabel"))
+		-command ($callback + " " + $parent + " " + 1)
+		`getOptionBoxApplyBtn`;
+
+	//  'Save' button.
+	//
+	button -edit
+		-command ($callback + " " + $parent + " " + 0 + "; hideOptionBox")
+		`getOptionBoxSaveBtn`;
+
+	//  'Reset' button.
+	//
+	button -edit 
+		-command ($setup + " " + $parent + " " + 1)
+		`getOptionBoxResetBtn`;
+
+	//  Step 6: Set the option box title.
+	//  =================================
+	//
+	setOptionBoxTitle (uiRes("m_performHammerWeights.kTitle"));
+
+	//  Step 7: Customize the 'Help' menu item text.
+	//  ============================================
+	//
+	setOptionBoxHelpTag("MultipleSkinClusterOptions");
+
+	//  Step 8: Set the current values of the option box.
+	//  =================================================
+	//
+	eval(($setup + " " + $parent + " " + 0));
+
+	//  Step 9: Show the option box.
+	//  =============================
+	//
+	showOptionBox();
+}
+
+proc string assembleCmd()
+{
+	setOptionVars(false);
+
+	string $args[];
+	int $version = 1;
+	$args[size($args)] = 1; // filterSelected
+
+	return assembleArgListCmd("doHammerWeightsArgList", $version, $args);
+}
+
+global proc string performHammerWeights(int $action)
+// The action variable means
+//    0 - do the command
+//    1 - show the option box
+//    2 - return the command
+{
+	string $cmd = "";
+	switch ($action) {
+	case 0: // Execute command
+		$cmd = `assembleCmd`;
+		evalEcho($cmd);
+		break;
+	case 1: // Show option box
+		hammerWeightsOptions;
+		break;
+	case 2: // Return command
+		$cmd = `assembleCmd`;
+		break;
+	}
+	return $cmd;
+}

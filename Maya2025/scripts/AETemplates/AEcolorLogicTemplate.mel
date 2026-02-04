@@ -1,0 +1,54 @@
+// ===========================================================================
+// Copyright 2024 Autodesk, Inc. All rights reserved.
+//
+// Use of this software is subject to the terms of the Autodesk license
+// agreement provided at the time of installation or download, or which
+// otherwise accompanies this software in either electronic or hard copy form.
+// ===========================================================================
+global proc AEcolorLogicOperationNew(string $attr)
+{
+    columnLayout;
+
+    attrEnumOptionMenuGrp -l (uiRes("m_AEcolorLogicTemplate.kOperation"))
+        -enumeratedItem 0 "=="
+        -enumeratedItem 1 "!="
+        -enumeratedItem 2 "<"
+        -enumeratedItem 3 ">"
+        -enumeratedItem 4 "<="
+        -enumeratedItem 5 ">="
+        operation;
+
+    setParent ..;
+
+    AEcolorLogicOperationReplace($attr);
+}
+
+global proc AEcolorLogicOperationReplace(string $attr)
+{
+    attrEnumOptionMenuGrp -e -at $attr operation;
+}
+
+global proc AEcolorLogicTemplate(string $node)
+{
+    AEswatchDisplay $node;
+    editorTemplate -beginScrollLayout;
+    editorTemplate -beginNoOptimize;
+
+    editorTemplate -beginLayout (uiRes("m_AEcolorLogicTemplate.kInputs")) -collapse 0;
+    editorTemplate -label (uiRes("m_AEcolorLogicTemplate.kColorA")) -addControl "colorA";
+    editorTemplate -label (uiRes("m_AEcolorLogicTemplate.kColorB")) -addControl "colorB";
+    editorTemplate -addSeparator;
+    editorTemplate -ccu
+        "AEcolorLogicOperationNew"
+        "AEcolorLogicOperationReplace"
+        "operation";
+    editorTemplate -endLayout;
+
+    editorTemplate -addExtraControls;
+
+    editorTemplate -suppress "caching";
+    editorTemplate -suppress "nodeState";
+
+    editorTemplate -endNoOptimize;
+    editorTemplate -endScrollLayout;
+}

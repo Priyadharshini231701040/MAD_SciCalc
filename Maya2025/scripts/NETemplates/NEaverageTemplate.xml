@@ -1,0 +1,17 @@
+
+<?xml version='1.0' encoding='UTF-8'?>
+<templates>
+	<using package='maya'/>
+	<template name='NEaverage'>
+		<attribute name='input' type='maya.doubleLinear'>
+			<label>Input</label>
+		</attribute>
+		<attribute name='output' type='maya.doubleLinear'>
+			<label>Output</label>
+		</attribute>
+	</template>
+	<view name='NEDefault' template='NEaverage'>
+		<property name='input'/>
+		<property name='output'/>
+	</view>
+</templates>

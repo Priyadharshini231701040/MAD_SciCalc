@@ -1,0 +1,43 @@
+// ===========================================================================
+// Copyright 2024 Autodesk, Inc. All rights reserved.
+//
+// Use of this software is subject to the terms of the Autodesk license
+// agreement provided at the time of installation or download, or which
+// otherwise accompanies this software in either electronic or hard copy form.
+// ===========================================================================
+//
+//	Procedure Name:
+//	AEfourByFourMatrixTemplate
+//
+//	Description Name;
+//	Creates the attribute editor controls for the four by four matrix node
+//
+//	Input Value:
+//	nodeName
+//
+//	Output Value:
+//	None
+//
+
+global proc AEfourByFourMatrixTemplate(string $nodeName)
+{
+	AEmathNodeTemplate($nodeName, (uiRes("m_AEfourByFourMatrixTemplate.kFourByFourMatrix")), 
+	{
+		"in00", 
+		"in01",
+		"in02",
+		"in03",
+		"in10",
+		"in11",
+		"in12",
+		"in13",
+		"in20",
+		"in21",
+		"in22",
+		"in23",
+		"in30",
+		"in31",
+		"in32",
+		"in33"
+	});
+}

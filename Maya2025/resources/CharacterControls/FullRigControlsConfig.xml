@@ -1,0 +1,650 @@
+<?xml version="1.0" encoding="utf-8"?>
+<CharacterControlsConfig version="1.0">
+    <ResourcePath value="DefaultImages"/>
+    <View resource="FullBody">
+        <Anchor name="NavSpine"           x="125" y="135"/>
+        <Anchor name="NavNeck"            x="125" y=" 70"/>
+        <Anchor name="NavLeftHand"        x="220" y="205"/>
+        <Anchor name="NavRightHand"       x=" 29" y="205"/>
+        <Anchor name="NavLeftFoot"        x="179" y="360"/>
+        <Anchor name="NavRightFoot"       x=" 70" y="360"/>
+
+        <Anchor name="Hips"               x="125" y="170"/>
+        <Anchor name="LeftAnkle"          x="153" y="341"/>
+        <Anchor name="RightAnkle"         x=" 97" y="341"/>
+        <Anchor name="LeftWrist"          x="196" y="190"/>
+        <Anchor name="RightWrist"         x=" 54" y="190"/>
+        <Anchor name="LeftKnee"           x="151" y="260"/>
+        <Anchor name="RightKnee"          x=" 99" y="260"/>
+        <Anchor name="LeftElbow"          x="176" y="133"/>
+        <Anchor name="RightElbow"         x=" 74" y="133"/>
+        <Anchor name="Spine"              x="125" y=" 94"/>
+        <Anchor name="LeftShoulder"       x="145" y=" 90"/>
+        <Anchor name="LeftShoulderExtra"  x="163" y=" 90"/>
+        <Anchor name="RightShoulder"      x="105" y=" 90"/>
+        <Anchor name="RightShoulderExtra" x=" 87" y=" 90"/>
+        <Anchor name="Head"               x="125" y=" 36"/>
+        <Anchor name="LeftHand"           x="205" y="215"/>
+        <Anchor name="RightHand"          x=" 45" y="215"/>
+        <Anchor name="LeftFoot"           x="161" y="366"/>
+        <Anchor name="RightFoot"          x=" 89" y="366"/>
+        <Anchor name="LeftUpperLeg"       x="145" y="190"/>
+        <Anchor name="RightUpperLeg"      x="105" y="190"/>
+
+        <!-- With the exception of the ids in the below table, ids specified in tags must correspond 
+             to valid HIK node IDs. The mapping between UI elements and body parts will be determined
+             based on these Id's.
+
+             id    Meaning
+             ===========================================================================================
+             1000  Automatically mapped to the last spine for the character
+        -->
+
+        <Button anchor="Hips"       id="   1" layer="0" resource="Effector" resource_selected="Effector_sel" resource_active="EffectorActive" tooltip="Hips"/>
+        <Button anchor="Spine"      id="1000" layer="0" resource="Effector" resource_selected="Effector_sel" resource_active="EffectorActive" tooltip="Chest"/>
+        <Button anchor="Head"       id="  15" layer="0" resource="Effector" resource_selected="Effector_sel" resource_active="EffectorActive" tooltip="Head"/>
+        <Button anchor="LeftAnkle"  id="   4" layer="0" resource="Effector" resource_selected="Effector_sel" resource_active="EffectorActive" tooltip="Left Ankle"/>
+        <Button anchor="RightAnkle" id="   7" layer="0" resource="Effector" resource_selected="Effector_sel" resource_active="EffectorActive" tooltip="Right Ankle"/>
+        <Button anchor="LeftWrist"  id="  11" layer="0" resource="Effector" resource_selected="Effector_sel" resource_active="EffectorActive" tooltip="Left Wrist"/>
+        <Button anchor="RightWrist" id="  14" layer="0" resource="Effector" resource_selected="Effector_sel" resource_active="EffectorActive" tooltip="Right Wrist"/>
+
+        <Button anchor="LeftKnee"   id=" 3"   layer="0" resource="EffectorSmall" resource_selected="EffectorSmall_sel" resource_active="EffectorSmall_Active" tooltip="Left Knee"/>
+        <Button anchor="RightKnee"  id=" 6"   layer="0" resource="EffectorSmall" resource_selected="EffectorSmall_sel" resource_active="EffectorSmall_Active" tooltip="Right Knee"/>
+        <Button anchor="LeftElbow"  id="10"   layer="0" resource="EffectorSmall" resource_selected="EffectorSmall_sel" resource_active="EffectorSmall_Active" tooltip="Left Elbow"/>
+        <Button anchor="RightElbow" id="13"   layer="0" resource="EffectorSmall" resource_selected="EffectorSmall_sel" resource_active="EffectorSmall_Active" tooltip="Right Elbow"/>
+
+        <FK anchor1="LeftAnkle"          anchor2="LeftFoot"           id="  4" layer="4" tooltip="Left Foot"           />
+        <FK anchor1="LeftKnee"           anchor2="LeftAnkle"          id="  3" layer="4" tooltip="Left Leg"            />
+        <FK anchor1="LeftUpperLeg"       anchor2="LeftKnee"           id="  2" layer="4" tooltip="Left Upper Leg"      />
+        <FK anchor1="RightAnkle"         anchor2="RightFoot"          id="  7" layer="4" tooltip="Right Foot"          />
+        <FK anchor1="RightKnee"          anchor2="RightAnkle"         id="  6" layer="4" tooltip="Right Leg"           />
+        <FK anchor1="RightUpperLeg"      anchor2="RightKnee"          id="  5" layer="4" tooltip="Right Upper Leg"     />
+        <FK anchor1="LeftWrist"          anchor2="LeftHand"           id=" 11" layer="4" tooltip="Left Hand"           />
+        <FK anchor1="LeftElbow"          anchor2="LeftWrist"          id=" 10" layer="4" tooltip="Left Forearm"        />
+        <FK anchor1="LeftShoulder"       anchor2="LeftShoulderExtra"  id="170" layer="4" tooltip="Left Shoulder Extra" />
+        <FK anchor1="LeftShoulderExtra"  anchor2="LeftElbow"          id="  9" layer="4" tooltip="Left Arm"            />
+        <FK anchor1="RightWrist"         anchor2="RightHand"          id=" 14" layer="4" tooltip="Right Hand"          />
+        <FK anchor1="RightElbow"         anchor2="RightWrist"         id=" 13" layer="4" tooltip="Right Forearm"       />
+        <FK anchor1="RightShoulder"      anchor2="RightShoulderExtra" id="171" layer="4" tooltip="Right Shoulder Extra"/>
+        <FK anchor1="RightShoulderExtra" anchor2="RightElbow"         id=" 12" layer="4" tooltip="Right Arm"           />
+        <FK anchor1="Spine"              anchor2="LeftShoulder"       id=" 18" layer="4" tooltip="Left Shoulder"       />
+        <FK anchor1="Spine"              anchor2="RightShoulder"      id=" 19" layer="4" tooltip="Right Shoulder"      />
+
+        <Navigation anchor="NavSpine"     goto="1" layer="4" resource="GoToArrow" tooltip="To Spine View"     />
+        <Navigation anchor="NavNeck"      goto="2" layer="4" resource="GoToArrow" tooltip="To Neck View"      />
+        <Navigation anchor="NavLeftHand"  goto="3" layer="5" resource="GoToArrow" tooltip="To Left Hand View" />
+        <Navigation anchor="NavRightHand" goto="4" layer="5" resource="GoToArrow" tooltip="To Right Hand View"/>
+        <Navigation anchor="NavLeftFoot"  goto="5" layer="5" resource="GoToArrow" tooltip="To Left Foot View" />
+        <Navigation anchor="NavRightFoot" goto="6" layer="5" resource="GoToArrow" tooltip="To Right Foot View"/>
+    </View>
+
+    <View resource="Spine">
+        <Anchor name="Home"    x=" 40" y=" 40"/>
+        <Anchor name="Spine0"  x="125" y="366"/>
+        <Anchor name="Spine1"  x="125" y="331"/>
+        <Anchor name="Spine2"  x="125" y="296"/>
+        <Anchor name="Spine3"  x="125" y="261"/>
+        <Anchor name="Spine4"  x="125" y="226"/>
+        <Anchor name="Spine5"  x="125" y="191"/>
+        <Anchor name="Spine6"  x="125" y="156"/>
+        <Anchor name="Spine7"  x="125" y="121"/>
+        <Anchor name="Spine8"  x="125" y=" 86"/>
+        <Anchor name="Spine9"  x="125" y=" 51"/>
+        <Anchor name="Spine10" x="125" y=" 16"/>
+
+        <FK anchor1="Spine0" anchor2="Spine1"  id=" 8" layer="4" tooltip="Spine"  />
+        <FK anchor1="Spine1" anchor2="Spine2"  id="23" layer="4" tooltip="Spine 1"/>
+        <FK anchor1="Spine2" anchor2="Spine3"  id="24" layer="4" tooltip="Spine 2"/>
+        <FK anchor1="Spine3" anchor2="Spine4"  id="25" layer="4" tooltip="Spine 3"/>
+        <FK anchor1="Spine4" anchor2="Spine5"  id="26" layer="4" tooltip="Spine 4"/>
+        <FK anchor1="Spine5" anchor2="Spine6"  id="27" layer="4" tooltip="Spine 5"/>
+        <FK anchor1="Spine6" anchor2="Spine7"  id="28" layer="4" tooltip="Spine 6"/>
+        <FK anchor1="Spine7" anchor2="Spine8"  id="29" layer="4" tooltip="Spine 7"/>
+        <FK anchor1="Spine8" anchor2="Spine9"  id="30" layer="4" tooltip="Spine 8"/>
+        <FK anchor1="Spine9" anchor2="Spine10" id="31" layer="4" tooltip="Spine 9"/>
+
+        <Navigation anchor="Home" goto="0" layer="4" resource="ReturnToArrow" tooltip="To Full Body View"/>
+    </View>
+
+    <View resource="Neck">
+        <Anchor name="Home"   x=" 40" y=" 40"/>
+        <Anchor name="Neck0"  x="125" y="220"/>
+        <Anchor name="Neck1"  x="125" y="200"/>
+        <Anchor name="Neck2"  x="125" y="180"/>
+        <Anchor name="Neck3"  x="125" y="160"/>
+        <Anchor name="Neck4"  x="125" y="140"/>
+        <Anchor name="Neck5"  x="125" y="120"/>
+        <Anchor name="Neck6"  x="125" y="100"/>
+        <Anchor name="Neck7"  x="125" y=" 80"/>
+        <Anchor name="Neck8"  x="125" y=" 60"/>
+        <Anchor name="Neck9"  x="125" y=" 40"/>
+        <Anchor name="Neck10" x="125" y=" 20"/>
+
+        <FK anchor1="Neck0" anchor2="Neck1"  id="20" layer="4" tooltip="Neck"  />
+        <FK anchor1="Neck1" anchor2="Neck2"  id="32" layer="4" tooltip="Neck 1"/>
+        <FK anchor1="Neck2" anchor2="Neck3"  id="33" layer="4" tooltip="Neck 2"/>
+        <FK anchor1="Neck3" anchor2="Neck4"  id="34" layer="4" tooltip="Neck 3"/>
+        <FK anchor1="Neck4" anchor2="Neck5"  id="35" layer="4" tooltip="Neck 4"/>
+        <FK anchor1="Neck5" anchor2="Neck6"  id="36" layer="4" tooltip="Neck 5"/>
+        <FK anchor1="Neck6" anchor2="Neck7"  id="37" layer="4" tooltip="Neck 6"/>
+        <FK anchor1="Neck7" anchor2="Neck8"  id="38" layer="4" tooltip="Neck 7"/>
+        <FK anchor1="Neck8" anchor2="Neck9"  id="39" layer="4" tooltip="Neck 8"/>
+        <FK anchor1="Neck9" anchor2="Neck10" id="40" layer="4" tooltip="Neck 9"/>
+
+        <Navigation anchor="Home" goto="0" layer="4" resource="ReturnToArrow" tooltip="To Full Body View"/>
+    </View>
+
+    <View resource="LeftHand">
+        <Anchor name="navLeftHandBack"        x=" 26" y=" 26"/>
+        <Anchor name="navLeftHandToRightHand" x="210" y=" 40"/>
+
+        <Anchor name="ikLeftWrist"            x=" 50" y="364"/>
+        <Anchor name="expLeftWrist"           x=" 20" y="364"/>
+
+        <Anchor name="ikLeftHand"             x=" 59" y="332"/>
+        <Anchor name="expLeftHand"            x="123" y="266"/>
+
+        <Anchor name="leftFingerBase0"        x=" 59" y="332"/>
+        <Anchor name="leftFingerBase1"        x=" 72" y="296"/>
+
+        <Anchor name="inLeftThumb"            x="106" y="338"/>
+        <Anchor name="rootLeftThumb"          x="150" y="312"/>
+        <Anchor name="expLeftThumb2"          x="178" y="294"/>
+        <Anchor name="expLeftThumb3"          x="199" y="278"/>
+        <Anchor name="expLeftThumb4"          x="215" y="261"/>
+        <Anchor name="ikLeftThumb"            x="226" y="247"/>
+        <Anchor name="expLeftThumb"           x="226" y="217"/>
+
+        <Anchor name="inLeftIndexFinger"      x="105" y="294"/>
+        <Anchor name="rootLeftIndexFinger"    x="128" y="242"/>
+        <Anchor name="expLeftIndexFinger2"    x="146" y="205"/>
+        <Anchor name="expLeftIndexFinger3"    x="166" y="166"/>
+        <Anchor name="expLeftIndexFinger4"    x="183" y="135"/>
+        <Anchor name="ikLeftIndexFinger"      x="201" y="102"/>
+        <Anchor name="expLeftIndexFinger"     x="231" y="102"/>
+
+        <Anchor name="inLeftMiddleFinger"     x=" 83" y="286"/>
+        <Anchor name="rootLeftMiddleFinger"   x=" 98" y="232"/>
+        <Anchor name="expLeftMiddleFinger2"   x="110" y="192"/>
+        <Anchor name="expLeftMiddleFinger3"   x="123" y="150"/>
+        <Anchor name="expLeftMiddleFinger4"   x="139" y="104"/>
+        <Anchor name="ikLeftMiddleFinger"     x="153" y=" 65"/>
+        <Anchor name="expLeftMiddleFinger"    x="183" y=" 65"/>
+
+        <Anchor name="inLeftRingFinger"       x=" 62" y="288"/>
+        <Anchor name="rootLeftRingFinger"     x=" 71" y="225"/>
+        <Anchor name="expLeftRingFinger2"     x=" 78" y="184"/>
+        <Anchor name="expLeftRingFinger3"     x=" 84" y="146"/>
+        <Anchor name="expLeftRingFinger4"     x=" 90" y="110"/>
+        <Anchor name="isLeftRingFinger"       x=" 96" y=" 74"/>
+        <Anchor name="expLeftRingFinger"      x="116" y=" 58"/>
+
+        <Anchor name="inLeftPinkyFinger"      x=" 32" y="290"/>
+        <Anchor name="rootLeftPinkyFinger"    x=" 42" y="230"/>
+        <Anchor name="expLeftPinkyFinger2"    x=" 46" y="192"/>
+        <Anchor name="expLeftPinkyFinger3"    x=" 48" y="156"/>
+        <Anchor name="expLeftPinkyFinger4"    x=" 50" y="122"/>
+        <Anchor name="ikLeftPinkyFinger"      x=" 52" y=" 98"/>
+        <Anchor name="expLeftPinkyFinger"     x=" 65" y=" 78"/>
+
+        <Anchor name="inLeftExtraFinger"      x="  5" y="292"/>
+        <Anchor name="rootLeftExtraFinger"    x=" 12" y="242"/>
+        <Anchor name="expLeftExtraFinger2"    x=" 16" y="198"/>
+        <Anchor name="expLeftExtraFinger3"    x=" 18" y="165"/>
+        <Anchor name="expLeftExtraFinger4"    x=" 19" y="141"/>
+        <Anchor name="ikLeftExtraFinger"      x=" 18" y="126"/>
+        <Anchor name="expLeftExtraFinger"     x=" 18" y="106"/>
+
+        <IK anchor="ikLeftWrist" body_part="LeftArm" id="3" layer="2" resource="Effector" tooltip="Left Wrist">
+            <Expander anchor="expLeftWrist" item_offset="22" direction="up" max_shown="4" resource="Handle" layer="4"/>
+        </IK>
+        <IK anchor="ikLeftHand" body_part="LeftArm" id="18" layer="2" resource="Effector" tooltip="Left Finger Base">
+            <Expander anchor="expLeftHand" item_offset="22" direction="down" max_shown="4" resource="Handle" layer="4"/>
+        </IK>
+        <IK anchor="ikLeftThumb" body_part="LeftHand" id="20" layer="2" resource="Effector" tooltip="Left Thumb Fingertip">
+            <Expander anchor="expLeftThumb" item_offset="22" direction="up" max_shown="2" resource="Handle" layer="4"/>
+        </IK>
+        <IK anchor="ikLeftIndexFinger" body_part="LeftHand" id="21" layer="2" resource="Effector" tooltip="Left Index Fingertip">
+            <Expander anchor="expLeftIndexFinger" item_offset="22" direction="up" max_shown="2" resource="Handle" layer="4"/>
+        </IK>
+        <IK anchor="ikLeftMiddleFinger" body_part="LeftHand" id="22" layer="2" resource="Effector" tooltip="Left Middle Fingertip">
+            <Expander anchor="expLeftMiddleFinger" item_offset="22" direction="up" max_shown="2" resource="Handle" layer="4"/>
+        </IK>
+        <IK anchor="isLeftRingFinger" body_part="LeftHand" id="23" layer="2" resource="Effector" tooltip="Left Ring Fingertip">
+            <Expander anchor="expLeftRingFinger" item_offset="22" direction="up" max_shown="2" resource="Handle" layer="4"/>
+        </IK>
+        <IK anchor="ikLeftPinkyFinger" body_part="LeftHand" id="24" layer="2" resource="Effector" tooltip="Left Pinky Fingertip">
+            <Expander anchor="expLeftPinkyFinger" item_offset="22" direction="up" max_shown="2" resource="Handle" layer="4"/>
+        </IK>
+        <IK anchor="ikLeftExtraFinger" body_part="LeftHand" id="25" layer="2" resource="Effector" tooltip="Left Extra Fingertip">
+            <Expander anchor="expLeftExtraFinger" item_offset="22" direction="up" max_shown="2" resource="Handle" layer="4"/>
+        </IK>
+
+        <FK anchor1="ikLeftWrist"          anchor2="ikLeftHand"           body_part="LeftArm"  id=" 11" layer="3" tooltip="Left Hand"/>
+        <FK anchor1="leftFingerBase0"      anchor2="leftFingerBase1"      body_part="LeftHand" id=" 21" layer="3" tooltip="Left Finger Base"/>
+
+        <FK anchor1="inLeftThumb"          anchor2="rootLeftThumb"        body_part="LeftHand" id="146" layer="3" tooltip="Left In-Thumb"/>
+        <FK anchor1="rootLeftThumb"        anchor2="expLeftThumb2"        body_part="LeftHand" id=" 50" layer="3" tooltip="Left Thumb 1"/>
+        <FK anchor1="expLeftThumb2"        anchor2="expLeftThumb3"        body_part="LeftHand" id=" 51" layer="3" tooltip="Left Thumb 2"/>
+        <FK anchor1="expLeftThumb3"        anchor2="expLeftThumb4"        body_part="LeftHand" id=" 52" layer="3" tooltip="Left Thumb 3"/>
+        <FK anchor1="expLeftThumb4"        anchor2="ikLeftThumb"          body_part="LeftHand" id=" 53" layer="3" tooltip="Left Thumb 4"/>
+
+        <FK anchor1="inLeftIndexFinger"    anchor2="rootLeftIndexFinger"  body_part="LeftHand" id="147" layer="3" tooltip="Left In-Index"/>
+        <FK anchor1="rootLeftIndexFinger"  anchor2="expLeftIndexFinger2"  body_part="LeftHand" id=" 54" layer="3" tooltip="Left Index 1"/>
+        <FK anchor1="expLeftIndexFinger2"  anchor2="expLeftIndexFinger3"  body_part="LeftHand" id=" 55" layer="3" tooltip="Left Index 2"/>
+        <FK anchor1="expLeftIndexFinger3"  anchor2="expLeftIndexFinger4"  body_part="LeftHand" id=" 56" layer="3" tooltip="Left Index 3"/>
+        <FK anchor1="expLeftIndexFinger4"  anchor2="ikLeftIndexFinger"    body_part="LeftHand" id=" 57" layer="3" tooltip="Left Index 4"/>
+
+        <FK anchor1="inLeftMiddleFinger"   anchor2="rootLeftMiddleFinger" body_part="LeftHand" id="148" layer="3" tooltip="Left In-Middle"/>
+        <FK anchor1="rootLeftMiddleFinger" anchor2="expLeftMiddleFinger2" body_part="LeftHand" id=" 58" layer="3" tooltip="Left Middle 1"/>
+        <FK anchor1="expLeftMiddleFinger2" anchor2="expLeftMiddleFinger3" body_part="LeftHand" id=" 59" layer="3" tooltip="Left Middle 2"/>
+        <FK anchor1="expLeftMiddleFinger3" anchor2="expLeftMiddleFinger4" body_part="LeftHand" id=" 60" layer="3" tooltip="Left Middle 3"/>
+        <FK anchor1="expLeftMiddleFinger4" anchor2="ikLeftMiddleFinger"   body_part="LeftHand" id=" 61" layer="3" tooltip="Left Middle 4"/>
+
+        <FK anchor1="inLeftRingFinger"     anchor2="rootLeftRingFinger"   body_part="LeftHand" id="149" layer="3" tooltip="Left In-Ring"/>
+        <FK anchor1="rootLeftRingFinger"   anchor2="expLeftRingFinger2"   body_part="LeftHand" id=" 62" layer="3" tooltip="Left Ring 1"/>
+        <FK anchor1="expLeftRingFinger2"   anchor2="expLeftRingFinger3"   body_part="LeftHand" id=" 63" layer="3" tooltip="Left Ring 2"/>
+        <FK anchor1="expLeftRingFinger3"   anchor2="expLeftRingFinger4"   body_part="LeftHand" id=" 64" layer="3" tooltip="Left Ring 3"/>
+        <FK anchor1="expLeftRingFinger4"   anchor2="isLeftRingFinger"     body_part="LeftHand" id=" 65" layer="3" tooltip="Left Ring 4"/>
+
+        <FK anchor1="inLeftPinkyFinger"    anchor2="rootLeftPinkyFinger"  body_part="LeftHand" id="150" layer="3" tooltip="Left In-Pinky"/>
+        <FK anchor1="rootLeftPinkyFinger"  anchor2="expLeftPinkyFinger2"  body_part="LeftHand" id=" 66" layer="3" tooltip="Left Pinky 1"/>
+        <FK anchor1="expLeftPinkyFinger2"  anchor2="expLeftPinkyFinger3"  body_part="LeftHand" id=" 67" layer="3" tooltip="Left Pinky 2"/>
+        <FK anchor1="expLeftPinkyFinger3"  anchor2="expLeftPinkyFinger4"  body_part="LeftHand" id=" 68" layer="3" tooltip="Left Pinky 3"/>
+        <FK anchor1="expLeftPinkyFinger4"  anchor2="ikLeftPinkyFinger"    body_part="LeftHand" id=" 69" layer="3" tooltip="Left Pinky 4"/>
+
+        <FK anchor1="inLeftExtraFinger"    anchor2="rootLeftExtraFinger"  body_part="LeftHand" id="151" layer="3" tooltip="Left In-Extra"/>
+        <FK anchor1="rootLeftExtraFinger"  anchor2="expLeftExtraFinger2"  body_part="LeftHand" id=" 70" layer="3" tooltip="Left Extra 1"/>
+        <FK anchor1="expLeftExtraFinger2"  anchor2="expLeftExtraFinger3"  body_part="LeftHand" id=" 71" layer="3" tooltip="Left Extra 2"/>
+        <FK anchor1="expLeftExtraFinger3"  anchor2="expLeftExtraFinger4"  body_part="LeftHand" id=" 72" layer="3" tooltip="Left Extra 3"/>
+        <FK anchor1="expLeftExtraFinger4"  anchor2="ikLeftExtraFinger"    body_part="LeftHand" id=" 73" layer="3" tooltip="Left Extra 4"/>
+
+        <Navigation anchor="navLeftHandBack"        goto="0" layer="5" resource="ReturnToArrow" tooltip="To Full Body View"/>
+        <Navigation anchor="navLeftHandToRightHand" goto="4" layer="5" resource="RHand_nav"     tooltip="To Right Hand view"/>
+    </View>
+
+    <View resource="RightHand">
+        <Anchor name="navRightHandBack"       x=" 26" y=" 26"/>
+        <Anchor name="navRightHandToLeftHand" x="210" y=" 40"/>
+
+        <Anchor name="ikRightWrist"           x="200" y="364"/>
+        <Anchor name="expRightWrist"          x="230" y="364"/>
+
+        <Anchor name="ikRightHand"            x="191" y="332"/>
+        <Anchor name="expRightHand"           x="127" y="266"/>
+
+        <Anchor name="rightFingerBase0"       x="191" y="332"/>
+        <Anchor name="rightFingerBase1"       x="178" y="296"/>
+
+        <Anchor name="inRightThumb"           x="144" y="338"/>
+        <Anchor name="rootRightThumb"         x="100" y="312"/>
+        <Anchor name="expRightThumb2"         x=" 72" y="294"/>
+        <Anchor name="expRightThumb3"         x=" 51" y="278"/>
+        <Anchor name="expRightThumb4"         x=" 35" y="261"/>
+        <Anchor name="ikRightThumb"           x=" 24" y="247"/>
+        <Anchor name="expRightThumb"          x=" 24" y="217"/>
+
+        <Anchor name="inRightIndexFinger"     x="145" y="294"/>
+        <Anchor name="rootRightIndexFinger"   x="122" y="242"/>
+        <Anchor name="expRightIndexFinger2"   x="104" y="205"/>
+        <Anchor name="expRightIndexFinger3"   x=" 84" y="166"/>
+        <Anchor name="expRightIndexFinger4"   x=" 67" y="135"/>
+        <Anchor name="ikRightIndexFinger"     x=" 49" y="102"/>
+        <Anchor name="expRightIndexFinger"    x=" 19" y="102"/>
+
+        <Anchor name="inRightMiddleFinger"    x="167" y="286"/>
+        <Anchor name="rootRightMiddleFinger"  x="152" y="232"/>
+        <Anchor name="expRightMiddleFinger2"  x="140" y="192"/>
+        <Anchor name="expRightMiddleFinger3"  x="127" y="150"/>
+        <Anchor name="expRightMiddleFinger4"  x="111" y="104"/>
+        <Anchor name="ikRightMiddleFinger"    x=" 97" y=" 65"/>
+        <Anchor name="expRightMiddleFinger"   x=" 67" y=" 65"/>
+
+        <Anchor name="inRightRingFinger"      x="188" y="288"/>
+        <Anchor name="rootRightRingFinger"    x="179" y="225"/>
+        <Anchor name="expRightRingFinger2"    x="172" y="184"/>
+        <Anchor name="expRightRingFinger3"    x="166" y="146"/>
+        <Anchor name="expRightRingFinger4"    x="160" y="110"/>
+        <Anchor name="isRightRingFinger"      x="154" y=" 74"/>
+        <Anchor name="expRightRingFinger"     x="134" y=" 58"/>
+
+        <Anchor name="inRightPinkyFinger"     x="218" y="290"/>
+        <Anchor name="rootRightPinkyFinger"   x="208" y="230"/>
+        <Anchor name="expRightPinkyFinger2"   x="204" y="192"/>
+        <Anchor name="expRightPinkyFinger3"   x="202" y="156"/>
+        <Anchor name="expRightPinkyFinger4"   x="200" y="122"/>
+        <Anchor name="ikRightPinkyFinger"     x="198" y=" 98"/>
+        <Anchor name="expRightPinkyFinger"    x="185" y=" 78"/>
+
+        <Anchor name="inRightExtraFinger"     x="245" y="292"/>
+        <Anchor name="rootRightExtraFinger"   x="238" y="242"/>
+        <Anchor name="expRightExtraFinger2"   x="234" y="198"/>
+        <Anchor name="expRightExtraFinger3"   x="232" y="165"/>
+        <Anchor name="expRightExtraFinger4"   x="231" y="141"/>
+        <Anchor name="ikRightExtraFinger"     x="232" y="126"/>
+        <Anchor name="expRightExtraFinger"    x="232" y="106"/>
+
+        <IK anchor="ikRightWrist" body_part="RightArm" id="4" layer="2" resource="Effector" tooltip="Right Wrist">
+            <Expander anchor="expRightWrist" item_offset="22" direction="up" max_shown="4" resource="Handle" layer="4"/>
+        </IK>
+        <IK anchor="ikRightHand" body_part="RightArm" id="19" layer="2" resource="Effector" tooltip="Right Finger Base">
+            <Expander anchor="expRightHand" item_offset="22" direction="down" max_shown="4" resource="Handle" layer="4"/>
+        </IK>
+        <IK anchor="ikRightThumb" body_part="RightHand" id="26" layer="2" resource="Effector" tooltip="Right Thumb Fingertip">
+            <Expander anchor="expRightThumb" item_offset="22" direction="up" max_shown="2" resource="Handle" layer="4"/>
+        </IK>
+        <IK anchor="ikRightIndexFinger" body_part="RightHand" id="27" layer="2" resource="Effector" tooltip="Right Index Fingertip">
+            <Expander anchor="expRightIndexFinger" item_offset="22" direction="up" max_shown="2" resource="Handle" layer="4"/>
+        </IK>
+        <IK anchor="ikRightMiddleFinger" body_part="RightHand" id="28" layer="2" resource="Effector" tooltip="Right Middle Fingertip">
+            <Expander anchor="expRightMiddleFinger" item_offset="22" direction="up" max_shown="2" resource="Handle" layer="4"/>
+        </IK>
+        <IK anchor="isRightRingFinger" body_part="RightHand" id="29" layer="2" resource="Effector" tooltip="Right Ring Fingertip">
+            <Expander anchor="expRightRingFinger" item_offset="22" direction="up" max_shown="2" resource="Handle" layer="4"/>
+        </IK>
+        <IK anchor="ikRightPinkyFinger" body_part="RightHand" id="30" layer="2" resource="Effector" tooltip="Right Pinky Fingertip">
+            <Expander anchor="expRightPinkyFinger" item_offset="22" direction="up" max_shown="2" resource="Handle" layer="4"/>
+        </IK>
+        <IK anchor="ikRightExtraFinger" body_part="RightHand" id="31" layer="2" resource="Effector" tooltip="Right Extra Fingertip">
+            <Expander anchor="expRightExtraFinger" item_offset="22" direction="up" max_shown="2" resource="Handle" layer="4"/>
+        </IK>
+
+        <FK anchor1="ikRightWrist"          anchor2="ikRightHand"           body_part="RightArm"  id=" 14" layer="3" tooltip="Right Hand"/>
+        <FK anchor1="rightFingerBase0"      anchor2="rightFingerBase1"      body_part="RightHand" id=" 22" layer="3" tooltip="Right Finger Base"/>
+
+        <FK anchor1="inRightThumb"          anchor2="rootRightThumb"        body_part="RightHand" id="152" layer="3" tooltip="Right In-Thumb"/>
+        <FK anchor1="rootRightThumb"        anchor2="expRightThumb2"        body_part="RightHand" id=" 74" layer="3" tooltip="Right Thumb 1"/>
+        <FK anchor1="expRightThumb2"        anchor2="expRightThumb3"        body_part="RightHand" id=" 75" layer="3" tooltip="Right Thumb 2"/>
+        <FK anchor1="expRightThumb3"        anchor2="expRightThumb4"        body_part="RightHand" id=" 76" layer="3" tooltip="Right Thumb 3"/>
+        <FK anchor1="expRightThumb4"        anchor2="ikRightThumb"          body_part="RightHand" id=" 77" layer="3" tooltip="Right Thumb 4"/>
+
+        <FK anchor1="inRightIndexFinger"    anchor2="rootRightIndexFinger"  body_part="RightHand" id="153" layer="3" tooltip="Right In-Index"/>
+        <FK anchor1="rootRightIndexFinger"  anchor2="expRightIndexFinger2"  body_part="RightHand" id=" 78" layer="3" tooltip="Right Index 1"/>
+        <FK anchor1="expRightIndexFinger2"  anchor2="expRightIndexFinger3"  body_part="RightHand" id=" 79" layer="3" tooltip="Right Index 2"/>
+        <FK anchor1="expRightIndexFinger3"  anchor2="expRightIndexFinger4"  body_part="RightHand" id=" 80" layer="3" tooltip="Right Index 3"/>
+        <FK anchor1="expRightIndexFinger4"  anchor2="ikRightIndexFinger"    body_part="RightHand" id=" 81" layer="3" tooltip="Right Index 4"/>
+
+        <FK anchor1="inRightMiddleFinger"   anchor2="rootRightMiddleFinger" body_part="RightHand" id="154" layer="3" tooltip="Right In-Middle"/>
+        <FK anchor1="rootRightMiddleFinger" anchor2="expRightMiddleFinger2" body_part="RightHand" id=" 82" layer="3" tooltip="Right Middle 1"/>
+        <FK anchor1="expRightMiddleFinger2" anchor2="expRightMiddleFinger3" body_part="RightHand" id=" 83" layer="3" tooltip="Right Middle 2"/>
+        <FK anchor1="expRightMiddleFinger3" anchor2="expRightMiddleFinger4" body_part="RightHand" id=" 84" layer="3" tooltip="Right Middle 3"/>
+        <FK anchor1="expRightMiddleFinger4" anchor2="ikRightMiddleFinger"   body_part="RightHand" id=" 85" layer="3" tooltip="Right Middle 4"/>
+
+        <FK anchor1="inRightRingFinger"     anchor2="rootRightRingFinger"   body_part="RightHand" id="155" layer="3" tooltip="Right In-Ring"/>
+        <FK anchor1="rootRightRingFinger"   anchor2="expRightRingFinger2"   body_part="RightHand" id=" 86" layer="3" tooltip="Right Ring 1"/>
+        <FK anchor1="expRightRingFinger2"   anchor2="expRightRingFinger3"   body_part="RightHand" id=" 87" layer="3" tooltip="Right Ring 2"/>
+        <FK anchor1="expRightRingFinger3"   anchor2="expRightRingFinger4"   body_part="RightHand" id=" 88" layer="3" tooltip="Right Ring 3"/>
+        <FK anchor1="expRightRingFinger4"   anchor2="isRightRingFinger"     body_part="RightHand" id=" 89" layer="3" tooltip="Right Ring 4"/>
+
+        <FK anchor1="inRightPinkyFinger"    anchor2="rootRightPinkyFinger"  body_part="RightHand" id="156" layer="3" tooltip="Right In-Pinky"/>
+        <FK anchor1="rootRightPinkyFinger"  anchor2="expRightPinkyFinger2"  body_part="RightHand" id=" 90" layer="3" tooltip="Right Pinky 1"/>
+        <FK anchor1="expRightPinkyFinger2"  anchor2="expRightPinkyFinger3"  body_part="RightHand" id=" 91" layer="3" tooltip="Right Pinky 2"/>
+        <FK anchor1="expRightPinkyFinger3"  anchor2="expRightPinkyFinger4"  body_part="RightHand" id=" 92" layer="3" tooltip="Right Pinky 3"/>
+        <FK anchor1="expRightPinkyFinger4"  anchor2="ikRightPinkyFinger"    body_part="RightHand" id=" 93" layer="3" tooltip="Right Pinky 4"/>
+
+        <FK anchor1="inRightExtraFinger"    anchor2="rootRightExtraFinger"  body_part="RightHand" id="157" layer="3" tooltip="Right In-Extra"/>
+        <FK anchor1="rootRightExtraFinger"  anchor2="expRightExtraFinger2"  body_part="RightHand" id=" 94" layer="3" tooltip="Right Extra 1"/>
+        <FK anchor1="expRightExtraFinger2"  anchor2="expRightExtraFinger3"  body_part="RightHand" id=" 95" layer="3" tooltip="Right Extra 2"/>
+        <FK anchor1="expRightExtraFinger3"  anchor2="expRightExtraFinger4"  body_part="RightHand" id=" 96" layer="3" tooltip="Right Extra 3"/>
+        <FK anchor1="expRightExtraFinger4"  anchor2="ikRightExtraFinger"    body_part="RightHand" id=" 97" layer="3" tooltip="Right Extra 4"/>
+
+        <Navigation anchor="navRightHandBack"       goto="0" layer="5" resource="ReturnToArrow" tooltip="To Full Body View"/>
+        <Navigation anchor="navRightHandToLeftHand" goto="3" layer="5" resource="LHand_nav"     tooltip="To Left Hand view"/>
+    </View>
+
+    <View resource="LeftFoot">
+        <Anchor name="navLeftFootBack"        x=" 26" y=" 26"/>
+        <Anchor name="navLeftFootToRightFoot" x="220" y=" 40"/>
+
+        <Anchor name="ikLeftAnkle"            x="136" y="360"/>
+        <Anchor name="expLeftAnkle"           x="166" y="360"/>
+
+        <Anchor name="ikLeftFoot"             x="135" y="320"/>
+        <Anchor name="expLeftFoot"            x=" 89" y="195"/>
+
+        <Anchor name="fkLeftBall"             x="134" y="280"/>
+
+        <Anchor name="inLeftBigToe"           x="162" y="254"/>
+        <Anchor name="rootLeftBigToe"         x="162" y="166"/>
+        <Anchor name="expLeftBigToe2"         x="162" y="141"/>
+        <Anchor name="expLeftBigToe3"         x="161" y="116"/>
+        <Anchor name="expLeftBigToe4"         x="159" y=" 91"/>
+        <Anchor name="ikLeftBigToe"           x="155" y=" 63"/>
+        <Anchor name="expLeftBigToe"          x="155" y=" 43"/>
+
+        <Anchor name="inLeftIndexToe"         x="145" y="250"/>
+        <Anchor name="rootLeftIndexToe"       x="130" y="172"/>
+        <Anchor name="expLeftIndexToe2"       x="124" y="143"/>
+        <Anchor name="expLeftIndexToe3"       x="121" y="120"/>
+        <Anchor name="expLeftIndexToe4"       x="118" y=" 97"/>
+        <Anchor name="ikLeftIndexToe"         x="116" y=" 71"/>
+        <Anchor name="expLeftIndexToe"        x="116" y=" 51"/>
+
+        <Anchor name="inLeftMiddleToe"        x="128" y="250"/>
+        <Anchor name="rootLeftMiddleToe"      x="112" y="184"/>
+        <Anchor name="expLeftMiddleToe2"      x="106" y="161"/>
+        <Anchor name="expLeftMiddleToe3"      x="100" y="139"/>
+        <Anchor name="expLeftMiddleToe4"      x=" 93" y="116"/>
+        <Anchor name="ikLeftMiddleToe"        x=" 84" y=" 89"/>
+        <Anchor name="expLeftMiddleToe"       x=" 84" y=" 69"/>
+
+        <Anchor name="inLeftRingToe"          x="111" y="255"/>
+        <Anchor name="rootLeftRingToe"        x=" 94" y="195"/>
+        <Anchor name="expLeftRingToe2"        x=" 88" y="174"/>
+        <Anchor name="expLeftRingToe3"        x=" 82" y="153"/>
+        <Anchor name="expLeftRingToe4"        x=" 74" y="132"/>
+        <Anchor name="ikLeftRingToe"          x=" 65" y="112"/>
+        <Anchor name="expLeftRingToe"         x=" 65" y=" 92"/>
+
+        <Anchor name="inLeftPinkyToe"         x=" 94" y="260"/>
+        <Anchor name="rootLeftPinkyToe"       x=" 76" y="203"/>
+        <Anchor name="expLeftPinkyToe2"       x=" 69" y="183"/>
+        <Anchor name="expLeftPinkyToe3"       x=" 62" y="166"/>
+        <Anchor name="expLeftPinkyToe4"       x=" 55" y="149"/>
+        <Anchor name="ikLeftPinkyToe"         x=" 48" y="132"/>
+        <Anchor name="expLeftPinkyToe"        x=" 48" y="112"/>
+
+        <Anchor name="inLeftExtraToe"         x="190" y="262"/>
+        <Anchor name="rootLeftExtraToe"       x="204" y="174"/>
+        <Anchor name="expLeftExtraToe2"       x="206" y="149"/>
+        <Anchor name="expLeftExtraToe3"       x="207" y="123"/>
+        <Anchor name="expLeftExtraToe4"       x="207" y=" 97"/>
+        <Anchor name="ikLeftExtraToe"         x="205" y=" 71"/>
+        <Anchor name="expLeftExtraToe"        x="205" y=" 51"/>
+
+        <IK anchor="ikLeftAnkle" body_part="LeftLeg" id="1" layer="2" resource="Effector" tooltip="Left Ankle">
+            <Expander anchor="expLeftAnkle" item_offset="22" direction="up" max_shown="4" resource="Handle" layer="4"/>
+        </IK>
+        <IK anchor="ikLeftFoot" body_part="LeftLeg" id="11" layer="2" resource="Effector" tooltip="Left Toe Base">
+            <Expander anchor="expLeftFoot" item_offset="22" direction="down" max_shown="4" resource="Handle" layer="4"/>
+        </IK>
+        <IK anchor="ikLeftBigToe" body_part="LeftFoot" id="37" layer="2" resource="Effector" tooltip="Left Big Toe Tip">
+            <Expander anchor="expLeftBigToe" item_offset="22" direction="up" max_shown="1" resource="Handle" layer="4"/>
+        </IK>
+        <IK anchor="ikLeftIndexToe" body_part="LeftFoot" id="33" layer="2" resource="Effector" tooltip="Left Index Toe Tip">
+            <Expander anchor="expLeftIndexToe" item_offset="22" direction="up" max_shown="1" resource="Handle" layer="4"/>
+        </IK>
+        <IK anchor="ikLeftMiddleToe" body_part="LeftFoot" id="34" layer="2" resource="Effector" tooltip="Left Middle Toe Tip">
+            <Expander anchor="expLeftMiddleToe" item_offset="22" direction="up" max_shown="1" resource="Handle" layer="4"/>
+        </IK>    
+        <IK anchor="ikLeftRingToe" body_part="LeftFoot" id="35" layer="2" resource="Effector" tooltip="Left Ring Toe Tip">
+            <Expander anchor="expLeftRingToe" item_offset="22" direction="up" max_shown="1" resource="Handle" layer="4"/>
+        </IK>
+        <IK anchor="ikLeftPinkyToe" body_part="LeftFoot" id="36" layer="2" resource="Effector" tooltip="Left Pinky Toe Tip">
+            <Expander anchor="expLeftPinkyToe" item_offset="22" direction="up" max_shown="1" resource="Handle" layer="4"/>
+        </IK>
+        <IK anchor="ikLeftExtraToe" body_part="LeftFoot" id="32" layer="2" resource="Effector" tooltip="Left Foot Thumb Tip">
+            <Expander anchor="expLeftExtraToe" item_offset="22" direction="up" max_shown="1" resource="Handle" layer="4"/>
+        </IK>
+
+        <FK anchor1="ikLeftAnkle"       anchor2="ikLeftFoot"        body_part="LeftLeg"  id="  4" layer="3" tooltip="Left Foot"/>
+        <FK anchor1="ikLeftFoot"        anchor2="fkLeftBall"        body_part="LeftLeg"  id=" 16" layer="3" tooltip="Left Toe Base"/>
+
+        <FK anchor1="inLeftBigToe"      anchor2="rootLeftBigToe"    body_part="LeftFoot" id="163" layer="3" tooltip="Left In-Big Toe"/>
+        <FK anchor1="rootLeftBigToe"    anchor2="expLeftBigToe2"    body_part="LeftFoot" id="118" layer="3" tooltip="Left Big Toe 1"/>
+        <FK anchor1="expLeftBigToe2"    anchor2="expLeftBigToe3"    body_part="LeftFoot" id="119" layer="3" tooltip="Left Big Toe 2"/>
+        <FK anchor1="expLeftBigToe3"    anchor2="expLeftBigToe4"    body_part="LeftFoot" id="120" layer="3" tooltip="Left Big Toe 3"/>
+        <FK anchor1="expLeftBigToe4"    anchor2="ikLeftBigToe"      body_part="LeftFoot" id="121" layer="3" tooltip="Left Big Toe 4"/>
+
+        <FK anchor1="inLeftIndexToe"    anchor2="rootLeftIndexToe"  body_part="LeftFoot" id="159" layer="3" tooltip="Left In-Index"/>
+        <FK anchor1="rootLeftIndexToe"  anchor2="expLeftIndexToe2"  body_part="LeftFoot" id="102" layer="3" tooltip="Left Index 1"/>
+        <FK anchor1="expLeftIndexToe2"  anchor2="expLeftIndexToe3"  body_part="LeftFoot" id="103" layer="3" tooltip="Left Index 2"/>
+        <FK anchor1="expLeftIndexToe3"  anchor2="expLeftIndexToe4"  body_part="LeftFoot" id="104" layer="3" tooltip="Left Index 3"/>
+        <FK anchor1="expLeftIndexToe4"  anchor2="ikLeftIndexToe"    body_part="LeftFoot" id="105" layer="3" tooltip="Left Index 4"/>
+
+        <FK anchor1="inLeftMiddleToe"   anchor2="rootLeftMiddleToe" body_part="LeftFoot" id="160" layer="3" tooltip="Left In-Middle"/>
+        <FK anchor1="rootLeftMiddleToe" anchor2="expLeftMiddleToe2" body_part="LeftFoot" id="106" layer="3" tooltip="Left Middle 1"/>
+        <FK anchor1="expLeftMiddleToe2" anchor2="expLeftMiddleToe3" body_part="LeftFoot" id="107" layer="3" tooltip="Left Middle 2"/>
+        <FK anchor1="expLeftMiddleToe3" anchor2="expLeftMiddleToe4" body_part="LeftFoot" id="108" layer="3" tooltip="Left Middle 3"/>
+        <FK anchor1="expLeftMiddleToe4" anchor2="ikLeftMiddleToe"   body_part="LeftFoot" id="109" layer="3" tooltip="Left Middle 4"/>
+
+        <FK anchor1="inLeftRingToe"     anchor2="rootLeftRingToe"   body_part="LeftFoot" id="161" layer="3" tooltip="Left In-Ring"/>
+        <FK anchor1="rootLeftRingToe"   anchor2="expLeftRingToe2"   body_part="LeftFoot" id="110" layer="3" tooltip="Left Ring 1"/>
+        <FK anchor1="expLeftRingToe2"   anchor2="expLeftRingToe3"   body_part="LeftFoot" id="111" layer="3" tooltip="Left Ring 2"/>
+        <FK anchor1="expLeftRingToe3"   anchor2="expLeftRingToe4"   body_part="LeftFoot" id="112" layer="3" tooltip="Left Ring 3"/>
+        <FK anchor1="expLeftRingToe4"   anchor2="ikLeftRingToe"     body_part="LeftFoot" id="113" layer="3" tooltip="Left Ring 4"/>
+
+        <FK anchor1="inLeftPinkyToe"    anchor2="rootLeftPinkyToe"  body_part="LeftFoot" id="162" layer="3" tooltip="Left In-Pinky"/>
+        <FK anchor1="rootLeftPinkyToe"  anchor2="expLeftPinkyToe2"  body_part="LeftFoot" id="114" layer="3" tooltip="Left Pinky 1"/>
+        <FK anchor1="expLeftPinkyToe2"  anchor2="expLeftPinkyToe3"  body_part="LeftFoot" id="115" layer="3" tooltip="Left Pinky 2"/>
+        <FK anchor1="expLeftPinkyToe3"  anchor2="expLeftPinkyToe4"  body_part="LeftFoot" id="116" layer="3" tooltip="Left Pinky 3"/>
+        <FK anchor1="expLeftPinkyToe4"  anchor2="ikLeftPinkyToe"    body_part="LeftFoot" id="117" layer="3" tooltip="Left Pinky 4"/>
+
+        <FK anchor1="inLeftExtraToe"    anchor2="rootLeftExtraToe"  body_part="LeftFoot" id="158" layer="3" tooltip="Left Foot In-Thumb"/>
+        <FK anchor1="rootLeftExtraToe"  anchor2="expLeftExtraToe2"  body_part="LeftFoot" id=" 98" layer="3" tooltip="Left Foot Thumb 1"/>
+        <FK anchor1="expLeftExtraToe2"  anchor2="expLeftExtraToe3"  body_part="LeftFoot" id=" 99" layer="3" tooltip="Left Foot Thumb 2"/>
+        <FK anchor1="expLeftExtraToe3"  anchor2="expLeftExtraToe4"  body_part="LeftFoot" id="100" layer="3" tooltip="Left Foot Thumb 3"/>
+        <FK anchor1="expLeftExtraToe4"  anchor2="ikLeftExtraToe"    body_part="LeftFoot" id="101" layer="3" tooltip="Left Foot Thumb 4"/>
+
+        <Navigation anchor="navLeftFootBack"        goto="0" layer="5" resource="ReturnToArrow" tooltip="To Full Body View"/>
+        <Navigation anchor="navLeftFootToRightFoot" goto="6" layer="5" resource="RFoot_nav"     tooltip="To Right Foot View"/>
+    </View>
+
+    <View resource="RightFoot">
+        <Anchor name="navRightFootBack"       x=" 26" y=" 26"/>
+        <Anchor name="navRightFootToLeftFoot" x="220" y=" 40"/>
+
+        <Anchor name="ikRightAnkle"           x="114" y="360"/>
+        <Anchor name="expRightAnkle"          x=" 84" y="360"/>
+
+        <Anchor name="ikRightFoot"            x="115" y="320"/>
+        <Anchor name="expRightFoot"           x="161" y="195"/>
+
+        <Anchor name="fkRightBall"            x="116" y="280"/>
+
+        <Anchor name="inRightBigToe"          x=" 88" y="254"/>
+        <Anchor name="rootRightBigToe"        x=" 88" y="166"/>
+        <Anchor name="expRightBigToe2"        x=" 88" y="141"/>
+        <Anchor name="expRightBigToe3"        x=" 89" y="116"/>
+        <Anchor name="expRightBigToe4"        x=" 91" y=" 91"/>
+        <Anchor name="ikRightBigToe"          x=" 95" y=" 63"/>
+        <Anchor name="expRightBigToe"         x=" 95" y=" 43"/>
+
+        <Anchor name="inRightIndexToe"        x="105" y="250"/>
+        <Anchor name="rootRightIndexToe"      x="120" y="172"/>
+        <Anchor name="expRightIndexToe2"      x="126" y="143"/>
+        <Anchor name="expRightIndexToe3"      x="129" y="120"/>
+        <Anchor name="expRightIndexToe4"      x="132" y=" 97"/>
+        <Anchor name="ikRightIndexToe"        x="134" y=" 71"/>
+        <Anchor name="expRightIndexToe"       x="134" y=" 51"/>
+
+        <Anchor name="inRightMiddleToe"       x="122" y="250"/>
+        <Anchor name="rootRightMiddleToe"     x="138" y="184"/>
+        <Anchor name="expRightMiddleToe2"     x="144" y="161"/>
+        <Anchor name="expRightMiddleToe3"     x="150" y="139"/>
+        <Anchor name="expRightMiddleToe4"     x="157" y="116"/>
+        <Anchor name="ikRightMiddleToe"       x="166" y=" 89"/>
+        <Anchor name="expRightMiddleToe"      x="166" y=" 69"/>
+
+        <Anchor name="inRightRingToe"         x="139" y="255"/>
+        <Anchor name="rootRightRingToe"       x="156" y="195"/>
+        <Anchor name="expRightRingToe2"       x="162" y="174"/>
+        <Anchor name="expRightRingToe3"       x="168" y="153"/>
+        <Anchor name="expRightRingToe4"       x="176" y="132"/>
+        <Anchor name="ikRightRingToe"         x="185" y="112"/>
+        <Anchor name="expRightRingToe"        x="185" y=" 92"/>
+
+        <Anchor name="inRightPinkyToe"        x="156" y="260"/>
+        <Anchor name="rootRightPinkyToe"      x="174" y="203"/>
+        <Anchor name="expRightPinkyToe2"      x="181" y="183"/>
+        <Anchor name="expRightPinkyToe3"      x="188" y="166"/>
+        <Anchor name="expRightPinkyToe4"      x="195" y="149"/>
+        <Anchor name="ikRightPinkyToe"        x="202" y="132"/>
+        <Anchor name="expRightPinkyToe"       x="202" y="112"/>
+
+        <Anchor name="inRightExtraToe"        x=" 60" y="262"/>
+        <Anchor name="rootRightExtraToe"      x=" 46" y="174"/>
+        <Anchor name="expRightExtraToe2"      x=" 44" y="149"/>
+        <Anchor name="expRightExtraToe3"      x=" 43" y="123"/>
+        <Anchor name="expRightExtraToe4"      x=" 43" y=" 97"/>
+        <Anchor name="ikRightExtraToe"        x=" 45" y=" 71"/>
+        <Anchor name="expRightExtraToe"       x=" 45" y=" 51"/>
+
+        <IK anchor="ikRightAnkle" body_part="RightLeg" id="2" layer="2" resource="Effector" tooltip="Right Ankle">
+            <Expander anchor="expRightAnkle" item_offset="22" direction="up" max_shown="4" resource="Handle" layer="4"/>
+        </IK>
+        <IK anchor="ikRightFoot" body_part="RightLeg" id="12" layer="2" resource="Effector" tooltip="Right Toe Base">
+            <Expander anchor="expRightFoot" item_offset="22" direction="down" max_shown="4" resource="Handle" layer="4"/>
+        </IK>
+        <IK anchor="ikRightBigToe" body_part="RightFoot" id="43" layer="2" resource="Effector" tooltip="Right Big Toe Tip">
+            <Expander anchor="expRightBigToe" item_offset="22" direction="up" max_shown="1" resource="Handle" layer="4"/>
+        </IK>
+        <IK anchor="ikRightIndexToe" body_part="RightFoot" id="39" layer="2" resource="Effector" tooltip="Right Index Toe Tip">
+            <Expander anchor="expRightIndexToe" item_offset="22" direction="up" max_shown="1" resource="Handle" layer="4"/>
+        </IK>
+        <IK anchor="ikRightMiddleToe" body_part="RightFoot" id="40" layer="2" resource="Effector" tooltip="Right Middle Toe Tip">
+            <Expander anchor="expRightMiddleToe" item_offset="22" direction="up" max_shown="1" resource="Handle" layer="4"/>
+        </IK>    
+        <IK anchor="ikRightRingToe" body_part="RightFoot" id="41" layer="2" resource="Effector" tooltip="Right Ring Toe Tip">
+            <Expander anchor="expRightRingToe" item_offset="22" direction="up" max_shown="1" resource="Handle" layer="4"/>
+        </IK>
+        <IK anchor="ikRightPinkyToe" body_part="RightFoot" id="42" layer="2" resource="Effector" tooltip="Right Pinky Toe Tip">
+            <Expander anchor="expRightPinkyToe" item_offset="22" direction="up" max_shown="1" resource="Handle" layer="4"/>
+        </IK>
+        <IK anchor="ikRightExtraToe" body_part="RightFoot" id="38" layer="2" resource="Effector" tooltip="Right Foot Thumb Tip">
+            <Expander anchor="expRightExtraToe" item_offset="22" direction="up" max_shown="1" resource="Handle" layer="4"/>
+        </IK>
+
+        <FK anchor1="ikRightAnkle"       anchor2="ikRightFoot"        body_part="RightLeg"  id="  7" layer="3" tooltip="Right Foot"/>
+        <FK anchor1="ikRightFoot"        anchor2="fkRightBall"        body_part="RightLeg"  id=" 17" layer="3" tooltip="Right Toe Base"/>
+
+        <FK anchor1="inRightBigToe"      anchor2="rootRightBigToe"    body_part="RightFoot" id="169" layer="3" tooltip="Right In-Big Toe"/>
+        <FK anchor1="rootRightBigToe"    anchor2="expRightBigToe2"    body_part="RightFoot" id="142" layer="3" tooltip="Right Big Toe 1"/>
+        <FK anchor1="expRightBigToe2"    anchor2="expRightBigToe3"    body_part="RightFoot" id="143" layer="3" tooltip="Right Big Toe 2"/>
+        <FK anchor1="expRightBigToe3"    anchor2="expRightBigToe4"    body_part="RightFoot" id="144" layer="3" tooltip="Right Big Toe 3"/>
+        <FK anchor1="expRightBigToe4"    anchor2="ikRightBigToe"      body_part="RightFoot" id="145" layer="3" tooltip="Right Big Toe 4"/>
+
+        <FK anchor1="inRightIndexToe"    anchor2="rootRightIndexToe"  body_part="RightFoot" id="165" layer="3" tooltip="Right In-Index"/>
+        <FK anchor1="rootRightIndexToe"  anchor2="expRightIndexToe2"  body_part="RightFoot" id="125" layer="3" tooltip="Right Index 1"/>
+        <FK anchor1="expRightIndexToe2"  anchor2="expRightIndexToe3"  body_part="RightFoot" id="127" layer="3" tooltip="Right Index 2"/>
+        <FK anchor1="expRightIndexToe3"  anchor2="expRightIndexToe4"  body_part="RightFoot" id="128" layer="3" tooltip="Right Index 3"/>
+        <FK anchor1="expRightIndexToe4"  anchor2="ikRightIndexToe"    body_part="RightFoot" id="129" layer="3" tooltip="Right Index 4"/>
+
+        <FK anchor1="inRightMiddleToe"   anchor2="rootRightMiddleToe" body_part="RightFoot" id="166" layer="3" tooltip="Right In-Middle"/>
+        <FK anchor1="rootRightMiddleToe" anchor2="expRightMiddleToe2" body_part="RightFoot" id="130" layer="3" tooltip="Right Middle 1"/>
+        <FK anchor1="expRightMiddleToe2" anchor2="expRightMiddleToe3" body_part="RightFoot" id="131" layer="3" tooltip="Right Middle 2"/>
+        <FK anchor1="expRightMiddleToe3" anchor2="expRightMiddleToe4" body_part="RightFoot" id="132" layer="3" tooltip="Right Middle 3"/>
+        <FK anchor1="expRightMiddleToe4" anchor2="ikRightMiddleToe"   body_part="RightFoot" id="133" layer="3" tooltip="Right Middle 4"/>
+
+        <FK anchor1="inRightRingToe"     anchor2="rootRightRingToe"   body_part="RightFoot" id="167" layer="3" tooltip="Right In-Ring"/>
+        <FK anchor1="rootRightRingToe"   anchor2="expRightRingToe2"   body_part="RightFoot" id="134" layer="3" tooltip="Right Ring 1"/>
+        <FK anchor1="expRightRingToe2"   anchor2="expRightRingToe3"   body_part="RightFoot" id="135" layer="3" tooltip="Right Ring 2"/>
+        <FK anchor1="expRightRingToe3"   anchor2="expRightRingToe4"   body_part="RightFoot" id="136" layer="3" tooltip="Right Ring 3"/>
+        <FK anchor1="expRightRingToe4"   anchor2="ikRightRingToe"     body_part="RightFoot" id="137" layer="3" tooltip="Right Ring 4"/>
+
+        <FK anchor1="inRightPinkyToe"    anchor2="rootRightPinkyToe"  body_part="RightFoot" id="168" layer="3" tooltip="Right In-Pinky"/>
+        <FK anchor1="rootRightPinkyToe"  anchor2="expRightPinkyToe2"  body_part="RightFoot" id="138" layer="3" tooltip="Right Pinky 1"/>
+        <FK anchor1="expRightPinkyToe2"  anchor2="expRightPinkyToe3"  body_part="RightFoot" id="139" layer="3" tooltip="Right Pinky 2"/>
+        <FK anchor1="expRightPinkyToe3"  anchor2="expRightPinkyToe4"  body_part="RightFoot" id="140" layer="3" tooltip="Right Pinky 3"/>
+        <FK anchor1="expRightPinkyToe4"  anchor2="ikRightPinkyToe"    body_part="RightFoot" id="141" layer="3" tooltip="Right Pinky 4"/>
+
+        <FK anchor1="inRightExtraToe"    anchor2="rootRightExtraToe"  body_part="RightFoot" id="164" layer="3" tooltip="Right Foot In-Thumb"/>
+        <FK anchor1="rootRightExtraToe"  anchor2="expRightExtraToe2"  body_part="RightFoot" id="122" layer="3" tooltip="Right Foot Thumb 1"/>
+        <FK anchor1="expRightExtraToe2"  anchor2="expRightExtraToe3"  body_part="RightFoot" id="123" layer="3" tooltip="Right Foot Thumb 2"/>
+        <FK anchor1="expRightExtraToe3"  anchor2="expRightExtraToe4"  body_part="RightFoot" id="124" layer="3" tooltip="Right Foot Thumb 3"/>
+        <FK anchor1="expRightExtraToe4"  anchor2="ikRightExtraToe"    body_part="RightFoot" id="125" layer="3" tooltip="Right Foot Thumb 4"/>
+
+        <Navigation anchor="navRightFootBack"        goto="0" layer="5" resource="ReturnToArrow" tooltip="To Full Body View"/>
+        <Navigation anchor="navRightFootToLeftFoot"  goto="5" layer="5" resource="LFoot_nav"     tooltip="To Left Foot View"/>
+    </View>
+</CharacterControlsConfig>

@@ -1,0 +1,32 @@
+// ===========================================================================
+// Copyright 2024 Autodesk, Inc. All rights reserved.
+//
+// Use of this software is subject to the terms of the Autodesk license
+// agreement provided at the time of installation or download, or which
+// otherwise accompanies this software in either electronic or hard copy form.
+// ===========================================================================
+//
+//
+//  Creation Date:	June 3, 1997
+//
+//  Procedure Name:
+//	AEsuperTemplate
+//
+//  Description Name;
+//	Creates the attribute editor controls for the super Node
+//
+//  Input Value:
+//	nodeName 
+//
+//  Output Value:
+//	None
+// 
+
+
+global proc AEsuperTemplate ( string $nodeName )
+{
+	
+	// include/call base class/node attributes
+	AEdependNodeTemplate $nodeName;
+
+}

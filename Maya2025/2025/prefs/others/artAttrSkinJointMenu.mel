@@ -1,0 +1,502 @@
+// ===========================================================================
+// Copyright 2024 Autodesk, Inc. All rights reserved.
+//
+// Use of this software is subject to the terms of the Autodesk license
+// agreement provided at the time of installation or download, or which
+// otherwise accompanies this software in either electronic or hard copy form.
+// ===========================================================================
+//////////////////////////////////////////////////////////////////////////////
+//	This file contains the MEL script to create the Paintable Attribute Menu
+//////////////////////////////////////////////////////////////////////////////
+
+global proc string [] artSkinFindSkinClusterNodesFiltered(int $filtered)
+{
+	// Get skin clusters from paintable attributes
+	string $skinClusters[], $buffer[];
+	string $paintClusters = eval("artAttrSkinPaintCtx -q -objattrArrayNoMenu " + `currentCtx`);
+	tokenize($paintClusters, " ", $buffer);	
+	for ($item in $buffer) {
+		string $itemElems[];
+		tokenize( $item, ".", $itemElems );
+		if (size($itemElems) >= 3 && $itemElems[2] == "paintWeights" && objExists($itemElems[1])) {
+			$skinClusters[size($skinClusters)] = $itemElems[1];
+		}
+	}
+
+	if (size($skinClusters) == 0) {
+		// In select mode or paint select mode the skin paint context may not know which skin
+		// the tool is working on so try to find the skin cluster based on the current selection.
+		string $obj;
+		string $selection[] = `ls -sl -objectsOnly`;
+		for($obj in $selection) {
+			if (nodeType($obj) == "joint") {
+				string $clusters[] = `listConnections -s 0 -d 1 -type skinCluster $obj`;
+				$skinClusters = stringArrayCatenate($skinClusters, stringArrayRemoveDuplicates($clusters));
+			} else {
+				string $clusters[] = `skinClusterChain $obj`;
+				$skinClusters = stringArrayCatenate($skinClusters, $clusters);
+			}
+		}
+	}
+
+	$skinClusters = stringArrayRemoveDuplicates($skinClusters);
+	if ($filtered) {
+		$skinClusters = skinClusterFilterList($skinClusters, "paint");
+	}
+
+	return $skinClusters;
+}
+
+global proc string [] artSkinFindSkinClusterNodes()
+{
+	return artSkinFindSkinClusterNodesFiltered(true);
+}
+
+global proc string artSkinFindSkinClusterNode()
+{
+	// Return the active skin cluster
+	string $skinClusters[] = artSkinFindSkinClusterNodes();
+	return (size($skinClusters) > 0 ? $skinClusters[0] : "");
+}
+
+proc artAttrSkinUpdateSkinClusterList(int $refresh)
+{
+	global string $gArtSkinClusterList;
+	int $skinClusterListExists = `textScrollList -q -ex $gArtSkinClusterList`;
+	if (!$skinClusterListExists) return;
+
+	// Update selected skin cluster optionVars
+	if (!`exists skinClusterListRefresh`) source skinClusterList;
+	setSkinClusterOptionVars "paint" /*reset*/false;
+	if ($refresh) skinClusterListRefresh "paint" /*reset*/false;
+	skinClusterListUpdateOptionVars "paint";
+
+	// Update the current influence based on the currently selected skin cluster.
+	// (see artAttrSkinSetInfluenceAsCurrent for more details)
+	string $clusters[] = `textScrollList -q -selectUniqueTagItem $gArtSkinClusterList`;
+	if (size($clusters) > 0) {
+		global string $gAartSkinClusters[];
+		string $skinCluster;
+		for ($skinCluster in $clusters) {
+			int $index = stringArrayFind($skinCluster, 0, $gAartSkinClusters);
+			if ($index >= 0) {
+				global string $gAartSkinCurrentInfluence;
+				global string $gAartSkinClusterInfluences[];
+				$gAartSkinCurrentInfluence = $gAartSkinClusterInfluences[$index];
+				break;
+			}
+		}
+	}
+}
+
+global proc artAttrSkinSetNormalizationMethod(string $skinCluster)
+{
+    if(!`optionMenuGrp -exists artAttrSkinNormalizationMode`)
+        return;
+        
+    string $plug = $skinCluster + ".nw";
+    int $currNormalizationMode = `getAttr $plug`;
+    if($currNormalizationMode == 0) //off
+        optionMenuGrp -e -sl 1 artAttrSkinNormalizationMode; 
+    else if($currNormalizationMode == 1) //interactive
+        optionMenuGrp -e -sl 2 artAttrSkinNormalizationMode; 
+    else    //post
+        optionMenuGrp -e -sl 3 artAttrSkinNormalizationMode; 
+}
+
+global proc int artAttrShowSkinClusterForInfluence(string $influence)
+{
+	global string $gArtSkinClusterList;
+	global string $gArtSkinInfluencesList;
+	if ($influence != "" && `textScrollList -q -exists $gArtSkinClusterList`) {
+		string $skinClusters[] = `textScrollList -q -allItemsUniqueTags $gArtSkinClusterList`;
+		string $selectedClusters[] = `textScrollList -q -selectUniqueTagItem $gArtSkinClusterList`;
+		string $unselectedClusters[] = stringArrayRemove($selectedClusters, $skinClusters);
+		// Process selected clusters first in case joint is bound to multiple skin clusters
+		$skinClusters = stringArrayCatenate($selectedClusters, $unselectedClusters);
+		for ($skinCluster in $skinClusters) {
+			if (`objExists $skinCluster`) {
+				string $influences[] = `skinCluster -q -inf $skinCluster`;
+				if (stringArrayContains($influence, $influences)) {
+					if (!stringArrayContains($skinCluster, $selectedClusters)) {
+						// Select skin cluster and rebuild influence list
+						textScrollList -e -deselectAll -selectUniqueTagItem $skinCluster $gArtSkinClusterList;
+						artAttrSkinUpdateSkinClusterList(/*refresh*/false);
+						skinClusterInflPopulate({$skinCluster}, $gArtSkinInfluencesList);
+					}
+					return `treeView -q -itemExists $influence $gArtSkinInfluencesList`;
+				}
+			}
+		}
+	}
+	return false;
+}
+
+global proc artAttrSelectSkinClusterForInfluence(string $influence)
+{
+	// First try to set the skin cluster in the tool settings
+	if (!artAttrShowSkinClusterForInfluence($influence)) {
+		// Tool settings is not visible so need to set optionVar filters
+		string $selected[];
+		string $skinClusters[] = artSkinFindSkinClusterNodesFiltered(false);
+		for ($skinCluster in $skinClusters) {
+			string $influences[] = `skinCluster -q -inf $skinCluster`;
+			if (stringArrayContains($influence, $influences)) {
+				// Update selected skin cluster optionVars
+				$selected[size($selected)] = $skinCluster;
+			}
+		}
+		if (size($selected) > 0) {
+			if (!`exists skinClusterListRefresh`) source skinClusterList;
+			setSkinClusterOptionVars "paint" /*reset*/false;
+			$selected = stringArrayRemoveDuplicates($selected);
+			string $unselected[] = stringArrayRemove($selected, $skinClusters);
+			string $selectedString = stringArrayToString($selected, " ");
+			string $unselectedString = stringArrayToString($unselected, " ");
+			optionVar -sv skinClusterPaintSelected $selectedString
+					  -sv skinClusterPaintUnselected $unselectedString;
+		}
+	}
+}
+
+// Synchronisation of the selection
+// Local stuff, Interface section follows
+
+
+proc string artSkinSyncListFromSceneSelection( )
+// Sync the influences list based on the selection of the scene
+// Returns the item the last selected item
+// Must not be called outside of the current scope
+{
+	string $selection[] = `ls -sl -objectsOnly`;
+	if (size($selection) > 0) {
+		string $skinCluster;
+		string $influence = $selection[size($selection)-1];
+		if (artAttrShowSkinClusterForInfluence($influence)) {
+			string $item;
+			global string $gArtSkinInfluencesList;
+			treeView -e -clearSelection $gArtSkinInfluencesList;
+			for ($item in $selection) {
+				if (`treeView -q -itemExists $item $gArtSkinInfluencesList`) {
+					treeView -e -selectItem $item true $gArtSkinInfluencesList;
+				}
+			}
+			return $influence;
+		}
+	}
+	return "";
+}
+
+proc artSkinInfSyncSelectionFromList( string $lastItem )
+// Update the scene selection state with the state of the influences list
+// This has to be called everytime the selection of the influences list is updated
+{
+	global string $gArtSkinInfluencesList;
+	string $items[] = `treeView -q -ch "" $gArtSkinInfluencesList`;
+	
+	// Update the scene selection from the list
+	if (size($items) > 0) {
+		for ($item in $items) {
+			if ($item != $lastItem) {
+				int $selected = `treeView -q -itemSelected $item $gArtSkinInfluencesList`;
+				if ($selected) {
+					select -add $item;
+				} else {
+					select -deselect $item;
+				}
+			}
+		}
+		
+		if ($lastItem != "" && objExists($lastItem)) {
+			select -add $lastItem;
+		}
+	} 
+}		
+
+// Interface Section Global Interface
+
+global int $artSkinInflSyncGate = 0;
+
+global proc artSkinPaintInflChanged( string $influence )
+{
+	global int $artSkinInflSyncGate;
+	global string $gArtSkinInfluencesList;
+
+	// Prevent reentrency
+	if($artSkinInflSyncGate) return;
+	$artSkinInflSyncGate = 1;
+
+	int $selectMode = (`artAttrSkinPaintCtx -q -skinPaintMode (currentCtx())` == 0);
+	int $influenceListExists = `treeView -q -exists $gArtSkinInfluencesList`;
+	// Ensure that the item is main selected in the list and in the scene
+	if ($influence != "") {
+		if ($selectMode) {
+			catchQuiet(`select -add $influence`);
+		}
+		if ($gArtSkinInfluencesList != "" && $influenceListExists) {
+			if (`treeView -q -itemExists $influence $gArtSkinInfluencesList`) {
+				catchQuiet(`treeView -e -si $influence 1 $gArtSkinInfluencesList`);
+			}
+		}
+	}
+	
+
+	if ($selectMode && $influenceListExists) {
+		artSkinInfSyncSelectionFromList($influence);
+	}
+
+	// Update Selection Colors
+	skinClusterInflUpdateSelectionColors $gArtSkinInfluencesList;
+
+	$artSkinInflSyncGate = 0;
+}
+
+
+// Called when the selection is about to change.
+// Used to keep tracking of the last selected item.
+// Also used to remember selection order of influences
+// (which is needed for the move weights tool)
+//
+global proc int artSkinInflListChanging( string $item, int $state )
+{
+	global string $gArtSkinOrderedInfluenceSelectionList[];
+	global string $artSkinLastSelectedInfluence;
+	global int $artSkinInflSyncGate;
+
+	// Prevent reentrency
+	if( $artSkinInflSyncGate==0 )
+	{
+		if( $state )
+		{
+			$artSkinLastSelectedInfluence = $item;
+		}
+		else
+		{
+			$artSkinLastSelectedInfluence = "";	
+		}
+	}
+
+	if( $state ) {
+		if( !stringArrayContains($item, $gArtSkinOrderedInfluenceSelectionList) ) {
+			$gArtSkinOrderedInfluenceSelectionList[size($gArtSkinOrderedInfluenceSelectionList)] = $item;
+		}
+	}
+	else {
+		if( stringArrayContains($item, $gArtSkinOrderedInfluenceSelectionList) ) {
+			$gArtSkinOrderedInfluenceSelectionList = stringArrayRemove( { $item }, $gArtSkinOrderedInfluenceSelectionList);
+		}
+	}
+
+	return true;
+}
+
+global proc artSkinInflListChanged( string $artCommand )
+// Called once the influence list selection or content has changed
+{
+	global string $artSkinLastSelectedInfluence;
+	global int $artSkinInflSyncGate;
+	global string $gArtSkinInfluencesList;
+
+	if ($artSkinInflSyncGate) return;
+	$artSkinInflSyncGate = 1;
+
+	int $selectMode = (`artAttrSkinPaintCtx -q -skinPaintMode (currentCtx())` == 0);
+	string	$influence = $artSkinLastSelectedInfluence;
+		
+    // Update Paint Selection
+	artSkinSelectInfluence( $artCommand, $influence );
+	
+	// Update scene selection, scene must be sync wih the entre contains of the selection list	    
+	if ($selectMode) {
+		artSkinInfSyncSelectionFromList( $influence );
+	}
+	    
+    // Update Colors
+	skinClusterInflUpdateSelectionColors $gArtSkinInfluencesList;
+
+	$artSkinInflSyncGate = 0;
+}
+
+global proc artSkinInflSceneSelectionChanged( )
+// Called once the scene selection has changed
+{
+	global int $artSkinInflSyncGate;
+	global string $gArtSkinInfluencesList;
+	global string $gAartSkinCurrentInfluence;
+
+	string $currContext = `currentCtx`;
+	int $paintWeightMode = (`artAttrSkinPaintCtx -q -skinPaintMode $currContext` == 1); 
+	if ($paintWeightMode) return;
+
+	if ($artSkinInflSyncGate) return;
+	$artSkinInflSyncGate = 1;
+	
+	// Sync the selection list to selection state to match the new selection
+	// List selection must be updated with the selection of the entire scene
+	artAttrSkinSetInfluenceAsCurrent(artSkinSyncListFromSceneSelection());
+	artAttrSkinPaintCtx -e -inf $gAartSkinCurrentInfluence $currContext; 
+
+	// Update Selection Colors
+	skinClusterInflUpdateSelectionColors $gArtSkinInfluencesList;
+
+	$artSkinInflSyncGate = 0;
+}
+
+
+global proc artSkinUpdateSelectionStateAfterListRebuild()
+{
+	global string $gAartSkinCurrentInfluence;
+	artSkinInfSyncSelectionFromList($gAartSkinCurrentInfluence);	
+}
+
+////
+global proc string artSkinInflGetSelection( string $softSelection[], int $addHardSelectToSoftSelect )
+{
+	// This method currently gets its information from the influences list
+	// In the future it could be 
+    global string $gAartSkinCurrentInfluence;
+    global string $gArtSkinInfluencesList;
+	global string $gArtSkinOrderedInfluenceSelectionList[];
+
+	clear( $softSelection );
+
+	if( `treeView -q -exists $gArtSkinInfluencesList` )
+	{
+		$softSelection = $gArtSkinOrderedInfluenceSelectionList;
+		
+		if( ($gAartSkinCurrentInfluence!="")&& !$addHardSelectToSoftSelect )
+		{
+			string $toRemove[];
+			$toRemove[0] = $gAartSkinCurrentInfluence;
+			
+			stringArrayRemove( $toRemove, $softSelection );
+		}
+	}
+	else if( $addHardSelectToSoftSelect && ($gAartSkinCurrentInfluence!="") )
+	{
+		// If the treeView is not displayed, the selection is exclusively limited to the 
+		// In the future this could be expended to also include the scene selection
+		$softSelection[0] = $gAartSkinCurrentInfluence;
+	}
+	
+	return $gAartSkinCurrentInfluence;
+}
+
+global proc artAttrSkinJointMenuRebuild(string $artCommand)
+//
+//	Description:
+// 		Creates a menu that shows all the paintable joints.
+// 
+{
+	global string $gAartSkinCurrentInfluence;
+	global int $artSkinInflSyncGate;
+	global string $gArtSkinInfluencesList;	
+	global string $gArtSkinOrderedInfluenceSelectionList[];
+
+	if ($artSkinInflSyncGate) return;
+
+	// Refresh the skin cluster list
+	artAttrSkinUpdateSkinClusterList(/*refresh*/true);
+
+	// Find skin cluster nodes
+	string $skinClusters[] = artSkinFindSkinClusterNodes();
+	$gArtSkinOrderedInfluenceSelectionList = {};
+
+	// Populate the influence list (if it exists)
+	int $influenceListExists = `treeView -q -ex $gArtSkinInfluencesList`;
+	if ($influenceListExists) {
+		skinClusterInflPopulate($skinClusters, $gArtSkinInfluencesList);
+	}
+
+	// Bail out if we don't have a skin cluster
+	if (size($skinClusters) == 0) return;
+
+	// First try to select current influence from list (if it exists)
+	string $influenceToSelect;
+	if ($influenceListExists) {
+		if (size($gAartSkinCurrentInfluence) != 0 &&
+			`treeView -q -itemExists $gAartSkinCurrentInfluence $gArtSkinInfluencesList`)
+		{
+			$influenceToSelect = $gAartSkinCurrentInfluence;
+		}
+	}
+
+	// Next try to select influence from current skin cluster
+	if ($influenceToSelect == "") {
+		string $skinCluster;
+		for ($skinCluster in $skinClusters) {
+			string $skinClusterPlug = $skinCluster + ".ptt";
+			string $connections[]   = `listConnections $skinClusterPlug`;
+			if (size($connections) > 0 && $connections[0] != "") {
+				$influenceToSelect = $connections[0];
+				break;
+			}
+		}
+	}
+
+	// Pick an influence from the list of influences
+	if ($influenceToSelect == "") {
+		string $skinCluster;
+		for ($skinCluster in $skinClusters) {
+			string $influences[] = `skinCluster -q -inf $skinCluster`;
+			if (size($influences) > 0) {
+				if (stringArrayContains($gAartSkinCurrentInfluence, $influences)) {
+					$influenceToSelect = $gAartSkinCurrentInfluence; // Use current influence
+					break;
+				} else {
+					$influenceToSelect = $influences[0]; // Default to first one
+					break;
+				}
+			}
+		}
+	}
+
+	if ($influenceToSelect != "") {
+		if (!`exists artSkinSelectInfluence`) source "artAttrSkinCallback";
+
+		// If the influence to select is a skinCluster, we are in DQ weights (blendWeight) mode
+		if (stringArrayContains($influenceToSelect, $skinClusters)) {
+			if(`optionMenuGrp -exists artAttrSkinWeightType`) {
+				optionMenuGrp -e -select 2 artAttrSkinWeightType;
+			}
+		}
+		else {
+			// If the influence is not a cluster, then we are in skin weights mode.
+			artSkinSelectInfluenceForCluster($artCommand, $influenceToSelect, "");
+			$gArtSkinOrderedInfluenceSelectionList[size($gArtSkinOrderedInfluenceSelectionList)] = $influenceToSelect;
+
+			if ($influenceListExists && `treeView -q -itemExists $influenceToSelect $gArtSkinInfluencesList`) {
+				treeView -e -si $influenceToSelect true $gArtSkinInfluencesList;
+				// showItem deselects other items so only do it if there is one item selected
+				if (size(`treeView -q -si $gArtSkinInfluencesList`) == 1) {
+					treeView -e -showItem $influenceToSelect $gArtSkinInfluencesList;
+				}
+			}
+
+			if(`optionMenuGrp -exists artAttrSkinWeightType`) {
+				optionMenuGrp -e -select 1 artAttrSkinWeightType;
+			}
+		}
+
+		// Update the object states from the skin weight type.
+		if(`optionMenuGrp -exists artAttrSkinWeightType`) {
+			artAttrSkinWeightTypeCallback($artCommand);
+		}
+	}
+
+	artAttrSkinSetNormalizationMethod($skinClusters[0]);
+}
+
+///////////////////////////////////////////////////////////////////
+// Main procedure - creates a popup menu listing all active joints.
+///////////////////////////////////////////////////////////////////
+
+global proc artAttrSkinJointMenu(string $parent, string $artCommand)
+//
+//	Description:
+// 		Creates a menu that shows all the paintable joints.
+// 
+{
+	if (!`exists artAttrSkinJointMenuRebuild`) source skinClusterInflMenu;	
+	artAttrSkinJointMenuRebuild($artCommand);
+}

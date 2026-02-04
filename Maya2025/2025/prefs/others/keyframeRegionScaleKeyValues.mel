@@ -1,0 +1,48 @@
+// ===========================================================================
+// Copyright 2024 Autodesk, Inc. All rights reserved.
+//
+// Use of this software is subject to the terms of the Autodesk license
+// agreement provided at the time of installation or download, or which
+// otherwise accompanies this software in either electronic or hard copy form.
+// ===========================================================================
+//
+//
+//  Creation Date:  March 17, 1997
+//
+//  Description:
+//      This script sets the values for the specified keyframeRegionScaleKey
+//	context within the tool property sheet.
+//
+//  Input Arguments:
+//		string $context			The name of the actual context being edited
+//
+//  Return Value:
+//      None.
+//
+global proc keyframeRegionScaleKeyValues (string $context)
+{
+	string $parent = `toolPropertyWindow -query -location`;
+	setParent $parent;
+
+	string $currentOption = `keyframeRegionScaleKeyCtx -query -type $context`;
+	int $option = 1;
+	if ($currentOption == "manip") $option = 2;
+
+	int $scaleSelectedKeys = `keyframeRegionScaleKeyCtx -query -ssk $context`;
+
+	radioButtonGrp -edit
+		-onCommand1 ("keyframeRegionScaleKeyCtx -edit -type rect " + $context)
+		-onCommand2 ("keyframeRegionScaleKeyCtx -edit -type manip " + $context)
+		-select $option
+		keyframeRegionScaleKeyOption;
+
+	checkBoxGrp -edit
+		-onCommand1 ("keyframeRegionScaleKeyCtx -edit -ssk on " + $context)
+		-offCommand1 ("keyframeRegionScaleKeyCtx -edit -ssk off " + $context)
+		-value1 $scaleSelectedKeys
+		keyframeRegionScaleSelectedKeysGrp;
+
+	string $helpTag = "ScaleKeyTool";
+	toolPropertySetCommon $context "scale_M.png" $helpTag;
+	toolPropertySelect "keyframeRegionScaleKey";
+}

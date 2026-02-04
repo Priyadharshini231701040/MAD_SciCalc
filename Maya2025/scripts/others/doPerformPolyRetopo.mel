@@ -1,0 +1,381 @@
+// ===========================================================================
+// Copyright 2024 Autodesk, Inc. All rights reserved.
+//
+// Use of this software is subject to the terms of the Autodesk license
+// agreement provided at the time of installation or download, or which
+// otherwise accompanies this software in either electronic or hard copy form.
+// ===========================================================================
+
+// Internal function to do the bulk of the Mesh Inspector dialog.  The $allow_continue_if_non_manifold argument
+// controls whether the Ignore-and-continue button is visible when the mesh is non-manifold.
+proc doRetopoPreCmdInspectInput( int $allow_continue_if_non_manifold, int $errors[] )
+{
+    string $form = `setParent -q`;
+
+    // Localisation strings
+    string $descText =                  (uiRes("m_doPerformPolyRetopo.kIssuesDesc"));
+    string $helpTextContinue =          (uiRes("m_doPerformPolyRetopo.kHelpDesc"));
+    string $helpTextCancelOnly =        (uiRes("m_doPerformPolyRetopo.kHelpCancelOnlyDesc"));
+    string $urlText =                   (uiRes("m_doPerformPolyRetopo.kURLText"));
+    string $abortLbl =                  (uiRes("m_doPerformPolyRetopo.kAbortLbl"));
+    string $continueLbl =               (uiRes("m_doPerformPolyRetopo.kContinueLbl"));
+
+    string $smallEdgeErrorText =        (uiRes("m_doPerformPolyRetopo.kSmallEdgeError"));
+    string $smallEdgeFixText =          (uiRes("m_doPerformPolyRetopo.ksmallEdgeFix"));
+
+    string $skinnyTriangleErrorText =   (uiRes("m_doPerformPolyRetopo.kSkinnyTriangleError"));
+    string $skinnyTriangleFixText =     (uiRes("m_doPerformPolyRetopo.kSkinnyTriangleFix"));
+
+    string $nonManifoldErrorText =      (uiRes("m_doPerformPolyRetopo.kNonManifoldError"));
+    string $nonManifoldFixText =        (uiRes("m_doPerformPolyRetopo.kNonManifoldFix"));
+
+    string $hardEdgeErrorText =         (uiRes("m_doPerformPolyRetopo.kHardEdgesError"));
+    string $hardEdgeFixText =           (uiRes("m_doPerformPolyRetopo.kHardEdgesFix"));
+
+    string $lowResMeshPreProcessErrorText = (uiRes("m_doPerformPolyRetopo.kLowResPreProcessError"));
+    string $lowResMeshPreProcessFixText =   (uiRes("m_doPerformPolyRetopo.kLowResPreProcessFix"));
+
+    string $targetFaceCountPreProcessErrorText = (uiRes("m_doPerformPolyRetopo.kTargetFaceCountPreProcessError"));
+    string $targetFaceCountPreProcessFixText =   (uiRes("m_doPerformPolyRetopo.kTargetFaceCountPreProcessFix"));
+
+    // URL stuff
+    string $href = "<a href=\"https://knowledge.autodesk.com/support/maya/learn-explore/caas/CloudHelp/cloudhelp/2020/ENU/Maya-Modeling/files/GUID-98239F6D-12E7-451D-9BD9-0720D9CE6969-htm.html\" style=\"color:#00BDBD\">";
+    $href += ($urlText+"</a>");
+
+
+    // Margin and spacer
+    int $margin =           16;
+    int $topMargin =        $margin;
+    int $leftMargin =       $margin;
+    int $botMargin =        $margin;
+    int $rightLargeMargin = $margin * 5;
+    int $rightMargin =      $margin;
+
+    int $hTextSpacer =      16;
+    int $hBulletSpacer =    $hTextSpacer + 5;
+    int $hMiniTextSpacer =  3;
+    int $vBulletSpacer =    5;
+    int $vWarningSpacer =   16;
+    int $vButtonSpacer =    5;
+    int $hButtonSpacer =    $hTextSpacer*2;
+
+
+
+    // All the elements require in the layout
+    string $warningIcon =       `image -i "warningModalScale.png" -w 32 -h 32`;
+
+    string $descLabel =         `text -l $descText -align "left"`;
+    string $urlLabel =          `text -l $href -hl true -align "left"`;
+    string $abortButton =       `button -l $abortLbl -c ("layoutDialog -dismiss \""+$abortLbl+"\"")`;
+
+    // Creation bullet point
+    string $tempBulletIcons[] = {};
+    for( $idx = 0 ; $idx < size($errors); ++$idx )
+    {
+        $tempBulletIcons[$idx] = `image -i "dotCrop.png" -w 4 -h 4`;
+    }
+
+
+    // Arrays of Label and Icons
+    string $bulletPointIcons[] = {};
+    string $errorsLabels[];
+    string $fixLabels[];
+
+
+    int $indexInArrays = 0;
+
+    int $is_manifold = 1;
+    for ($e in $errors) 
+    {
+        $bulletPointIcons[$indexInArrays] = $tempBulletIcons[$indexInArrays];
+
+        switch ($e) 
+        {
+            // non manifold
+            case 1:
+                $errorsLabels[$indexInArrays] = `text -l $nonManifoldErrorText -align "left" -font "boldLabelFont"`;
+                $fixLabels[$indexInArrays] = `text -l $nonManifoldFixText -align "left"`;
+                $is_manifold = 0;
+                break;
+
+            // hard edges
+            case 2:
+                $errorsLabels[$indexInArrays] = `text -l $hardEdgeErrorText -align "left" -font "boldLabelFont"`;
+                $fixLabels[$indexInArrays] = `text -l $hardEdgeFixText -align "left"`;
+                break;
+
+            // small edges
+            case 3:
+                $errorsLabels[$indexInArrays] = `text -l $smallEdgeErrorText -align "left" -font "boldLabelFont"`;
+                $fixLabels[$indexInArrays] = `text -l $smallEdgeFixText -align "left"`;
+                break;
+
+            // skinny triangles
+            case 4:
+                $errorsLabels[$indexInArrays] = `text -l $skinnyTriangleErrorText -align "left" -font "boldLabelFont"`;
+                $fixLabels[$indexInArrays] = `text -l $skinnyTriangleFixText -align "left"`;
+                break;
+                
+            // low res mesh with preprocessing
+            case 5:
+                $errorsLabels[$indexInArrays] = `text -l $lowResMeshPreProcessErrorText -align "left" -font "boldLabelFont"`;
+                $fixLabels[$indexInArrays] = `text -l $lowResMeshPreProcessFixText -align "left"`;
+                break;
+
+            // target face count with preprocessing
+            case 6:
+                $errorsLabels[$indexInArrays] = `text -l $targetFaceCountPreProcessErrorText -align "left" -font "boldLabelFont"`;
+                $fixLabels[$indexInArrays] = `text -l $targetFaceCountPreProcessFixText -align "left"`;
+                break;
+
+            default:
+                break;
+        }
+
+        ++$indexInArrays;
+    }
+
+    // Buttons and labels that are dependent on whether the mesh is manifold
+    int $continue_button_is_visible = $is_manifold || $allow_continue_if_non_manifold;
+    string $continueButton = `button -l $continueLbl -visible $continue_button_is_visible -c ("layoutDialog -dismiss \""+$continueLbl+"\"")`;
+    string $helpText = $continue_button_is_visible ? $helpTextContinue : $helpTextCancelOnly;
+    string $helpLabel = `text -l $helpText -align "left"`;
+
+    // Layout for warning icon and + desc label
+    formLayout -edit
+
+        // Warning Icon
+        -attachForm            $warningIcon         "top"       $topMargin                              // origin + $topMargin
+        -attachForm            $warningIcon         "left"      $leftMargin                             // origin + $topMargin
+        -attachNone            $warningIcon         "bottom"
+        -attachNone            $warningIcon         "right"
+
+
+        //desc Label
+        -attachForm            $descLabel           "top"       $topMargin                              // origin + $topMargin
+        -attachControl         $descLabel           "left"      $vWarningSpacer     $warningIcon        // warningIconPosition + $vWarningSpacer
+        -attachNone            $descLabel           "bottom"
+        -attachForm            $descLabel           "right"     $rightLargeMargin 
+
+    $form;
+
+
+    string $currentAbove = $descLabel;
+
+    for( $idx = 0 ; $idx < size($errors); ++$idx ) 
+    {
+	    string $currentBullet = $bulletPointIcons[$idx];
+        string $currentErrorLabel = $errorsLabels[$idx];
+        string $currentFixLabel = $fixLabels[$idx];
+
+
+        formLayout -edit
+
+                // Bullet point icon
+                -attachControl         $currentBullet           "top"       $hBulletSpacer        $currentAbove        // currentAbovePosition + $hTextSpacer
+                -attachControl         $currentBullet           "left"      $vWarningSpacer     $warningIcon      // warningIconPosition + $vWarningSpacer
+                -attachNone            $currentBullet           "bottom"
+                -attachNone            $currentBullet           "right"
+
+                // Error Label
+                -attachControl         $currentErrorLabel       "top"       $hTextSpacer        $currentAbove       // currentAbovePosition + $hTextSpacer
+                -attachControl         $currentErrorLabel       "left"      $vBulletSpacer      $currentBullet      // BulletPosition + $vBulletSpacer
+                -attachNone            $currentErrorLabel       "bottom"
+                -attachForm            $currentErrorLabel       "right"     $rightLargeMargin
+                
+                // Fix label
+                -attachControl         $currentFixLabel         "top"       $hMiniTextSpacer    $currentErrorLabel  // currentErrorPotition + $hMiniTextSpacer
+                -attachControl         $currentFixLabel         "left"      $vBulletSpacer      $currentBullet      // BulletPosition + $vBulletSpacer
+                -attachNone            $currentFixLabel         "bottom"
+                -attachForm            $currentFixLabel         "right"     $rightLargeMargin 
+
+        $form;
+
+
+        $currentAbove = $currentFixLabel;
+	}
+
+     // Layout for URL + help label + buttons
+    formLayout -edit
+
+        // Help Label
+        -attachControl         $helpLabel           "top"       $hTextSpacer        $currentAbove       // currentAbovePosition + $hTextSpacer
+        -attachControl         $helpLabel           "left"      $vWarningSpacer     $warningIcon        // warningIconPosition + $vWarningSpacer
+        -attachNone            $helpLabel           "bottom"
+        -attachForm            $helpLabel           "right"     $rightLargeMargin 
+
+        //URL
+        -attachControl         $urlLabel            "top"       $hTextSpacer        $helpLabel          // helpLabelPosition + $hTextSpacer
+        -attachControl         $urlLabel            "left"      $vWarningSpacer     $warningIcon        // warningIconPosition + $vWarningSpacer
+        -attachNone            $urlLabel            "bottom"
+        -attachForm            $urlLabel            "right"     $rightLargeMargin 
+
+        //continue button
+        -attachControl         $continueButton      "top"       $hButtonSpacer      $urlLabel
+        -attachPosition        $continueButton      "left"      $vButtonSpacer      50
+        -attachForm            $continueButton      "bottom"    $botMargin
+        -attachPosition        $continueButton      "right"     $vButtonSpacer      75
+
+        //abort button
+        -attachControl         $abortButton         "top"       $hButtonSpacer      $urlLabel
+        -attachPosition        $abortButton         "left"      $vButtonSpacer      75
+        -attachForm            $abortButton         "bottom"    $botMargin
+        -attachForm            $abortButton         "right"     $rightMargin
+
+
+    $form;
+
+
+}
+
+// Version 1 of the inspector: Ignore-and-continue button is always visible.
+global proc retopoPreCmdInspectInput( int $errors[] )
+{
+    int $allow_continue_if_manifold = 1;
+    doRetopoPreCmdInspectInput( $allow_continue_if_manifold, $errors );
+}
+
+// Version 2 of the inspector: Ignore-and-continue button is visible for manifold meshes only.
+global proc retopoPreCmdInspectInputEnforceManifold( int $errors[] )
+{
+    int $allow_continue_if_manifold = 0;
+    doRetopoPreCmdInspectInput( $allow_continue_if_manifold, $errors );
+}
+
+global proc doPerformPolyRetopo( int $version, string $args[])
+// Version 1:
+//    0: Enable symmetry
+//    1: Axis direction
+//    2: Axis position 
+//    3: Keep original
+//    4: Pre-process mesh
+//    5: Keep hard edges
+//    6: Regularity
+//    7: Uniformity
+//    8: Anisotropy
+//    9: Target face count
+//    10: Target tolerance
+//    11: Use component tags
+//    12: Component tags string
+//    13: Check edge angle for feature edges
+//    14: Angle to use 
+//    15: Inspect the input mesh before trying to run retopo
+//    16: Axis offset
+//    17: Short edge tolerance
+//    18: Thin triangle angle tolerance
+{
+	string $cmd;
+    
+    if (1 == $version)
+    {
+        int $inspectInput = $args[15];
+        if ($inspectInput) {
+            string $queryCmd = "polyRetopo -q  -inspectMesh";
+            $queryCmd += (" -preserveHardEdges " + $args[5]);
+            $queryCmd += (" -shortEdgeTolerance " + $args[17]);
+            $queryCmd += (" -thinTriangleAngleTolerance " + $args[18]);
+            $queryCmd += (" -targetFaceCount " + $args[9]);
+            $queryCmd += (" -preprocessMesh " + $args[4]);
+
+            int $errors[] = `eval $queryCmd`;
+            int $nbErrors = size($errors);
+            if (0 < $nbErrors) {
+                string $title = (uiRes("m_doPerformPolyRetopo.kIssuesTitle"));
+                
+                string $callback = "retopoPreCmdInspectInput {";
+                $callback += $errors[0];
+                int $idx;
+                for ($idx=1; $idx<$nbErrors; $idx++) {
+                    $callback += (", " + $errors[$idx]);
+                }
+                $callback += "}";
+
+                string $response = `layoutDialog -title $title -ui ($callback)`;
+                if ($response != (uiRes("m_doPerformPolyRetopo.kContinueLbl"))) {
+                    return;
+                }
+            }
+        }
+
+        int $keepOriginal = $args[3];
+        int $doSym = $args[0];
+
+        int $axisDirection = $args[1];
+        int $axisPosition = $args[2];
+        int $axisOffset = $args[16];
+        
+        int $doCut = 0;
+        string $polyCutResult[];
+        if (`optionVar -exists "SeparateRetopoCut"`) {
+            $doCut = `optionVar -q "SeparateRetopoCut"`;
+        }
+
+        if (1 == $doCut)
+        {
+            $cmd += "polyCut -deleteFaces 1";
+            if ($axisDirection == 1) {
+                $cmd += (" -cuttingDirection X");
+            } else if ($axisDirection == 3) {
+                $cmd += (" -cuttingDirection Y");
+            } else if ($axisDirection == 5) {
+                $cmd += (" -cuttingDirection Z");
+            }
+            $polyCutResult = `evalEcho $cmd`;
+        }
+
+        $cmd = "polyRetopo";
+        $cmd += (" -caching 1");
+        $cmd += (" -constructionHistory " + `constructionHistory -q -toggle`);
+        $cmd += (" -symmetry " + $doSym);
+        $cmd += (" -axisPosition " + $axisPosition);
+        $cmd += (" -axisOffset " + $axisOffset);
+        $cmd += (" -axis " + $axisDirection);
+        $cmd += (" -replaceOriginal " + !$keepOriginal);
+        $cmd += (" -preprocessMesh " + $args[4]);
+        $cmd += (" -preserveHardEdges " + $args[5]);
+        $cmd += (" -topologyRegularity " + $args[6]);
+        $cmd += (" -faceUniformity " + $args[7]);
+        $cmd += (" -anisotropy " + $args[8]);
+        $cmd += (" -targetFaceCount " + $args[9]);
+        $cmd += (" -targetFaceCountTolerance " + $args[10]);
+        if (1 == $args[11]) {
+            $cmd += (" -useFeatureTags 1 -featureTags \"" + $args[12] + "\"");
+        }
+        if (1 == $args[13]) {
+            $cmd += (" -edgesByAngle 1 -angle \"" + $args[14] + "\"");
+        }
+
+        string $polyRetopoResult[] = `evalEcho $cmd`;
+
+        // If we are keeping the original the we should select the new object.
+        // If wer are just adding to the construction history, and not keeping
+        // the original separate, then the selection stays the same.
+        if ($keepOriginal) 
+        {
+            select $polyRetopoResult[0];
+            showEditorExactHistoryNode $polyRetopoResult[0] $polyRetopoResult[1];
+        }
+        else
+        {
+            string $sel[] = `ls -sl`;
+            if (0 < size($sel))
+            {
+                showEditorExactHistoryNode $sel[0] $polyRetopoResult[0];
+            }
+        }
+
+	    string $sel[] = `ls -sl -long`;
+	    if (0 < size($sel)) {
+		    string $sets[] = `listSets -type 1 -extendToShape -object $sel[0]`;
+		    if (size($sets) > 0) {
+			    string $cmd = ("sets -fe " + $sets[0] + " " + $sel[0] + ";");
+                evalEcho($cmd);
+                if ($keepOriginal) {
+			        $cmd = ("sets -fe " + $sets[0] + " " + $sel[0] + "_Original;");
+                    evalEcho($cmd);
+                }
+            }
+	    }
+    }
+
+}

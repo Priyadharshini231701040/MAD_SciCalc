@@ -1,0 +1,80 @@
+// ===========================================================================
+// Copyright 2024 Autodesk, Inc. All rights reserved.
+//
+// Use of this software is subject to the terms of the Autodesk license
+// agreement provided at the time of installation or download, or which
+// otherwise accompanies this software in either electronic or hard copy form.
+// ===========================================================================
+// Resources for Plug-in: Unfold3D
+// 
+// ----------------------------
+// Registered string resources:
+// ----------------------------
+setPluginResource( "Unfold3D", "kAutoSeamProgressMsg", "UV の継ぎ目を検索中...");
+setPluginResource( "Unfold3D", "kDegenerateEdgeError", "メッシュに縮退したエッジがあります。^1s を使用する前にメッシュをクリーンアップしてください。");
+setPluginResource( "Unfold3D", "kInvalidCmdArgument", "コマンド引数が無効であるか、見つかりません");
+setPluginResource( "Unfold3D", "kLayoutCmdStr", "レイアウト");
+setPluginResource( "Unfold3D", "kLayoutProgressMsg", "UV シェルをパッキング中...");
+setPluginResource( "Unfold3D", "kNoSelectedUVsError", "UV が選択されていません");
+setPluginResource( "Unfold3D", "kNoUVsError", "現在のマップに UV がありません");
+setPluginResource( "Unfold3D", "kNonManifoldEdgeError", "メッシュに非多様体のエッジがあります。^1s を使用する前にメッシュをクリーンアップしてください。");
+setPluginResource( "Unfold3D", "kNonManifoldUVsError", "メッシュに非多様体の UV があります。^1s を使用する前にメッシュをクリーンアップしてください。");
+setPluginResource( "Unfold3D", "kNonManifoldUVsWarning", "非多様体の UV が検出されました。一部の UV は影響を受けない可能性があります。");
+setPluginResource( "Unfold3D", "kNonManifoldVertError", "メッシュに非多様体の頂点があります。^1s を使用する前にメッシュをクリーンアップしてください。");
+setPluginResource( "Unfold3D", "kOptimizeBrushHelpMsg", "UV 最適化ツール: シェル上でドラッグすると、UV のもつれをとき、UV の間隔を均一にできます。");
+setPluginResource( "Unfold3D", "kOptimizeCmdStr", "最適化");
+setPluginResource( "Unfold3D", "kOptimizeProgressMsg", "UV を最適化中...");
+setPluginResource( "Unfold3D", "kPackingNoIslandsError", "パッキングに使用する島が選択されていません。");
+setPluginResource( "Unfold3D", "kSeamsCmdStr", "自動継ぎ目");
+setPluginResource( "Unfold3D", "kSingularEdgeError", "メッシュ内に、接続されていないエッジがあります。^1s を使用する前にメッシュをクリーンアップしてください。");
+setPluginResource( "Unfold3D", "kSingularUVsError", "メッシュ内に、接続されていない UV があります。^1s を使用する前にメッシュをクリーンアップしてください。");
+setPluginResource( "Unfold3D", "kSingularVertError", "メッシュ内に、接続されていない頂点があります。^1s を使用する前にメッシュをクリーンアップしてください。");
+setPluginResource( "Unfold3D", "kUnfold3DError", "Unfold3D エラー: ^1s");
+setPluginResource( "Unfold3D", "kUnfoldBrushHelpMsg", "UV 展開ツール: ドラッグすると、UV をオーバーラップせずに UV メッシュをアンラップできます。");
+setPluginResource( "Unfold3D", "kUnfoldCmdStr", "展開");
+setPluginResource( "Unfold3D", "kUnfoldProgressMsg", "UV を展開中...");
+// 
+// --------------------------
+// Registered node resources:
+// --------------------------
+// 
+// Node: Unfold3DUnfold
+// 
+setNodeNiceNameResource( "Unfold3DUnfold", "Unfold3D を展開" );
+setAttrNiceNameResource( "Unfold3DUnfold", "fzn", "フリーズ" );
+setAttrNiceNameResource( "Unfold3DUnfold", "im", "入力メッシュ" );
+setAttrNiceNameResource( "Unfold3DUnfold", "om", "出力メッシュ" );
+setAttrNiceNameResource( "Unfold3DUnfold", "ite", "反復" );
+setAttrNiceNameResource( "Unfold3DUnfold", "bi", "境界の交差" );
+setAttrNiceNameResource( "Unfold3DUnfold", "trif", "三角形の反転" );
+setAttrNiceNameResource( "Unfold3DUnfold", "msiz", "マップ サイズ" );
+setAttrNiceNameResource( "Unfold3DUnfold", "pack", "パッキング" );
+setAttrNiceNameResource( "Unfold3DUnfold", "rspac", "ルーム スペース" );
+setAttrNiceNameResource( "Unfold3DUnfold", "mdp", "DAG パスをメッシュ" );
+setAttrNiceNameResource( "Unfold3DUnfold", "uvl", "選択した UV リスト" );
+setAttrNiceNameResource( "Unfold3DUnfold", "usn", "UV セット名" );
+setAttrNiceNameResource( "Unfold3DUnfold", "mue", "Memusexported" );
+setAttrNiceNameResource( "Unfold3DUnfold", "mve", "Memvsexported" );
+setAttrNiceNameResource( "Unfold3DUnfold", "miee", "Memisevereval" );
+setAttrNiceNameResource( "Unfold3DUnfold", "fza", "フリーズの影響を受ける" );
+// 
+// Node: Unfold3DOptimize
+// 
+setNodeNiceNameResource( "Unfold3DOptimize", "Unfold3D の最適化" );
+setAttrNiceNameResource( "Unfold3DOptimize", "fzn", "フリーズ" );
+setAttrNiceNameResource( "Unfold3DOptimize", "im", "入力メッシュ" );
+setAttrNiceNameResource( "Unfold3DOptimize", "om", "出力メッシュ" );
+setAttrNiceNameResource( "Unfold3DOptimize", "ite", "反復" );
+setAttrNiceNameResource( "Unfold3DOptimize", "bi", "境界の交差" );
+setAttrNiceNameResource( "Unfold3DOptimize", "trif", "三角形の反転" );
+setAttrNiceNameResource( "Unfold3DOptimize", "msiz", "マップ サイズ" );
+setAttrNiceNameResource( "Unfold3DOptimize", "rspac", "ルーム スペース" );
+setAttrNiceNameResource( "Unfold3DOptimize", "sa", "サーフェス角度" );
+setAttrNiceNameResource( "Unfold3DOptimize", "pow", "累乗" );
+setAttrNiceNameResource( "Unfold3DOptimize", "mdp", "DAG パスをメッシュ" );
+setAttrNiceNameResource( "Unfold3DOptimize", "uvl", "選択した UV リスト" );
+setAttrNiceNameResource( "Unfold3DOptimize", "usn", "UV セット名" );
+setAttrNiceNameResource( "Unfold3DOptimize", "mue", "Memusexported" );
+setAttrNiceNameResource( "Unfold3DOptimize", "mve", "Memvsexported" );
+setAttrNiceNameResource( "Unfold3DOptimize", "miee", "Memisevereval" );
+setAttrNiceNameResource( "Unfold3DOptimize", "fza", "フリーズの影響を受ける" );

@@ -1,0 +1,20 @@
+// ===========================================================================
+// Copyright 2024 Autodesk, Inc. All rights reserved.
+//
+// Use of this software is subject to the terms of the Autodesk license
+// agreement provided at the time of installation or download, or which
+// otherwise accompanies this software in either electronic or hard copy form.
+// ===========================================================================
+global proc int removeUnusedForSkin(string $skinCluster, int $verbose)
+{
+	int $nbUnused = `skinCluster -q -rui $skinCluster`;
+	if ($nbUnused > 0) {
+		string $cmd = ("skinCluster -e -rui 1 " + $skinCluster);
+		if ($verbose) {
+			evalEcho $cmd;
+		} else {
+			eval $cmd;
+		}
+	}
+	return $nbUnused;
+}

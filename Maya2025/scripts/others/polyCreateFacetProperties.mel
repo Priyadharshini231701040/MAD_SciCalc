@@ -1,0 +1,16 @@
+// ===========================================================================
+// Copyright 2024 Autodesk, Inc. All rights reserved.
+//
+// Use of this software is subject to the terms of the Autodesk license
+// agreement provided at the time of installation or download, or which
+// otherwise accompanies this software in either electronic or hard copy form.
+// ===========================================================================
+//
+// This script creates the controls for a POLYGONAL append tool property sheet.
+// The values for the property sheet are set in the file polyCreateFacetValues.mel
+//
+
+global proc polyCreateFacetProperties ()
+{
+	polyEditFacetProperties("polyCreateFacet", "polyCreateFacetCtx");
+}

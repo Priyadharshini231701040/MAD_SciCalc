@@ -1,0 +1,21 @@
+
+<?xml version='1.0' encoding='UTF-8'?>
+<templates>
+	<using package='maya'/>
+	<using package='std'/>
+	<template name='NEfloor'>
+		<attribute name='output' type='maya.doubleLinear'>
+			<label>Output</label>
+		</attribute>
+		<attribute name='input' type='maya.doubleLinear'>
+			<label>Input</label>
+		</attribute>
+	</template>
+	<view name='NEDefault' template='NEfloor'>
+		<property name='output'/>
+		<property name='input'/>
+	</view>
+	<view name='NEDefaultSoloOutput' template='NEfloor'>
+		<property name='output'/>
+	</view>
+</templates>

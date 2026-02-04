@@ -1,0 +1,55 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<templates>
+	<using package='maya'/>
+	<template name='NEaiUvTransform'>
+		<attribute name='outColor' type='maya.float3'>
+			<label>Out Color</label>
+		</attribute>
+		<attribute name='passthrough' type='maya.float3'>
+			<label>Passthrough</label>
+		</attribute>
+		<attribute name='coverage' type='maya.float2'>
+			<label>Coverage</label>
+		</attribute>
+		<attribute name='scaleFrame' type='maya.float2'>
+			<label>Scale Frame</label>
+		</attribute>
+		<attribute name='translateFrame' type='maya.float2'>
+			<label>Translate Frame</label>
+		</attribute>
+		<attribute name='rotateFrame' type='maya.float'>
+			<label>Rotate Frame</label>
+		</attribute>
+		<attribute name='pivotFrame' type='maya.float2'>
+			<label>Pivot Frame</label>
+		</attribute>
+		<attribute name='wrapFrameColor' type='maya.float3'>
+			<label>Wrap Frame Color</label>
+		</attribute>
+		<attribute name='repeat' type='maya.float2'>
+			<label>Repeat</label>
+		</attribute>
+		<attribute name='offset' type='maya.float2'>
+			<label>Offset</label>
+		</attribute>
+		<attribute name='rotate' type='maya.float'>
+			<label>Rotate</label>
+		</attribute>
+		<attribute name='pivot' type='maya.float2'>
+			<label>Pivot</label>
+		</attribute>
+		<attribute name='noise' type='maya.float2'>
+			<label>Noise</label>
+		</attribute>
+
+	</template>
+	<view name='NEDefault' template='NEaiUvTransform'>
+		<property name='outColor'/>
+		<property name='passthrough'/>
+		<property name='offset'/>
+		<property name='rotate'/>
+	</view>
+	<view name='NEDefaultSoloOutput' template='NEaiUvTransform'>
+		<property name='outColor'/>
+	</view>
+</templates>

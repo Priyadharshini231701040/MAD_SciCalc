@@ -1,0 +1,241 @@
+// ===========================================================================
+// Copyright 2024 Autodesk, Inc. All rights reserved.
+//
+// Use of this software is subject to the terms of the Autodesk license
+// agreement provided at the time of installation or download, or which
+// otherwise accompanies this software in either electronic or hard copy form.
+// ===========================================================================
+//
+//  Procedure: importSkinMap
+//
+//	Description:
+//		This mel script is used to import a weight map for the skinning
+//		data for each joint that affects the selected skin.
+//
+//	    To use, select the skin or skins, and type "importSkinMap"
+//
+//
+
+proc int checkForLattice(string $obj) {
+	
+	string $cpShape[] = `ls -type controlPoint $obj`;
+	int $isLattice = 0;
+	if (size($cpShape) > 0) {
+		if (nodeType($obj) == "lattice") {
+			$isLattice = 1;
+		}
+	} else {
+		$cpShape = `listRelatives -pa -type controlPoint $obj`;
+		for ($cp in $cpShape) {
+			if (nodeType($cp) == "lattice") {
+				$isLattice = 1;
+				break;
+			}
+		}
+	}
+	if ($isLattice) {
+		string $warnMsg = (uiRes("m_importSkinMap.kSkippingWarn"));
+		warning(`format -s $obj $warnMsg`);
+	}
+	return $isLattice;
+}
+
+global proc int importSkinWeightMap(int $filterSelected, string $fileName, string $fileType)
+{
+	string $ftype[] = `file -q -type $fileName`;
+	if ($ftype[0] != "") {
+		error -n (uiRes("m_importSkinMap.kFileExportError"));
+		return 0;
+	}
+	
+	source "artAttrSkinCallback.mel";
+	source "artAttrSkinJointMenu.mel";
+
+	// Get the selected skins.
+	int $latticeFound = 0;
+	string $selectedSkins[];
+
+	string $sel;
+	string $currentSelection[] = `ls -sl -objectsOnly`;
+	string $filter = ($filterSelected ? "source" : "");
+	for ($sel in $currentSelection) {
+		if (checkForLattice($sel)) {
+			$latticeFound = 1;
+			continue;
+		}
+
+		// Find the selected clusters
+		string $clusters[] = findRelatedSkinClusters($sel, $filter, "");
+		if (size($clusters) > 0) {
+			$selectedSkins[size($selectedSkins)] = $sel;
+		}
+	}
+
+	if (size($selectedSkins) == 0) {
+		if ($latticeFound) {
+			error -n (uiRes("m_importSkinMap.kLatticeError"));
+		} else {
+			error -n (uiRes("m_importSkinMap.kSkinError"));
+		}
+		return 0;
+	}
+
+	$fileId = fopen($fileName, "r");
+	if ($fileId == 0) {
+		string $error = (uiRes("m_importSkinMap.kUnabletoOpenFile"));
+		error -n `format -s $fileName $error`;
+		return 0;
+	}
+
+	// Find the file and directory name.
+	string $buff[];
+	tokenize($fileName,"/",$buff);
+	string $fn = $buff[size($buff)-1];
+	tokenize($fn,"\\",$buff);
+	$fn = $buff[size($buff)-1];	
+	$dir = substring($fileName,1,size($fileName)-size($fn));
+	tokenize($fn,".",$buff);
+	$fn = $buff[0];
+	$dir += $fn;
+
+	// Read in the master file that links the joint names to the map names.
+	string $clusters[], $clusterSkins[]; // For post-normalization
+	string $joints[], $jointSkins[], $jointClusters[], $jointFiles[]; // For importing weights
+	
+	string $nextLine = `fgetline $fileId`;
+	while (size($nextLine) > 0) {
+		string $tokens[];
+		if (tokenize($nextLine,$tokens) == 3) {
+			string $skin = $tokens[0];
+			if (stringArrayContains($skin, $selectedSkins)) {
+				// Skin is selected
+				string $file = $tokens[2];
+				string $filePath = ($dir + "/" + $file);
+				if (`file -q -ex $filePath`) {
+					// File exists
+					string $joint = $tokens[1];
+
+					int $found = false;
+					string $cluster;
+					string $relatedClusters[] = findRelatedSkinClusters($skin, $filter, "");
+					for ($cluster in $relatedClusters) {
+						if (stringArrayContains($joint, `skinCluster -q -wi $cluster`)) {
+							// Joint's skin cluster is selected)
+							$found = true;
+							int $count = size($joints);
+							$joints[$count] = $joint;
+							$jointSkins[$count] = $skin;
+							$jointFiles[$count] = $file;
+							$jointClusters[$count] = $cluster;
+
+							if (!stringArrayContains($cluster, $clusters)) {
+								int $count = size($clusters);
+								$clusters[$count] = $cluster;
+								$clusterSkins[$count] = $skin;
+							}
+							break;
+						}
+					}
+					if (!$found) {
+						string $fmt = (uiRes("m_importSkinMap.kSkippingJoint"));
+						string $infoMsg = `format -stringArg $joint $fmt`;
+						print($infoMsg);
+					}
+				} else {
+					string $fmt = (uiRes("m_importSkinMap.kSkippingFile"));
+					string $infoMsg = `format -stringArg $filePath $fmt`;
+					print($infoMsg);
+				}
+			} else {
+				string $fmt = (uiRes("m_importSkinMap.kSkippingSkin"));
+				string $infoMsg = `format -stringArg $skin $fmt`;
+				print($infoMsg);
+			}
+		}
+		$nextLine = `fgetline $fileId`;
+	}
+	if (catch(`fclose $fileId`)) {
+		string $error = (uiRes("m_importSkinMap.kFileCloseError"));
+		error -n `format -s $fileName $error`;
+		return 0;
+	}
+
+	int $nbClusters = size($clusters);
+	if ($nbClusters == 0) {
+		string $error = (uiRes("m_importSkinMap.kNothingToImport"));
+		error -n `format -s $fileName $error`;
+		return 0;
+	}
+
+	// Make sure we are in Skin Paint Weight Tool.
+ 	string $savedTool = `currentCtx`;
+	artAttrSkinToolScript 4;
+ 	$fileType = eval("artAttrSkinPaintCtx -query -exportfiletype `currentCtx`");
+
+	// Prepare skin clusters
+	int $i;
+	int $normalizeWeights[];
+	for ($i = 0; $i < $nbClusters; ++$i) {
+		string $cluster = $clusters[$i];
+		$normalizeWeights[$i] = getAttr($cluster + ".normalizeWeights");
+		setAttr ($cluster + ".normalizeWeights") 0;
+		skinPercent -prw 1.1 $cluster; // set all weights to zero
+	}
+		
+	// Set the paint operation to 'replace'.
+	artAttrSkinPaintCtx -e -selectedattroper "absolute" `currentCtx`;
+
+	// Import maps
+	int $nbJoints = size($joints);
+	for ($i = 0; $i < $nbJoints; ++$i) {
+		string $joint    = $joints[$i];
+		string $skin     = $jointSkins[$i];
+		string $cluster  = $jointClusters[$i];
+		string $file     = $jointFiles[$i];
+		string $filePath = ($dir + "/" + $file);
+
+		// Make the joint a selected node.
+		select -r $skin;
+		artSkinSelectInfluenceForCluster("artAttrSkinPaintCtx", $joint, $cluster);
+
+		string $format = (uiRes("m_importSkinMap.kImportingFile"));
+		string $infoMsg = `format -stringArg $file -stringArg $skin -stringArg $joint $format`;
+		print $infoMsg;
+
+		// Import the attribute map now.
+		artAttrSkinPaintCtx -e -importfileload $filePath `currentCtx`;
+		getAttr -silent ($cluster+".og[0]");
+	}
+
+	// Cleanup
+	for ($i = 0; $i < $nbClusters; ++$i) {
+		string $cluster = $clusters[$i];
+		setAttr ($cluster + ".normalizeWeights") $normalizeWeights[$i];
+		select -r $clusterSkins[$i];
+		skinPercent -normalize true $cluster;
+	}
+
+	// Restore original context/selection
+ 	setToolTo $savedTool;
+	select -r $currentSelection;
+	return 1;
+}
+
+global proc importSkinMap(int $version, string $args[])
+{
+    // Filter based on option box cluster selection
+    int $filterSelected = ($version > 1 ? $args[0] : 0);
+
+	// set the fileBrowser directory to the images dir if it exists
+	//
+	string $imageDir = (`workspace -q -rd`+"sourceimages\/");
+	if (`file -q -ex $imageDir`) {
+		workspace -dir $imageDir;
+	}
+
+	// bring up the file browser dialog so that they can choose a file name
+	//
+	string $importMap = (uiRes("m_importSkinMap.kImportMap"));
+	string $cmd = "importSkinWeightMap " + $filterSelected; 
+	fileBrowser($cmd, $importMap, "map", 0);
+}

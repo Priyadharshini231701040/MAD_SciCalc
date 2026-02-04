@@ -1,0 +1,31 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<templates>
+	<using package='maya'/>
+	<template name='NEaiImage'>
+		<attribute name='outColor' type='maya.float3'>
+			<label>Out Color</label>
+		</attribute>
+		<attribute name='outAlpha' type='maya.float'>
+			<label>Out Alpha</label>
+		</attribute>
+		<attribute name='multiply' type='maya.float3'>
+			<label>Multiply</label>
+		</attribute>
+		<attribute name='offset' type='maya.float3'>
+			<label>Offset</label>
+		</attribute>
+		<attribute name='uvcoords' type='maya.float2'>
+			<label>Uvcoords</label>
+		</attribute>
+	</template>
+	<view name='NEDefault' template='NEaiImage'>
+		<property name='outColor'/>
+		<property name='outAlpha'/>
+		<property name='multiply'/>
+		<property name='offset'/>
+		<property name='uvcoords'/>
+	</view>
+	<view name='NEDefaultSoloOutput' template='NEaiImage'>
+		<property name='outColor'/>
+	</view>
+</templates>

@@ -1,0 +1,67 @@
+// ===========================================================================
+// Copyright 2024 Autodesk, Inc. All rights reserved.
+//
+// Use of this software is subject to the terms of the Autodesk license
+// agreement provided at the time of installation or download, or which
+// otherwise accompanies this software in either electronic or hard copy form.
+// ===========================================================================
+//
+//
+//	Creation Date:	May 29, 1997
+//
+//	Procedure Name:
+//	AEnurbsCurveTemplate
+//
+//	Description Name;
+//	Creates the attribute editor controls for the nurbsCurve node
+//
+//	Input Value:
+//	nodeName
+//
+//	Output Value:
+//	None
+//
+
+global proc AEnurbsCurveTemplate( string $nodeName )
+{
+	editorTemplate -beginScrollLayout;
+
+		editorTemplate -addDynamicControl "lockLength";
+		editorTemplate -beginLayout (uiRes("m_AEnurbsCurveTemplate.kNURBSCurveHistory")) -collapse false;
+			editorTemplate -addControl "minMaxValue";
+			editorTemplate -addControl "spans";
+			editorTemplate -addControl "form";
+			editorTemplate -addControl "degree";
+
+		editorTemplate -addComponents;
+
+		editorTemplate -endLayout;
+	
+		editorTemplate -beginLayout (uiRes("m_AEnurbsCurveTemplate.kComponentDisplay"));
+			editorTemplate -beginNoOptimize;
+			editorTemplate -addControl "dispCV";
+			editorTemplate -addControl "dispEP";
+			editorTemplate -addControl "dispHull";
+			editorTemplate -addControl "dispGeometry";
+			editorTemplate -endNoOptimize;
+		editorTemplate -endLayout;
+	
+		// include/call base class/node attributes
+		AEcontrolPointTemplate  $nodeName;
+	
+		//suppressed attributes
+		editorTemplate -suppress "inPlace";
+		editorTemplate -suppress "header";
+		editorTemplate -suppress "create";
+		editorTemplate -suppress "cached";
+		editorTemplate -suppress "controlPoints";
+		editorTemplate -suppress "weights";
+
+		editorTemplate -suppress "tweakSize";
+		editorTemplate -suppress "minValue";
+		editorTemplate -suppress "maxValue";
+
+	editorTemplate -addExtraControls;
+	editorTemplate -endScrollLayout;
+
+}

@@ -1,0 +1,42 @@
+// ===========================================================================
+// Copyright 2024 Autodesk, Inc. All rights reserved.
+//
+// Use of this software is subject to the terms of the Autodesk license
+// agreement provided at the time of installation or download, or which
+// otherwise accompanies this software in either electronic or hard copy form.
+// ===========================================================================
+//
+//
+//  Creation Date:	May 14, 1997
+//
+//  Procedure Name:
+//	AEblendColorsTemplate
+//
+//  Description:
+//	Creates the attribute editor controls for the blendColorsNode
+//
+//  Input Value:
+//	nodeName
+//
+//  Output Value:
+//	None
+//
+
+
+global proc AEblendColorsTemplate( string $nodeName )
+{
+	AEswatchDisplay  $nodeName;
+	editorTemplate -beginScrollLayout;
+		editorTemplate -beginLayout (uiRes("m_AEblendColorsTemplate.kBlendColorAttr")) -collapse 0;
+			editorTemplate -addControl "blender";
+			editorTemplate -addControl "color1";
+			editorTemplate -addControl "color2";
+            editorTemplate -addControl "renderPassMode";
+		editorTemplate -endLayout;
+	
+		AEdependNodeTemplate $nodeName;
+
+
+	editorTemplate -addExtraControls;
+	editorTemplate -endScrollLayout;
+}

@@ -1,0 +1,26 @@
+// ===========================================================================
+// Copyright 2024 Autodesk, Inc. All rights reserved.
+//
+// Use of this software is subject to the terms of the Autodesk license
+// agreement provided at the time of installation or download, or which
+// otherwise accompanies this software in either electronic or hard copy form.
+// ===========================================================================
+//
+//	Procedure Name:
+//	AEinverseLerpTemplate
+//
+//	Description Name;
+//	Creates the attribute editor controls layout for the inverseLerp node
+//
+//	Input Value:
+//	nodeName
+//
+//	Output Value:
+//	None
+//
+
+global proc AEinverseLerpTemplate( string $nodeName )
+{
+	AEmathNodeTemplate($nodeName, (uiRes("m_AEinverseLerpTemplate.kinverseLerp")), {"input1", "input2", "interpolation"});
+}
+

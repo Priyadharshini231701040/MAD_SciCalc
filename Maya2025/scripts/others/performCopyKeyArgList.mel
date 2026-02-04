@@ -1,0 +1,377 @@
+// ===========================================================================
+// Copyright 2024 Autodesk, Inc. All rights reserved.
+//
+// Use of this software is subject to the terms of the Autodesk license
+// agreement provided at the time of installation or download, or which
+// otherwise accompanies this software in either electronic or hard copy form.
+// ===========================================================================
+//
+//
+//  Creation Date:  August 14, 1996
+//
+//  Description:
+//      This is a helper script to perfrom the copyKey command
+//	using the various options that have been set
+//
+//  Input Arguments:
+//		int action		0 - just execute the command
+//						1 - show the option box dialog
+//						2 - return the drag command
+//
+//  Return Value:
+//      None.
+//
+
+proc setOptionVars (int $forceFactorySettings)
+{
+	string $category = "Animation.Key.Copy Keys";
+
+	keySetOptionBoxCommon( { "copyKey", 
+							 "unknown",
+							 "setOptionVars", 
+							 $forceFactorySettings,
+							 $category } );
+
+	// -options
+	//
+	optionVar -init $forceFactorySettings -category $category
+		-sv copyKeyOption "keys"
+		;
+}
+
+global proc copyKeySetup (string $parent, string $selectionConnection, int $forceFactorySettings)
+{
+	// Retrieve the option settings
+	//
+	setOptionVars ($forceFactorySettings);
+
+	setParent $parent;
+
+	keySetOptionBoxCommon( { "copyKey", $selectionConnection, "setup" } );
+
+	// -option
+	//
+	string $option = `optionVar -query copyKeyOption`;
+	if ($option == "keys") {
+		radioButtonGrp
+			-edit
+			-select 1
+			method;
+	}
+	else {
+		radioButtonGrp
+			-edit
+			-select 2
+			method;
+	}
+
+
+	// Now get all the dependent widgets in the right 
+	// enabled/disabled/collapsed/expanded state
+	//
+	copyKeyWidgetsEnable ($selectionConnection);
+	copyKeyHelpPictures;
+}
+
+global proc copyKeyCallback(string $parent, int $doIt,
+							string $selectionConnection, 
+							int $fromGraphEditor, 
+							int $performAction )
+{
+    setParent $parent;
+
+	keySetOptionBoxCommon( { "copyKey", $selectionConnection, "callback" } );
+
+	// -option
+	string $option;
+	if (`radioButtonGrp -query -select method` == 1) {
+		$option = "keys";
+	}
+	else if (`radioButtonGrp -query -select method` == 2) {
+		$option = "curve";
+	}
+	else {
+		$option = "area";
+	}
+	optionVar -stringValue copyKeyOption $option;
+
+
+	if( $doIt ) {
+		string $args[] = { (string) $performAction,
+						   $selectionConnection, 
+						   (string) $fromGraphEditor };
+
+		performCopyKeyArgList 1 $args;
+		string $tmpCmd = "performCopyKeyArgList 1 {\"" + $performAction + "\", \"";
+		$tmpCmd += $selectionConnection + "\", \"";
+		$tmpCmd += $fromGraphEditor + "\"}";
+		addToRecentCommandQueue $tmpCmd "Copy Keys";
+	}
+}
+
+global proc copyKeyHelpPictures ()
+{
+	int $method = `radioButtonGrp -q -select method`;
+
+	string $methodPicture;
+
+	if( $method == 1 ) {
+		$methodPicture = "CCPkeyframesOnly.png";
+	}
+	else if ( $method == 2 ) {
+		$methodPicture = "CCPcurveExact.png";
+	}
+	else {
+		$methodPicture = "CCPregionExact.png";
+	}
+
+	picture -e -image (languageResourcePath($methodPicture)) methodPicture;
+
+	frameLayout -e -collapse no methodPictureFrame;
+}
+
+global proc copyKeyDoSelectionChanged (string $selectionConnection)
+//
+// Description:
+//	Since timeRange is irrelevant when there are 
+//	picked keyframes, collapse the timeRangeFrame
+//	when there are.  (This is hooked in to a SelectionChanged
+//	trigger.)
+//	
+{
+	keySetOptionBoxCommon( { "copyKey", $selectionConnection, "selectionChanged" } );
+
+ 	if (match("dopeSheet", $selectionConnection) == "") {
+		if( `keyframe -q -sl -kc` > 0) {
+			radioButtonGrp -e -enable2 false -select 1 method;
+		} else {
+			//	Only enable the radioButtonGrp if the frame is enabled, otherwise
+			//	this proc will interfere with the copyKeyWidgetsEnable proc
+			//
+			if (`frameLayout -q -enable optionsFrame` == 1) {
+				radioButtonGrp -e -enable2 true method;
+			}
+		}
+	}
+}
+
+
+global proc copyKeyWidgetsEnable (string $selectionConnection)
+//
+// Description:
+//	These are the widgets that get enabled and
+//	disabled based on the certain states.  Put them
+//	here so they're all in one place.
+//	
+{
+	keySetOptionBoxCommon( { "copyKey", $selectionConnection, "enable" } );
+
+	// Options frame
+	//
+	int $enableIt = ( `radioButtonGrp -q -select timeRange` != 1 );
+	frameLayout -e -enable $enableIt optionsFrame;
+}
+
+proc string copyKeyWidgets( string $tabLayout, string $selectionConnection, int $fromGraphEditor )
+{
+	global int $gOptionBoxTextColumnWidthIndex;
+
+	setParent $tabLayout;
+
+	string $tabForm = `columnLayout -adjustableColumn true`;
+
+	keySetOptionBoxCommon( { "copyKey", $selectionConnection, "widgets", $fromGraphEditor } );
+
+	frameLayout -bv no -lv no -collapsable no optionsFrame;
+		columnLayout -adjustableColumn true;
+
+			radioButtonGrp -numberOfRadioButtons 3 -label (uiRes("m_performCopyKeyArgList.kMethod"))  
+				-label1 (uiRes("m_performCopyKeyArgList.kKeys"))  -cc1 "copyKeyHelpPictures"
+				-label2 (uiRes("m_performCopyKeyArgList.kSegments"))  -cc2 "copyKeyHelpPictures" 
+				-label3 (uiRes("m_performCopyKeyArgList.kRange"))  -cc3 "copyKeyHelpPictures" 
+				method;
+
+			frameLayout -bv no -lv no -collapsable yes -collapse yes 
+				methodPictureFrame;
+
+				columnLayout -columnAttach "left" 
+					$gOptionBoxTextColumnWidthIndex;
+
+					picture methodPicture;
+
+					setParent ..;
+				setParent ..;
+				
+			setParent ..;
+
+		setParent ..;
+
+	return $tabForm;
+}
+
+proc copyKeyOptions( string $selectionConnection, int $performAction, int $fromGraphEditor )
+{
+	// Customisation options
+	//
+	// Name of the command for this option box (think of it as the base class)
+	string $commandName = "copyKey";
+	// Title for the option box window
+	string $optionBoxTitle = (uiRes("m_performCopyKeyArgList.kCopyKeysOptions"));
+	// Title for the apply button
+	string $applyTitle = (uiRes("m_performCopyKeyArgList.kCopyKeys"));
+
+	// Build the option box "methods"
+	//
+	string $callback = ($commandName + "Callback");
+	string $setup = ($commandName + "Setup");
+
+	// Build the window, with a tab layout
+	//
+	string $widgetList[] = `getStandardWindow $optionBoxTitle 0 "noOptions"`;
+	setUITemplate -pushTemplate DefaultTemplate;
+
+	// Make the form invisible while we create the widgets in the window
+	//
+	formLayout -e -vis false $widgetList[1];
+
+	// Attach the widgets.  No tab layout needed.
+	//
+	copyKeyWidgets $widgetList[2] $selectionConnection $fromGraphEditor;
+
+	// Attach the standard buttons
+	//
+	string $buttonList[] = `addStandardButtons $commandName $applyTitle 
+		$widgetList[1] $widgetList[2] "noOptions"`;
+
+	// attach commands to the standard buttons
+	//
+	// Save
+	//
+	button -e -c ($callback + " " + $widgetList[0] + " false \"\" " + 
+				  $fromGraphEditor + " " + $performAction +
+				  "; hideOptionBox()") $buttonList[3];
+
+	// Close
+	//
+	button -edit -command hideOptionBox $buttonList[2];
+
+	// Reset
+	//
+	button -edit -command ($setup + " " + $widgetList[2] + " " + $selectionConnection + " true") 
+		$buttonList[1];
+
+	// DoIt
+	//
+	button -edit -command ($callback + " " + $widgetList[0] + " true \"" + 
+						   $selectionConnection + "\" " + $fromGraphEditor + 
+						   " " + $performAction) $buttonList[0];
+
+	// Make the form layout visible so we can see what we built, and
+	// reset the template
+	//
+	formLayout -e -vis true $widgetList[1];
+	setUITemplate -popTemplate;
+
+	//	Customize the 'Help' menu item text.
+	//	This is called from 3 different places so look at the selection
+	//	connection to try to figure out which one.
+	//
+	if (match ("graphEditor", $selectionConnection) != "") {
+		setOptionBoxHelpTag( "GraphCopy" );
+	} else if (match ("dopeSheet", $selectionConnection) != "") {
+		setOptionBoxHelpTag( "DopeCopy" );
+	} else {
+		setOptionBoxHelpTag( "KeysCopyKeys" );
+	}
+
+	// Call the setup "method" to fill in the current settings
+	//
+	eval (($setup + " " + $widgetList[2] + " " + $selectionConnection + " false"));	
+	showOptionBox();
+    showWindow $widgetList[0];
+
+	if( $fromGraphEditor ) {
+		copyKeyDoSelectionChanged($selectionConnection);	
+		scriptJob -protected
+			-event "SelectionChanged" ("copyKeyDoSelectionChanged " + $selectionConnection) 
+			-parent $widgetList[2];
+	}
+}
+
+proc string assembleCmd( string $selectionConnection, 
+						 int $fromGraphEditor,
+						 string $options ) 
+{
+	setOptionVars( false );
+
+	int $useSelection = 1;
+	if ($options == "useSelection") {
+		$useSelection = (`optionVar -q copyKeyWhichRange` == /*All*/1);
+		$options = "";
+	}
+
+	// doCopyKeyArgList takes a string array
+	//
+	string $cmd = "doCopyKeyArgList 4 { " + 
+				"\"" + `optionVar -q copyKeyWhichRange` + "\"" + 
+				",\"" + `optionVar -q copyKeyRange` + "\"" + 
+				",\"" + `optionVar -q copyKeyOption` + "\"" + 
+				",\"" + `optionVar -q copyKeyHierarchy` + "\"" + 
+				",\"" + `optionVar -q copyKeyControlPoints` + "\"" + 
+				",\"" + `optionVar -q copyKeyShapes` + "\"" + 
+				",\"" + `optionVar -q copyKeyUseChannelBox` + "\"" + 
+				",\"" + $selectionConnection + "\"" + 
+				",\"" + $options + "\"" + 
+				",\"" + $fromGraphEditor + "\"" +
+				",\"" + `optionVar -q copyKeyDriven` + "\"" +
+				",\"" + $useSelection + "\"" +
+			" };";		
+
+	return $cmd;
+}
+
+global proc string performCopyKeyArgList (string $version, string $args[])
+//
+//  Input Arguments:
+//	$version: The version of this option box.  Used to know how to 
+//	interpret the $args array.
+//		"1" : $action, $selectionConnection, $fromGraphEditor
+//
+//	$args
+//	Version 1
+//	[0]		$action					0 - do the command
+//									1 - show the option box
+//									2 - return the drag command
+//									3..5 - bufferCurve version
+//									6..8 - useSelection version
+//	[1]		$selectionConnection	name of selection connection to use
+//									unless $options has "bufferCurve" in which
+//									case this is the name of the editor
+//	[2]		$fromGraphEditor		true if being called from the graph editor
+//
+//  Return Value:
+//      The actual command to execute.
+//
+{
+	int		$versionNum				= $version;
+	int		$action					= $args[0];
+	string	$selectionConnection	= $args[1];
+	int		$fromGraphEditor		= $args[2];
+
+	string $cmd = "";
+	string $options = ($action < 3 ? "noOptions" : $action < 6 ? "bufferCurve" : "useSelection");
+
+	switch ($action % 3) {
+	case 0:
+		$cmd = assembleCmd($selectionConnection, $fromGraphEditor, $options);
+		eval $cmd;
+		break;
+	case 1:
+		copyKeyOptions($selectionConnection, $action-1, $fromGraphEditor);
+		break;
+	case 2:
+		$cmd = assembleCmd($selectionConnection, $fromGraphEditor, $options);
+		break;
+	}
+	return $cmd;
+}

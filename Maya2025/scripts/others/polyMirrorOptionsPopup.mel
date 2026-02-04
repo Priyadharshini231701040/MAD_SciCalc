@@ -1,0 +1,83 @@
+// ===========================================================================
+// Copyright 2024 Autodesk, Inc. All rights reserved.
+//
+// Use of this software is subject to the terms of the Autodesk license
+// agreement provided at the time of installation or download, or which
+// otherwise accompanies this software in either electronic or hard copy form.
+// ===========================================================================
+global proc polyMirrorOptionsPopup( string $node )
+{
+	int $axisValue = `getAttr ($node + ".axis")`;
+	int $axisDirValue = `getAttr ($node + ".axisDirection")`;
+
+	menuItem 
+		-label (uiRes("m_polyMirrorOptionsPopup.kDirectionLabel"))
+		-subMenu 1
+		-radialPosition	"E";
+
+		menuItem 
+			-label (uiRes("m_polyMirrorOptionsPopup.kPlusX"))
+			-radialPosition	"N"
+			-checkBox (0 == $axisValue && 0 == $axisDirValue)
+			-command ("setAttr " + $node + ".axis 0; " + "setAttr " + $node + ".axisDirection 0;");
+
+		menuItem 
+			-label (uiRes("m_polyMirrorOptionsPopup.kMinuxX"))
+			-radialPosition	"NE"
+			-checkBox (0 == $axisValue && 1 == $axisDirValue)
+			-command ("setAttr " + $node + ".axis 0; " + "setAttr " + $node + ".axisDirection 1;");
+
+		menuItem 
+			-label (uiRes("m_polyMirrorOptionsPopup.kPlusY"))
+			-radialPosition	"E"
+			-checkBox (1 == $axisValue && 0 == $axisDirValue)
+			-command ("setAttr " + $node + ".axis 1; " + "setAttr " + $node + ".axisDirection 0;");
+
+		menuItem 
+			-label (uiRes("m_polyMirrorOptionsPopup.kMinuxY"))
+			-radialPosition	"SE"
+			-checkBox (1 == $axisValue && 1 == $axisDirValue)
+			-command ("setAttr " + $node + ".axis 1; " + "setAttr " + $node + ".axisDirection 1;");
+
+		menuItem 
+			-label (uiRes("m_polyMirrorOptionsPopup.kPlusZ"))
+			-radialPosition	"S"
+			-checkBox (2 == $axisValue && 0 == $axisDirValue)
+			-command ("setAttr " + $node + ".axis 2; " + "setAttr " + $node + ".axisDirection 0;");
+
+		menuItem 
+			-label (uiRes("m_polyMirrorOptionsPopup.kMinuxZ"))
+			-radialPosition	"SW"
+			-checkBox (2 == $axisValue && 1 == $axisDirValue)
+			-command ("setAttr " + $node + ".axis 2; " + "setAttr " + $node + ".axisDirection 1;");
+
+	setParent -m ..;
+
+
+	int $mergeModeValue = `getAttr ($node + ".mergeMode")`;
+
+	menuItem 
+		-label (uiRes("m_polyMirrorOptionsPopup.kMergeModeLabel"))
+		-subMenu 1
+		-radialPosition	"W";
+
+		menuItem 
+			-label (uiRes("m_polyMirrorOptionsPopup.kDontMerge"))
+			-radialPosition	"N"
+			-checkBox (0 == $mergeModeValue)
+			-command ("setAttr " + $node + ".mergeMode 3");
+
+		menuItem 
+			-label (uiRes("m_polyMirrorOptionsPopup.kMergeVertices"))
+			-radialPosition	"W"
+			-checkBox (1 == $mergeModeValue)
+			-command ("setAttr " + $node + ".mergeMode 1");
+
+		menuItem 
+			-label (uiRes("m_polyMirrorOptionsPopup.kConnectBorderEdges"))
+			-radialPosition	"S"
+			-checkBox (2 == $mergeModeValue)
+			-command ("setAttr " + $node + ".mergeMode 2");
+
+	setParent -m ..;
+}

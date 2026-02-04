@@ -1,0 +1,54 @@
+// ===========================================================================
+// Copyright 2024 Autodesk, Inc. All rights reserved.
+//
+// Use of this software is subject to the terms of the Autodesk license
+// agreement provided at the time of installation or download, or which
+// otherwise accompanies this software in either electronic or hard copy form.
+// ===========================================================================
+proc templateSkinShape(string $skinCluster, int $state)
+{
+	string $geoms[] = `skinCluster -q -g $skinCluster`;
+	for ($geom in $geoms) {
+		toggle -state $state -template $geom;
+	}
+}
+
+global proc moveJointsMode(int $enable)
+{
+	string $skinClusters[];
+	if ($enable) {
+		// Enable on selected skin clusters
+		string $selection[] = `ls -sl -objectsOnly`;
+		for ($obj in $selection) {
+			string $clusters[] = `skinClusterChain $obj`;
+			if (size($clusters) > 0) {
+				$skinClusters = stringArrayCatenate($skinClusters, $clusters);
+			} else {
+				string $jointClusters[] = `listConnections -s false -d true -type skinCluster $obj`;
+				$jointClusters = stringArrayRemoveDuplicates($jointClusters);
+				for ($sc in $jointClusters) {
+					string $geoms[] = `skinCluster -q -geometry $sc`;
+					for ($geom in $geoms) {
+						string $geomClusters[] = `skinClusterChain $geom`;
+						$skinClusters = stringArrayCatenate($skinClusters, $geomClusters);
+					}
+				}
+			}
+		}
+		$skinClusters = stringArrayRemoveDuplicates($skinClusters);
+	}
+
+	// If no selected skin clusters operate on all skin clusters
+	if (size($skinClusters) == 0) {
+		$skinClusters = `ls -type skinCluster`;
+	}
+
+	if (size($skinClusters) > 0) {
+		for ($sc in $skinClusters) {
+			skinCluster -e -moveJointsMode $enable $sc;
+			templateSkinShape($sc, $enable);
+		}
+	} else if ($enable) {
+		warning -n (uiRes("m_moveJointsMode.kNoSkinsFound"));
+	}
+}
